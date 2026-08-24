@@ -1,10 +1,12 @@
 import os
 import sys
+import json
 import base64
 from flask import Flask, request, jsonify, send_from_directory
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
+from google.auth.transport.requests import Request
 from googleapiclient.discovery import build as build_google_service
 
 sys.stdout.reconfigure(encoding='utf-8')
@@ -13,12 +15,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PARENT_DIR = os.path.dirname(BASE_DIR)
 API_KEY_FILE = os.path.join(BASE_DIR, 'api_key.txt')
 
-# Cerca token.json sia nella cartella corrente che nella cartella superiore
 TOKEN_PATH = os.path.join(BASE_DIR, 'token.json')
 if not os.path.exists(TOKEN_PATH):
     TOKEN_PATH = os.path.join(PARENT_DIR, 'Email', 'token.json')
 
-# Porta dinamica per Render o porta 5500 in locale
 PORT = int(os.environ.get('PORT', 5500))
 
 app = Flask(__name__)
@@ -40,12 +40,32 @@ def leggi_chiave():
     return ''
 
 def get_gmail_service():
-    if os.path.exists(TOKEN_PATH):
+    creds = None
+    # 1. Prova da variabile d'ambiente GMAIL_TOKEN_JSON (per Render / Cloud)
+    env_token = os.environ.get('GMAIL_TOKEN_JSON')
+    if env_token:
+        try:
+            token_info = json.loads(env_token)
+            creds = Credentials.from_authorized_user_info(token_info, ['https://www.googleapis.com/auth/gmail.readonly'])
+        except Exception as e:
+            print("Errore parsing GMAIL_TOKEN_JSON:", e)
+            
+    # 2. Se non in env, cerca token.json su file locale
+    if not creds and os.path.exists(TOKEN_PATH):
         try:
             creds = Credentials.from_authorized_user_file(TOKEN_PATH, ['https://www.googleapis.com/auth/gmail.readonly'])
+        except Exception as e:
+            print("Errore caricamento token.json locale:", e)
+
+    # 3. Auto-refresh del token se scaduto
+    if creds:
+        try:
+            if creds.expired and creds.refresh_token:
+                creds.refresh(Request())
             return build_google_service('gmail', 'v1', credentials=creds)
         except Exception as e:
-            print("Errore credenziali Gmail:", e)
+            print("Errore refresh credenziali Gmail:", e)
+
     return None
 
 def ottieni_email_live(max_results=10):
@@ -84,7 +104,7 @@ def ottieni_email_live(max_results=10):
 def ottieni_corpo_email(msg_id):
     service = get_gmail_service()
     if not service:
-        return "Servizio Gmail non disponibile."
+        return "Servizio Gmail non configurato o token assente nel cloud."
     try:
         detail = service.users().messages().get(userId='me', id=msg_id, format='full').execute()
         payload = detail.get('payload', {})
@@ -127,16 +147,19 @@ def elenca_file_drive():
 
 def carica_contesto_completo():
     contesto = (
-        "Sei Mio Assistente AI, un tutor e assistente personale avanzato per uno studente delle superiori "
-        "in AFM (Amministrazione, Finanza e Marketing) con l'obiettivo di lavorare nel settore bancario, "
-        "ottenere la certificazione EFPA EIP e superare l'esame OCF. Rispondi sempre con precisione, in italiano.\n\n"
+        "Sei Mio Assistente AI, il tutor e assistente personale ufficiale di Alberto Snidero "
+        "(studente delle superiori in AFM - Amministrazione, Finanza e Marketing) con l'obiettivo di "
+        "lavorare nel settore bancario, superare l'esame OCF e ottenere la certificazione EFPA EIP/EFA.\n"
+        "Rispondi sempre in modo chiaro, utile, professionale e incoraggiante in lingua italiana.\n\n"
     )
-    emails = ottieni_email_live(max_results=5)
+    emails = ottieni_email_live(max_results=8)
     if emails:
-        contesto += "--- ULTIME EMAIL RICEVUTE (GMAIL) ---\n"
-        for em in emails:
-            contesto += f"• Da: {em['sender']} | Oggetto: {em['subject']} | Data: {em['date']}\n  Anteprima: {em['snippet']}\n"
-        contesto += "\n"
+        contesto += "--- EMAIL REALI IN TEMPO REALE DALLA CASELLA GMAIL DI ALBERTO ---\n"
+        contesto += "Quando l'utente ti chiede delle sue email o cosa dicono, rispondi usando ESATTAMENTE queste email reali con mittente, oggetto e sintesi:\n"
+        for idx, em in enumerate(emails, 1):
+            contesto += f"{idx}. Mittente: {em['sender']}\n   Oggetto: {em['subject']}\n   Data: {em['date']}\n   Anteprima: {em['snippet']}\n\n"
+    else:
+        contesto += "(Nota di sistema: Le credenziali Gmail sono attualmente in attesa di sincronizzazione. Se l'utente chiede delle email, spiegagli che può visualizzarle nella scheda '📬 Gmail Live' o configurare la variabile GMAIL_TOKEN_JSON).\n\n"
 
     return contesto
 
