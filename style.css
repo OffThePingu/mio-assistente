@@ -28,7 +28,7 @@ body {
 }
 
 /* =======================================================
-   SCHERMATA DI ACCESSO MOBILE & DESKTOP (MOCKUP PERFETTO)
+   SCHERMATA DI ACCESSO ORIGINALE PULITA (BIANCO/VERDE)
    ======================================================= */
 
 .lockscreen-wrapper {
@@ -42,7 +42,7 @@ body {
   overflow: hidden;
 }
 
-/* Colonna Sinistra / Schermo Mobile */
+/* Colonna Sinistra / Schermo Intero Mobile */
 .lockscreen-left {
   flex: 0 0 460px;
   max-width: 460px;
@@ -56,15 +56,14 @@ body {
   position: relative;
 }
 
-/* Header Verde */
+/* Header Verde Superiore */
 .lockscreen-header-green {
   background-color: #6ecb44;
-  padding: 34px 32px 20px 32px;
-  min-height: 130px;
+  padding: 36px 36px 24px 36px;
+  min-height: 135px;
   display: flex;
   align-items: flex-end;
   flex-shrink: 0;
-  z-index: 3;
 }
 
 .header-brand-box {
@@ -91,24 +90,18 @@ body {
   letter-spacing: -0.3px;
 }
 
-/* Corpo Centrale con Sfondo Scrivania Trasparente */
+/* Corpo Centrale Bianco Pulito (Senza filigrane) */
 .lockscreen-body-white {
   flex: 1;
-  padding: 36px 32px 20px 32px;
+  padding: 44px 36px 28px 36px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background-color: #ffffff;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.84), rgba(255, 255, 255, 0.84)), url('desk_bg.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  position: relative;
 }
 
 .greeting-box {
   margin-bottom: auto;
-  padding-top: 10px;
 }
 
 .greeting-headline {
@@ -116,34 +109,33 @@ body {
   font-size: 1.7rem;
   font-weight: 400;
   color: #111111;
-  line-height: 1.36;
+  line-height: 1.38;
 }
 
 .pin-form-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: auto 0;
 }
 
 /* Input Caramello/Ocra */
 .pin-caramel-box {
   background: #d59b4f;
-  border-radius: 14px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
-  padding: 4px 6px 4px 20px;
+  padding: 4px 6px 4px 18px;
   width: 100%;
-  max-width: 260px;
+  max-width: 250px;
   height: 52px;
-  box-shadow: 0 4px 18px rgba(213, 155, 79, 0.4);
+  box-shadow: 0 4px 16px rgba(213, 155, 79, 0.35);
   transition: transform 0.15s ease;
 }
 
 .pin-caramel-box:focus-within {
   transform: scale(1.02);
-  box-shadow: 0 6px 22px rgba(213, 155, 79, 0.5);
+  box-shadow: 0 6px 20px rgba(213, 155, 79, 0.45);
 }
 
 .pin-caramel-box input {
@@ -154,8 +146,7 @@ body {
   font-weight: 500;
   color: #ffffff;
   outline: none;
-  letter-spacing: 3px;
-  text-align: center;
+  letter-spacing: 2px;
 }
 
 .pin-caramel-box input::placeholder {
@@ -163,7 +154,6 @@ body {
   letter-spacing: normal;
   font-family: 'Google Sans', sans-serif;
   font-weight: 500;
-  text-align: center;
 }
 
 .pin-submit-arrow {
@@ -172,7 +162,7 @@ body {
   color: #ffffff;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: 9px;
   font-size: 1.15rem;
   cursor: pointer;
   display: flex;
@@ -188,23 +178,21 @@ body {
 .pin-error-msg {
   font-size: 0.8rem;
   color: #d93025;
-  font-weight: 600;
+  font-weight: 500;
   display: none;
-  text-align: center;
+  margin-top: 4px;
 }
 
-/* Footer con Logo Bianco */
+/* Footer con Logo AAA+Future */
 .lockscreen-footer {
   margin-top: auto;
-  padding: 16px 0 8px 0;
+  padding-top: 20px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .aaa-future-img {
-  height: 38px;
+  height: 36px;
   width: auto;
   object-fit: contain;
   display: block;
@@ -263,20 +251,20 @@ body {
     display: none;
   }
   .lockscreen-header-green {
-    padding: 32px 24px 18px 24px;
-    min-height: 120px;
+    padding: 28px 24px 20px 24px;
+    min-height: 115px;
   }
   .brand-webapp-title {
-    font-size: 1.7rem;
+    font-size: 1.6rem;
   }
   .brand-author-name {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
   }
   .lockscreen-body-white {
-    padding: 36px 24px 20px 24px;
+    padding: 34px 24px 24px 24px;
   }
   .greeting-headline {
-    font-size: 1.55rem;
+    font-size: 1.5rem;
   }
 }
 
