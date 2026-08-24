@@ -2,6 +2,10 @@ import os
 import sys
 import json
 import base64
+import hmac
+import hashlib
+import time
+import struct
 from flask import Flask, request, jsonify, send_from_directory, send_file
 from google import genai
 from google.genai import types
@@ -25,6 +29,10 @@ if not os.path.exists(VIA_WEB_DIR):
 if not os.path.exists(VIA_WEB_DIR):
     os.makedirs(VIA_WEB_DIR, exist_ok=True)
 
+# Configurazione Sicurezza 2FA (PIN + TOTP Authenticator)
+AUTH_PIN = os.environ.get('AUTH_PIN', '7207').strip()
+TOTP_SECRET = os.environ.get('TOTP_SECRET', 'YREQL6LKVDTJ5QCBACSS6CEC7WGGNTEU').strip()
+
 PORT = int(os.environ.get('PORT', 5500))
 
 app = Flask(__name__)
@@ -37,6 +45,26 @@ MODELS_TO_TRY = [
     'gemini-3.5-flash-lite'
 ]
 
+def verify_totp_code(secret, code, window=1):
+    """Verifica crittografica standard RFC 6238 per Google/Microsoft Authenticator"""
+    try:
+        clean_secret = secret.replace(' ', '').upper()
+        padding = '=' * ((8 - len(clean_secret) % 8) % 8)
+        key = base64.b32decode(clean_secret + padding)
+        current_time = int(time.time() // 30)
+        
+        for offset in range(-window, window + 1):
+            t = struct.pack('>Q', current_time + offset)
+            h = hmac.new(key, t, hashlib.sha1).digest()
+            o = h[19] & 15
+            expected_code = ((struct.unpack('>I', h[o:o+4])[0] & 0x7fffffff) % 1000000)
+            if f"{expected_code:06d}" == str(code).strip():
+                return True
+        return False
+    except Exception as e:
+        print("Errore verifica TOTP:", e)
+        return False
+
 def leggi_chiave():
     if os.environ.get('GEMINI_API_KEY'):
         return os.environ.get('GEMINI_API_KEY').strip()
@@ -48,7 +76,6 @@ def leggi_chiave():
 def get_gmail_service():
     creds = None
     
-    # 1. Prova da variabile Base64 GMAIL_TOKEN_B64 (Super sicura, zero errori di parsing)
     b64_token = os.environ.get('GMAIL_TOKEN_B64')
     if b64_token:
         try:
@@ -58,7 +85,6 @@ def get_gmail_service():
         except Exception as e:
             print("Errore parsing GMAIL_TOKEN_B64:", e)
 
-    # 2. Prova da variabile JSON classica GMAIL_TOKEN_JSON
     if not creds:
         env_token = os.environ.get('GMAIL_TOKEN_JSON')
         if env_token:
@@ -68,14 +94,12 @@ def get_gmail_service():
             except Exception as e:
                 print("Errore parsing GMAIL_TOKEN_JSON:", e)
             
-    # 3. Prova da file locale token.json su disco
     if not creds and os.path.exists(TOKEN_PATH):
         try:
             creds = Credentials.from_authorized_user_file(TOKEN_PATH, ['https://www.googleapis.com/auth/gmail.readonly'])
         except Exception as e:
             print("Errore caricamento token.json locale:", e)
 
-    # 4. Refresh automatico se scaduto
     if creds:
         try:
             if creds.expired and creds.refresh_token:
@@ -182,7 +206,32 @@ def carica_contesto_completo():
 
     return contesto
 
-# --- ROTTE API ---
+# --- ROTTE AUTENTICAZIONE E SICUREZZA 2FA ---
+
+@app.route('/api/auth/verify-step1', methods=['POST'])
+def api_verify_step1():
+    """Verifica il PIN personale"""
+    data = request.get_json(force=True) or {}
+    pin = str(data.get('pin', '')).strip()
+    if pin == AUTH_PIN:
+        return jsonify({'success': True})
+    return jsonify({'success': False, 'error': 'PIN non corretto'}), 401
+
+@app.route('/api/auth/verify-step2', methods=['POST'])
+def api_verify_step2():
+    """Verifica il codice 2FA da Google Authenticator"""
+    data = request.get_json(force=True) or {}
+    pin = str(data.get('pin', '')).strip()
+    totp = str(data.get('totp', '')).strip()
+    
+    if pin != AUTH_PIN:
+        return jsonify({'success': False, 'error': 'PIN non valido'}), 401
+        
+    if verify_totp_code(TOTP_SECRET, totp):
+        return jsonify({'success': True})
+    return jsonify({'success': False, 'error': 'Codice Authenticator errato o scaduto'}), 401
+
+# --- ROTTE API PRINCIPALI ---
 
 @app.route('/api/emails')
 def api_emails():
@@ -278,5 +327,5 @@ def static_files(file_name):
     return send_from_directory(BASE_DIR, 'index.html')
 
 if __name__ == '__main__':
-    print(f"Mio Assistente in ascolto sulla porta {PORT}...")
+    print(f"Mio Assistente in ascolto sulla porta {PORT} con 2FA TOTP attiva...")
     app.run(host='0.0.0.0', port=PORT, debug=False)

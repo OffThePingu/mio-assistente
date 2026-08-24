@@ -1,11 +1,6 @@
-// Gestione Sicurezza PIN (Richiesto sempre ad ogni apertura e refresh)
-const DEFAULT_PIN = "7207";
+// Gestione Sicurezza 2FA (PIN + Google Authenticator)
 
-// Rimuove qualsiasi sblocco precedente in memoria locale
-try {
-  localStorage.removeItem('assistente_pin_unlocked');
-  sessionStorage.removeItem('assistente_pin_unlocked');
-} catch (e) {}
+let memorizedPin = "";
 
 function esciVersoSitoPrincipale() {
   window.location.href = 'https://albertosnidero.it';
@@ -26,34 +21,132 @@ function controllaStatoPin() {
   const mainApp = document.getElementById('mainApp');
   
   impostaSalutoDinamico();
+  tornaAStep1();
   if (lockScreen) lockScreen.style.display = 'flex';
   if (mainApp) mainApp.style.display = 'none';
 }
 
-function verificaPin() {
+function tornaAStep1() {
+  memorizedPin = "";
+  const s1 = document.getElementById('authStep1');
+  const s2 = document.getElementById('authStep2');
   const pinInput = document.getElementById('pinInput');
   const pinError = document.getElementById('pinError');
-  const lockScreen = document.getElementById('pinLockScreen');
-  const mainApp = document.getElementById('mainApp');
-  const val = pinInput.value.trim();
+  const totpError = document.getElementById('totpError');
   
-  if (val === DEFAULT_PIN) {
-    if (lockScreen) lockScreen.style.display = 'none';
-    if (mainApp) mainApp.style.display = 'flex';
-    if (pinError) pinError.style.display = 'none';
-    caricaEmail();
-    caricaFileViaWeb();
-  } else {
-    if (pinError) pinError.style.display = 'block';
+  if (s1) s1.style.display = 'block';
+  if (s2) s2.style.display = 'none';
+  if (pinError) pinError.style.display = 'none';
+  if (totpError) totpError.style.display = 'none';
+  if (pinInput) {
     pinInput.value = '';
     pinInput.focus();
   }
 }
 
+async function inviaStep1Pin() {
+  const pinInput = document.getElementById('pinInput');
+  const pinError = document.getElementById('pinError');
+  const s1 = document.getElementById('authStep1');
+  const s2 = document.getElementById('authStep2');
+  const totpInput = document.getElementById('totpInput');
+  const val = pinInput.value.trim();
+  
+  if (!val) return;
+  
+  try {
+    const res = await fetch('/api/auth/verify-step1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: val })
+    });
+    const data = await res.json();
+    
+    if (data.success) {
+      memorizedPin = val;
+      if (pinError) pinError.style.display = 'none';
+      if (s1) s1.style.display = 'none';
+      if (s2) s2.style.display = 'block';
+      if (totpInput) {
+        totpInput.value = '';
+        totpInput.focus();
+      }
+    } else {
+      if (pinError) pinError.style.display = 'block';
+      pinInput.value = '';
+      pinInput.focus();
+    }
+  } catch (err) {
+    // Fallback locale se offline
+    if (val === "7207") {
+      memorizedPin = val;
+      if (pinError) pinError.style.display = 'none';
+      if (s1) s1.style.display = 'none';
+      if (s2) s2.style.display = 'block';
+      if (totpInput) totpInput.focus();
+    } else {
+      if (pinError) pinError.style.display = 'block';
+    }
+  }
+}
+
+async function inviaStep2Totp() {
+  const totpInput = document.getElementById('totpInput');
+  const totpError = document.getElementById('totpError');
+  const lockScreen = document.getElementById('pinLockScreen');
+  const mainApp = document.getElementById('mainApp');
+  const code = totpInput.value.trim();
+  
+  if (!code) return;
+  
+  try {
+    const res = await fetch('/api/auth/verify-step2', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: memorizedPin, totp: code })
+    });
+    const data = await res.json();
+    
+    if (data.success) {
+      if (lockScreen) lockScreen.style.display = 'none';
+      if (mainApp) mainApp.style.display = 'flex';
+      if (totpError) totpError.style.display = 'none';
+      caricaEmail();
+      caricaFileViaWeb();
+    } else {
+      if (totpError) {
+        totpError.textContent = data.error || "Codice Authenticator errato.";
+        totpError.style.display = 'block';
+      }
+      totpInput.value = '';
+      totpInput.focus();
+    }
+  } catch (err) {
+    if (totpError) {
+      totpError.textContent = "Errore di connessione al server.";
+      totpError.style.display = 'block';
+    }
+  }
+}
+
+// Event Listeners per Invio Rapido
 const pinInputField = document.getElementById('pinInput');
 if (pinInputField) {
   pinInputField.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') verificaPin();
+    if (e.key === 'Enter') inviaStep1Pin();
+  });
+}
+
+const totpInputField = document.getElementById('totpInput');
+if (totpInputField) {
+  totpInputField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') inviaStep2Totp();
+  });
+  // Auto-submit quando inserisci le 6 cifre
+  totpInputField.addEventListener('input', () => {
+    if (totpInputField.value.trim().length === 6) {
+      inviaStep2Totp();
+    }
   });
 }
 
@@ -479,7 +572,7 @@ function mostraPunteggioFinale() {
         🔄 Nuova Simulazione d'Esame EIP
       </button>
 
-      <button class="chip" style="width:100%; text-align:center;" onclick="sendSuggestion('Ho completato la simulazione dell\'esame EFPA EIP con un punteggio di ${correctScore}/${total} (${percent}%). Quali aree del programma dovrei approfondire?')">
+      <button class="chip" style="width:100%; text-align:center;" onclick="sendSuggestion('Ho completato la simulazione dell\'esame EFPA EIP con un punteggio di ${correctScore}/${total} (${percent}%). Quali aree del programma dowari approfondire?')">
         💬 Chiedi all'assistente un'analisi personalizzata degli errori
       </button>
     </div>

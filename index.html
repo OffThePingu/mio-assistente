@@ -11,14 +11,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=1400">
+  <link rel="stylesheet" href="style.css?v=1600">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- Schermata di Accesso Originale Pulita (Mockup) -->
+  <!-- Schermata di Accesso a 2 Fattori (PIN + Google Authenticator) -->
   <div id="pinLockScreen" class="lockscreen-wrapper">
     <div class="lockscreen-left">
       
@@ -32,27 +32,57 @@
 
       <!-- Corpo Centrale Bianco Pulito -->
       <div class="lockscreen-body-white">
-        <div class="greeting-box">
-          <h1 class="greeting-headline">
-            <span id="salutoDinamico">Buon.........,</span><br>
-            Accedi con il tuo PIN personale.
-          </h1>
+        
+        <!-- Step 1: Inserimento PIN -->
+        <div id="authStep1" class="auth-step-container">
+          <div class="greeting-box">
+            <h1 class="greeting-headline">
+              <span id="salutoDinamico">Buon.........,</span><br>
+              Accedi con il tuo PIN personale.
+            </h1>
+          </div>
+
+          <div class="pin-form-container">
+            <div class="pin-caramel-box">
+              <input 
+                type="password" 
+                id="pinInput" 
+                maxlength="6" 
+                placeholder="Inserire PIN" 
+                inputmode="numeric" 
+                autocomplete="off"
+                autofocus
+              >
+              <button class="pin-submit-arrow" onclick="inviaStep1Pin()" aria-label="Continua">➔</button>
+            </div>
+            <div id="pinError" class="pin-error-msg">PIN non corretto. Riprova.</div>
+          </div>
         </div>
 
-        <div class="pin-form-container">
-          <div class="pin-caramel-box">
-            <input 
-              type="password" 
-              id="pinInput" 
-              maxlength="6" 
-              placeholder="Inserire PIN" 
-              inputmode="numeric" 
-              autocomplete="off"
-              autofocus
-            >
-            <button class="pin-submit-arrow" onclick="verificaPin()" aria-label="Accedi">➔</button>
+        <!-- Step 2: Codice Google Authenticator -->
+        <div id="authStep2" class="auth-step-container" style="display:none;">
+          <div class="greeting-box">
+            <h1 class="greeting-headline">
+              Verifica 2FA 📲<br>
+              Inserisci il codice da Google Authenticator.
+            </h1>
           </div>
-          <div id="pinError" class="pin-error-msg">PIN non corretto. Riprova.</div>
+
+          <div class="pin-form-container">
+            <div class="pin-caramel-box" style="max-width:280px;">
+              <input 
+                type="text" 
+                id="totpInput" 
+                maxlength="6" 
+                placeholder="Codice a 6 cifre" 
+                inputmode="numeric" 
+                autocomplete="one-time-code"
+              >
+              <button class="pin-submit-arrow" onclick="inviaStep2Totp()" aria-label="Verifica">🔓</button>
+            </div>
+            <div id="totpError" class="pin-error-msg">Codice Authenticator errato o scaduto.</div>
+            <button class="back-link-btn" onclick="tornaAStep1()">← Cambia PIN</button>
+          </div>
         </div>
 
         <!-- Footer con Logo AAA+Future -->
@@ -72,10 +102,10 @@
     <div class="lockscreen-right-desk"></div>
   </div>
 
-  <!-- Applicazione Principale -->
+  <!-- Applicazione Principale (Nascosta prima del login) -->
   <div class="app-container" id="mainApp" style="display:none;">
     
-    <!-- Nuovo Header Verde con Tasto ESCI (Identico al Mockup) -->
+    <!-- Header Verde con Tasto ESCI -->
     <header class="app-header-green">
       <div class="header-left-brand">
         <div class="header-x-box">✖</div>
@@ -87,7 +117,7 @@
       <button class="esci-btn" onclick="esciVersoSitoPrincipale()">Esci -&gt;</button>
     </header>
 
-    <!-- Sottomenu Barra Blu con le Schede -->
+    <!-- Sottomenu Barra Blu -->
     <nav class="nav-pills-blue">
       <button class="nav-pill active" data-tab="chat">💬 Chat</button>
       <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
@@ -175,7 +205,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=1500"></script>
-  <script src="app.js?v=1500"></script>
+  <script src="quiz_data.js?v=1600"></script>
+  <script src="app.js?v=1600"></script>
 </body>
 </html>
