@@ -6,44 +6,75 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta name="theme-color" content="#131314">
+  <meta name="theme-color" content="#6ecb44">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Mio Assistente AI - Alberto Snidero</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=800">
+  <link rel="stylesheet" href="style.css?v=1100">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- Schermata di Sblocco Sicurezza PIN (Ad ogni apertura/refresh) -->
-  <div id="pinLockScreen" class="pin-overlay" style="display:flex;">
-    <div class="pin-card">
-      <div class="gemini-spark" style="margin-bottom:12px;">
-        <svg viewBox="0 0 24 24" fill="none" style="width:36px; height:36px;">
-          <path d="M12 2C12 7.52285 7.52285 12 2 12C7.52285 12 12 16.4771 12 22C12 16.4771 16.4771 12 22 12C16.4771 12 12 7.52285 12 2Z" fill="url(#pin-spark)"/>
-          <defs>
-            <linearGradient id="pin-spark" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#4285F4"/>
-              <stop offset="0.5" stop-color="#9B72CB"/>
-              <stop offset="1" stop-color="#D96570"/>
-            </linearGradient>
-          </defs>
-        </svg>
+  <!-- Schermata di Accesso Identica al Mockup -->
+  <div id="pinLockScreen" class="lockscreen-wrapper">
+    <div class="lockscreen-left">
+      
+      <!-- Top Banner Verde -->
+      <div class="lockscreen-header-green">
+        <div class="header-brand-box">
+          <div class="brand-webapp-title">webApp</div>
+          <div class="brand-author-name">Alberto Snidero</div>
+        </div>
       </div>
-      <h2 style="font-size:1.15rem; margin-bottom:4px;">Mio Assistente AI</h2>
-      <p style="font-size:0.8rem; color:#888; margin-bottom:18px;">app.albertosnidero.it • Area Protetta</p>
-      
-      <input type="password" id="pinInput" maxlength="6" placeholder="Inserisci PIN" inputmode="numeric" style="width:100%; text-align:center; font-size:1.4rem; letter-spacing:8px; padding:10px; border-radius:12px; background:#1e1f20; border:1px solid #333538; color:#fff; margin-bottom:12px; outline:none;" autofocus>
-      
-      <button class="action-btn" style="width:100%;" onclick="verificaPin()">Sblocca Assistente 🔓</button>
-      <div id="pinError" style="font-size:0.78rem; color:#F28B82; margin-top:8px; display:none;">PIN non corretto. Riprova.</div>
+
+      <!-- Corpo Centrale Bianco -->
+      <div class="lockscreen-body-white">
+        <div class="greeting-box">
+          <h1 class="greeting-headline">
+            <span id="salutoDinamico">Buonasera</span>,<br>
+            Accedi con il tuo PIN personale.
+          </h1>
+        </div>
+
+        <div class="pin-form-container">
+          <div class="pin-caramel-box">
+            <input 
+              type="password" 
+              id="pinInput" 
+              maxlength="6" 
+              placeholder="Inserire PIN" 
+              inputmode="numeric" 
+              autocomplete="off"
+              autofocus
+            >
+            <button class="pin-submit-arrow" onclick="verificaPin()" aria-label="Accedi">➔</button>
+          </div>
+          <div id="pinError" class="pin-error-msg">PIN non corretto. Riprova.</div>
+        </div>
+
+        <!-- Footer con Logo AAA+Future -->
+        <div class="lockscreen-footer">
+          <img src="aaa_future_logo.png" alt="AAA+Future" class="aaa-future-img" onerror="this.style.display='none'; document.getElementById('altFooterLogo').style.display='flex';">
+          <div id="altFooterLogo" class="alt-footer-logo" style="display:none;">
+            <span class="x-badge">✖</span>
+            <span class="sep-line">|</span>
+            <span class="aaa-text">AAA+<em>Future</em></span>
+          </div>
+        </div>
+      </div>
+
     </div>
+
+    <!-- Lato Destro: Foto della Scrivania (per Desktop / Tablet) -->
+    <div class="lockscreen-right-desk"></div>
   </div>
 
+  <!-- Applicazione Principale (Nascosta prima del login) -->
   <div class="app-container" id="mainApp" style="display:none;">
+    
     <!-- Header superiore -->
     <header class="app-header">
       <div class="header-left">
@@ -73,7 +104,7 @@
     <nav class="nav-pills">
       <button class="nav-pill active" data-tab="chat">💬 Chat</button>
       <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
-      <button class="nav-pill" data-tab="documenti">📁 File Drive</button>
+      <button class="nav-pill" data-tab="viaweb">📁 File VIA-WEB</button>
       <button class="nav-pill" data-tab="quiz">🎯 Esame EFPA EIP (100)</button>
     </nav>
 
@@ -84,21 +115,21 @@
           <div class="msg-avatar">✨</div>
           <div class="msg-bubble">
             <p><strong>Ciao Alberto! Sono il tuo assistente AI personale.</strong></p>
-            <p>Collegato a <strong>Gmail</strong>, <strong>Google Drive</strong> e ai modelli <strong>Gemini Flash</strong>.</p>
+            <p>Collegato a <strong>Gmail</strong>, ai file in <strong>VIA-WEB</strong> e a <strong>Gemini Flash</strong>.</p>
           </div>
         </div>
 
         <div class="suggestions-container" id="suggestions">
           <button class="chip" onclick="sendSuggestion('📬 Quali sono le mie ultime email e cosa dicono?')">📬 Riassumi le mie ultime email</button>
+          <button class="chip" onclick="sendSuggestion('📁 Quali file ho a disposizione nella cartella VIA-WEB?')">📁 Mostrami i file in VIA-WEB</button>
           <button class="chip" onclick="sendSuggestion('🏦 Spiegami la differenza tra Adeguatezza e Appropriatezza nella MiFID II')">🏦 Adeguatezza vs Appropriatezza (MiFID II)</button>
           <button class="chip" onclick="sendSuggestion('📊 Come si calcola la Duration modificata di un\'obbligazione?')">📊 Calcolo Duration modificata</button>
-          <button class="chip" onclick="sendSuggestion('📄 Cosa dice il mio file AAA+Future sulle certificazioni EIP ed EFA?')">📄 Analizza file AAA+Future su EFPA</button>
         </div>
       </div>
 
       <div class="input-container">
         <div class="input-box">
-          <input type="text" id="userInput" placeholder="Chiedi a Gemini (es. spiegami un concetto EIP, cerca email...)" autocomplete="off">
+          <input type="text" id="userInput" placeholder="Chiedi a Gemini (es. spiegami un concetto, cerca file...)" autocomplete="off">
           <button id="sendBtn" class="send-btn" aria-label="Invia">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
@@ -125,19 +156,19 @@
       </div>
     </section>
 
-    <!-- Scheda 3: File Google Drive Live -->
-    <section id="tab-documenti" class="tab-content">
+    <!-- Scheda 3: File VIA-WEB (Download Diretto Cloud) -->
+    <section id="tab-viaweb" class="tab-content">
       <div class="section-card">
         <div class="section-header-row">
           <div>
-            <h3>📁 File nel tuo Google Drive</h3>
-            <p class="section-desc">Percorso: <code>G:\Il mio Drive\MioAssistente\</code></p>
+            <h3>📁 File e Documenti (VIA-WEB)</h3>
+            <p class="section-desc">Percorso: <code>G:\Il mio Drive\MioAssistente\VIA-WEB\</code></p>
           </div>
-          <button class="icon-refresh-btn" onclick="caricaFile(true)" title="Aggiorna file">🔄</button>
+          <button class="icon-refresh-btn" onclick="caricaFileViaWeb(true)" title="Aggiorna lista file">🔄</button>
         </div>
         
-        <div id="fileContainer" class="doc-list">
-          <div class="loading-spinner">Scansione file in corso...</div>
+        <div id="viawebContainer" class="doc-list">
+          <div class="loading-spinner">Scansione cartella VIA-WEB...</div>
         </div>
       </div>
     </section>
@@ -157,7 +188,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=800"></script>
-  <script src="app.js?v=800"></script>
+  <script src="quiz_data.js?v=1100"></script>
+  <script src="app.js?v=1100"></script>
 </body>
 </html>

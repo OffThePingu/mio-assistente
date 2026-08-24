@@ -1,11 +1,27 @@
-// Gestione Sicurezza PIN (Richiesto ad OGNI refresh di pagina)
+// Gestione Sicurezza PIN (Richiesto sempre ad ogni apertura e refresh)
 const DEFAULT_PIN = "7207";
+
+// Rimuove qualsiasi sblocco precedente in memoria locale
+try {
+  localStorage.removeItem('assistente_pin_unlocked');
+  sessionStorage.removeItem('assistente_pin_unlocked');
+} catch (e) {}
+
+function impostaSalutoDinamico() {
+  const el = document.getElementById('salutoDinamico');
+  if (!el) return;
+  const ora = new Date().getHours();
+  if (ora >= 5 && ora < 12) el.textContent = "Buongiorno";
+  else if (ora >= 12 && ora < 18) el.textContent = "Buon pomeriggio";
+  else if (ora >= 18 && ora < 23) el.textContent = "Buonasera";
+  else el.textContent = "Buonanotte";
+}
 
 function controllaStatoPin() {
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
   
-  // Mostra sempre il PIN all'avvio o al refresh
+  impostaSalutoDinamico();
   if (lockScreen) lockScreen.style.display = 'flex';
   if (mainApp) mainApp.style.display = 'none';
 }
@@ -20,11 +36,11 @@ function verificaPin() {
   if (val === DEFAULT_PIN) {
     if (lockScreen) lockScreen.style.display = 'none';
     if (mainApp) mainApp.style.display = 'flex';
-    pinError.style.display = 'none';
+    if (pinError) pinError.style.display = 'none';
     caricaEmail();
-    caricaFile();
+    caricaFileViaWeb();
   } else {
-    pinError.style.display = 'block';
+    if (pinError) pinError.style.display = 'block';
     pinInput.value = '';
     pinInput.focus();
   }
@@ -49,7 +65,7 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (target) target.classList.add('active');
     
     if (tabName === 'email') caricaEmail();
-    if (tabName === 'documenti') caricaFile();
+    if (tabName === 'viaweb') caricaFileViaWeb();
     if (tabName === 'quiz' && !quizActive) avviaMenuQuiz();
   });
 });
@@ -163,7 +179,7 @@ async function caricaEmail(force = false) {
     const data = await res.json();
     
     if (!data.emails || data.emails.length === 0) {
-      container.innerHTML = '<div class="loading-spinner">Nessun messaggio trovato o token in attesa.</div>';
+      container.innerHTML = '<div class="loading-spinner">Nessun messaggio trovato o token in attesa su Render.</div>';
       return;
     }
     
@@ -197,13 +213,28 @@ async function toggleEmailDetail(el, msgId) {
   }
 }
 
-// Caricamento LIVE dei file su Google Drive
-async function caricaFile(force = false) {
-  const container = document.getElementById('fileContainer');
+// =======================================================
+// GESTIONE CARTELLA VIA-WEB (DOWNLOAD DIRETTO CLOUD)
+// =======================================================
+
+function getFileIcon(filename) {
+  const lower = filename.toLowerCase();
+  if (lower.endsWith('.pdf')) return '📕';
+  if (lower.endsWith('.docx') || lower.endsWith('.doc')) return '📘';
+  if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) return '📊';
+  if (lower.endsWith('.pptx') || lower.endsWith('.ppt')) return '📙';
+  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return '🖼️';
+  if (lower.endsWith('.zip') || lower.endsWith('.rar')) return '📦';
+  if (lower.endsWith('.py')) return '🐍';
+  return '📄';
+}
+
+async function caricaFileViaWeb(force = false) {
+  const container = document.getElementById('viawebContainer');
   if (!container) return;
   
   if (force || container.children.length === 0 || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner">📁 Scansione file in corso...</div>';
+    container.innerHTML = '<div class="loading-spinner">📁 Scansione cartella VIA-WEB in corso...</div>';
   }
   
   try {
@@ -211,21 +242,41 @@ async function caricaFile(force = false) {
     const data = await res.json();
     
     if (!data.files || data.files.length === 0) {
-      container.innerHTML = '<div class="loading-spinner">Nessun file presente nella cartella.</div>';
+      container.innerHTML = `
+        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:24px 16px; text-align:center;">
+          <div style="font-size:2rem; margin-bottom:8px;">📂</div>
+          <h4 style="font-size:0.95rem; margin-bottom:4px;">Nessun file presente in VIA-WEB</h4>
+          <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">
+            Trascina i tuoi file (PDF, Word, appunti, dispense) nella cartella:<br>
+            <code style="color:var(--accent-blue);">G:\\Il mio Drive\\MioAssistente\\VIA-WEB\\</code><br>
+            e saranno scaricabili subito da qui!
+          </p>
+        </div>
+      `;
       return;
     }
     
     container.innerHTML = data.files.map(fl => `
-      <div class="doc-item" onclick="sendSuggestion('Analizza e spiegami il file ${fl.name}')">
-        <div class="doc-icon">${fl.name.endsWith('.docx') ? '📄' : fl.name.endsWith('.py') ? '🐍' : '📝'}</div>
-        <div class="doc-info">
-          <div class="doc-name">${fl.name}</div>
-          <div class="doc-detail">${fl.path} • ${fl.size}</div>
+      <div class="viaweb-item">
+        <div class="viaweb-top">
+          <div class="viaweb-icon">${getFileIcon(fl.name)}</div>
+          <div class="viaweb-info">
+            <div class="viaweb-name" title="${fl.name}">${fl.name}</div>
+            <div class="viaweb-size">${fl.size} • Pronto per il download</div>
+          </div>
+        </div>
+        <div class="viaweb-actions">
+          <a href="${fl.download_url}" class="download-btn" download>
+            ⬇️ Scarica File
+          </a>
+          <button class="ask-gemini-file-btn" onclick="sendSuggestion('Analizza e spiegami il contenuto del file ${fl.name} presente in VIA-WEB')">
+            💬 Chiedi a Gemini
+          </button>
         </div>
       </div>
     `).join('');
   } catch (err) {
-    container.innerHTML = `<div class="loading-spinner">⚠️ Errore nel caricamento dei file: ${err.message}</div>`;
+    container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file: ${err.message}</div>`;
   }
 }
 
