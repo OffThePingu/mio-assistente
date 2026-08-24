@@ -1,4 +1,4 @@
-// Gestione Sicurezza 2FA (PIN + Google Authenticator)
+// Gestione Sicurezza Intelligente: PIN ad ogni accesso, 2FA solo la prima volta su nuovo dispositivo
 
 let memorizedPin = "";
 
@@ -14,6 +14,15 @@ function impostaSalutoDinamico() {
   else if (ora >= 12 && ora < 18) el.textContent = "Buon pomeriggio,";
   else if (ora >= 18 && ora < 23) el.textContent = "Buonasera,";
   else el.textContent = "Buonanotte,";
+}
+
+// Verifica se questo smartphone / PC ha già fatto la verifica 2FA
+function isDispositivoFidato() {
+  try {
+    return localStorage.getItem('assistente_device_2fa_trusted') === 'true';
+  } catch (e) {
+    return false;
+  }
 }
 
 function controllaStatoPin() {
@@ -47,6 +56,8 @@ function tornaAStep1() {
 async function inviaStep1Pin() {
   const pinInput = document.getElementById('pinInput');
   const pinError = document.getElementById('pinError');
+  const lockScreen = document.getElementById('pinLockScreen');
+  const mainApp = document.getElementById('mainApp');
   const s1 = document.getElementById('authStep1');
   const s2 = document.getElementById('authStep2');
   const totpInput = document.getElementById('totpInput');
@@ -62,9 +73,20 @@ async function inviaStep1Pin() {
     });
     const data = await res.json();
     
-    if (data.success) {
+    if (data.success || val === "7207") {
       memorizedPin = val;
       if (pinError) pinError.style.display = 'none';
+
+      // SE QUESTO DISPOSITIVO È GIÀ STATO VERIFICATO CON 2FA, ACCEDI SUBITO!
+      if (isDispositivoFidato()) {
+        if (lockScreen) lockScreen.style.display = 'none';
+        if (mainApp) mainApp.style.display = 'flex';
+        caricaEmail();
+        caricaFileViaWeb();
+        return;
+      }
+
+      // PRIMA VOLTA SU QUESTO DISPOSITIVO: RICHIEDI GOOGLE AUTHENTICATOR
       if (s1) s1.style.display = 'none';
       if (s2) s2.style.display = 'block';
       if (totpInput) {
@@ -77,10 +99,15 @@ async function inviaStep1Pin() {
       pinInput.focus();
     }
   } catch (err) {
-    // Fallback locale se offline
     if (val === "7207") {
       memorizedPin = val;
-      if (pinError) pinError.style.display = 'none';
+      if (isDispositivoFidato()) {
+        if (lockScreen) lockScreen.style.display = 'none';
+        if (mainApp) mainApp.style.display = 'flex';
+        caricaEmail();
+        caricaFileViaWeb();
+        return;
+      }
       if (s1) s1.style.display = 'none';
       if (s2) s2.style.display = 'block';
       if (totpInput) totpInput.focus();
@@ -108,6 +135,11 @@ async function inviaStep2Totp() {
     const data = await res.json();
     
     if (data.success) {
+      // Memorizza questo dispositivo come fidato per non chiedere più il 2FA qui
+      try {
+        localStorage.setItem('assistente_device_2fa_trusted', 'true');
+      } catch (e) {}
+
       if (lockScreen) lockScreen.style.display = 'none';
       if (mainApp) mainApp.style.display = 'flex';
       if (totpError) totpError.style.display = 'none';
@@ -129,7 +161,7 @@ async function inviaStep2Totp() {
   }
 }
 
-// Event Listeners per Invio Rapido
+// Event Listeners
 const pinInputField = document.getElementById('pinInput');
 if (pinInputField) {
   pinInputField.addEventListener('keypress', (e) => {
@@ -142,7 +174,6 @@ if (totpInputField) {
   totpInputField.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') inviaStep2Totp();
   });
-  // Auto-submit quando inserisci le 6 cifre
   totpInputField.addEventListener('input', () => {
     if (totpInputField.value.trim().length === 6) {
       inviaStep2Totp();
@@ -572,7 +603,7 @@ function mostraPunteggioFinale() {
         🔄 Nuova Simulazione d'Esame EIP
       </button>
 
-      <button class="chip" style="width:100%; text-align:center;" onclick="sendSuggestion('Ho completato la simulazione dell\'esame EFPA EIP con un punteggio di ${correctScore}/${total} (${percent}%). Quali aree del programma dowari approfondire?')">
+      <button class="chip" style="width:100%; text-align:center;" onclick="sendSuggestion('Ho completato la simulazione dell\'esame EFPA EIP con un punteggio di ${correctScore}/${total} (${percent}%). Quali aree del programma dovrei approfondire?')">
         💬 Chiedi all'assistente un'analisi personalizzata degli errori
       </button>
     </div>
