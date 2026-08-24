@@ -11,14 +11,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=1300">
+  <link rel="stylesheet" href="style.css?v=1400">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- Schermata di Accesso Originale Pulita (Mockup 1) -->
+  <!-- Schermata di Accesso Originale Pulita (Mockup) -->
   <div id="pinLockScreen" class="lockscreen-wrapper">
     <div class="lockscreen-left">
       
@@ -72,36 +72,23 @@
     <div class="lockscreen-right-desk"></div>
   </div>
 
-  <!-- Applicazione Principale (Nascosta prima del login) -->
+  <!-- Applicazione Principale -->
   <div class="app-container" id="mainApp" style="display:none;">
     
-    <!-- Header superiore -->
-    <header class="app-header">
-      <div class="header-left">
-        <div class="gemini-spark">
-          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2C12 7.52285 7.52285 12 2 12C7.52285 12 12 16.4771 12 22C12 16.4771 16.4771 12 22 12C16.4771 12 12 7.52285 12 2Z" fill="url(#spark-grad)"/>
-            <defs>
-              <linearGradient id="spark-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#4285F4"/>
-                <stop offset="0.5" stop-color="#9B72CB"/>
-                <stop offset="1" stop-color="#D96570"/>
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-        <div class="header-title">
-          <span class="app-name">Mio Assistente</span>
-          <span class="badge-tag">app.albertosnidero.it • EIP</span>
+    <!-- Nuovo Header Verde con Tasto ESCI (Identico al Mockup) -->
+    <header class="app-header-green">
+      <div class="header-left-brand">
+        <div class="header-x-box">✖</div>
+        <div class="header-titles">
+          <div class="brand-webapp-header">webApp</div>
+          <div class="brand-author-header">AlbertoSnidero</div>
         </div>
       </div>
-      <div class="header-right">
-        <span class="status-dot active" title="Connesso ad app.albertosnidero.it"></span>
-      </div>
+      <button class="esci-btn" onclick="esciVersoSitoPrincipale()">Esci -&gt;</button>
     </header>
 
-    <!-- Barra di Navigazione a Schede -->
-    <nav class="nav-pills">
+    <!-- Sottomenu Barra Blu con le Schede -->
+    <nav class="nav-pills-blue">
       <button class="nav-pill active" data-tab="chat">💬 Chat</button>
       <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
       <button class="nav-pill" data-tab="viaweb">📁 File VIA-WEB</button>
@@ -188,7 +175,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=1300"></script>
-  <script src="app.js?v=1300"></script>
+  <script src="quiz_data.js?v=1400"></script>
+  <script src="app.js?v=1400"></script>
 </body>
 </html>

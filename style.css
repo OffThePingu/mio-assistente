@@ -42,7 +42,6 @@ body {
   overflow: hidden;
 }
 
-/* Colonna Sinistra / Schermo Intero Mobile */
 .lockscreen-left {
   flex: 0 0 460px;
   max-width: 460px;
@@ -56,7 +55,6 @@ body {
   position: relative;
 }
 
-/* Header Verde Superiore */
 .lockscreen-header-green {
   background-color: #6ecb44;
   padding: 36px 36px 24px 36px;
@@ -90,7 +88,6 @@ body {
   letter-spacing: -0.3px;
 }
 
-/* Corpo Centrale Bianco Pulito (Senza filigrane) */
 .lockscreen-body-white {
   flex: 1;
   padding: 44px 36px 28px 36px;
@@ -119,7 +116,6 @@ body {
   margin: auto 0;
 }
 
-/* Input Caramello/Ocra */
 .pin-caramel-box {
   background: #d59b4f;
   border-radius: 12px;
@@ -183,7 +179,6 @@ body {
   margin-top: 4px;
 }
 
-/* Footer con Logo AAA+Future */
 .lockscreen-footer {
   margin-top: auto;
   padding-top: 20px;
@@ -230,7 +225,6 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* Colonna Destra: Foto Scrivania Desktop */
 .lockscreen-right-desk {
   flex: 1;
   background-image: url('desk_bg.jpg');
@@ -240,7 +234,6 @@ body {
   display: block;
 }
 
-/* Adattamento Mobile (Pixel 7a e Smartphone) */
 @media (max-width: 768px) {
   .lockscreen-left {
     flex: 1;
@@ -269,7 +262,7 @@ body {
 }
 
 /* =======================================================
-   APPLICAZIONE PRINCIPALE (DARK THEME MODERNO)
+   APPLICAZIONE PRINCIPALE (HEADER VERDE + TASTO ESCI)
    ======================================================= */
 
 .app-container {
@@ -283,93 +276,121 @@ body {
   margin: 0 auto;
 }
 
-/* Header */
-.app-header {
-  padding: 12px 16px;
+/* Header Verde con Tasto Esci */
+.app-header-green {
+  background-color: #6ecb44;
+  padding: 16px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: rgba(30, 31, 32, 0.7);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-color);
+  color: #111111;
+  flex-shrink: 0;
   z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.header-left {
+.header-left-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.gemini-spark svg {
-  width: 28px;
-  height: 28px;
-  display: block;
+.header-x-box {
+  background-color: #27ae60;
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 700;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
-.header-title {
+.header-titles {
   display: flex;
   flex-direction: column;
 }
 
-.app-name {
-  font-weight: 700;
-  font-size: 1rem;
-  background: linear-gradient(90deg, #4285F4, #9B72CB, #D96570);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.badge-tag {
-  font-size: 0.68rem;
-  color: var(--text-muted);
-}
-
-.status-dot {
-  width: 8px;
-  height: 8px;
-  background-color: #555;
-  border-radius: 50%;
+.brand-webapp-header {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #111111;
+  border-bottom: 2px solid #111111;
   display: inline-block;
+  line-height: 1.15;
+  width: fit-content;
 }
 
-.status-dot.active {
-  background-color: var(--accent-green);
-  box-shadow: 0 0 8px rgba(52, 168, 83, 0.6);
+.brand-author-header {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #111111;
+  line-height: 1.2;
 }
 
-/* Nav Pills */
-.nav-pills {
+/* Pulsante Esci -> */
+.esci-btn {
+  background-color: #ffffff;
+  color: #111111;
+  border: none;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  transition: all 0.15s ease;
+}
+
+.esci-btn:hover {
+  background-color: #f3f3f3;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
+}
+
+.esci-btn:active {
+  transform: translateY(1px);
+}
+
+/* Barra di Navigazione Blu (Sottomenu) */
+.nav-pills-blue {
+  background-color: #4361ee;
   display: flex;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 8px 10px;
   overflow-x: auto;
   scrollbar-width: none;
-  background-color: var(--bg-dark);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-.nav-pills::-webkit-scrollbar {
+.nav-pills-blue::-webkit-scrollbar {
   display: none;
 }
 
-.nav-pill {
-  background: var(--card-bg);
-  border: 1px solid var(--border-color);
-  color: var(--text-muted);
-  padding: 6px 14px;
-  border-radius: 18px;
-  font-size: 0.8rem;
+.nav-pills-blue .nav-pill {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 0.78rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.nav-pill.active {
-  background: linear-gradient(135deg, rgba(66, 133, 244, 0.2), rgba(155, 114, 203, 0.2));
-  color: #fff;
-  border-color: var(--accent-blue);
+.nav-pills-blue .nav-pill.active {
+  background: #ffffff;
+  color: #4361ee;
+  font-weight: 600;
+  border-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 /* Schede Contenuto */

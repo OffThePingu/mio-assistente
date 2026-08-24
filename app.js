@@ -7,6 +7,10 @@ try {
   sessionStorage.removeItem('assistente_pin_unlocked');
 } catch (e) {}
 
+function esciVersoSitoPrincipale() {
+  window.location.href = 'https://albertosnidero.it';
+}
+
 function impostaSalutoDinamico() {
   const el = document.getElementById('salutoDinamico');
   if (!el) return;
