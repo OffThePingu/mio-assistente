@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Mio Assistente AI - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=600">
+  <link rel="stylesheet" href="style.css?v=800">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- Schermata di Sblocco Sicurezza PIN -->
-  <div id="pinLockScreen" class="pin-overlay">
+  <!-- Schermata di Sblocco Sicurezza PIN (Ad ogni apertura/refresh) -->
+  <div id="pinLockScreen" class="pin-overlay" style="display:flex;">
     <div class="pin-card">
       <div class="gemini-spark" style="margin-bottom:12px;">
         <svg viewBox="0 0 24 24" fill="none" style="width:36px; height:36px;">
@@ -36,7 +36,7 @@
       <h2 style="font-size:1.15rem; margin-bottom:4px;">Mio Assistente AI</h2>
       <p style="font-size:0.8rem; color:#888; margin-bottom:18px;">app.albertosnidero.it • Area Protetta</p>
       
-      <input type="password" id="pinInput" maxlength="6" placeholder="Inserisci PIN" inputmode="numeric" style="width:100%; text-align:center; font-size:1.4rem; letter-spacing:8px; padding:10px; border-radius:12px; background:#1e1f20; border:1px solid #333538; color:#fff; margin-bottom:12px; outline:none;">
+      <input type="password" id="pinInput" maxlength="6" placeholder="Inserisci PIN" inputmode="numeric" style="width:100%; text-align:center; font-size:1.4rem; letter-spacing:8px; padding:10px; border-radius:12px; background:#1e1f20; border:1px solid #333538; color:#fff; margin-bottom:12px; outline:none;" autofocus>
       
       <button class="action-btn" style="width:100%;" onclick="verificaPin()">Sblocca Assistente 🔓</button>
       <div id="pinError" style="font-size:0.78rem; color:#F28B82; margin-top:8px; display:none;">PIN non corretto. Riprova.</div>
@@ -157,7 +157,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=600"></script>
-  <script src="app.js?v=600"></script>
+  <script src="quiz_data.js?v=800"></script>
+  <script src="app.js?v=800"></script>
 </body>
 </html>

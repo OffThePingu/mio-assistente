@@ -1,28 +1,26 @@
-// Gestione Sicurezza PIN
-const DEFAULT_PIN = "2011";
+// Gestione Sicurezza PIN (Richiesto ad OGNI refresh di pagina)
+const DEFAULT_PIN = "7207";
 
 function controllaStatoPin() {
-  const sbloccato = localStorage.getItem('assistente_pin_unlocked');
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
   
-  if (sbloccato === 'true') {
-    if (lockScreen) lockScreen.style.display = 'none';
-    if (mainApp) mainApp.style.display = 'flex';
-  } else {
-    if (lockScreen) lockScreen.style.display = 'flex';
-    if (mainApp) mainApp.style.display = 'none';
-  }
+  // Mostra sempre il PIN all'avvio o al refresh
+  if (lockScreen) lockScreen.style.display = 'flex';
+  if (mainApp) mainApp.style.display = 'none';
 }
 
 function verificaPin() {
   const pinInput = document.getElementById('pinInput');
   const pinError = document.getElementById('pinError');
+  const lockScreen = document.getElementById('pinLockScreen');
+  const mainApp = document.getElementById('mainApp');
   const val = pinInput.value.trim();
   
   if (val === DEFAULT_PIN) {
-    localStorage.setItem('assistente_pin_unlocked', 'true');
-    controllaStatoPin();
+    if (lockScreen) lockScreen.style.display = 'none';
+    if (mainApp) mainApp.style.display = 'flex';
+    pinError.style.display = 'none';
     caricaEmail();
     caricaFile();
   } else {
@@ -165,7 +163,7 @@ async function caricaEmail(force = false) {
     const data = await res.json();
     
     if (!data.emails || data.emails.length === 0) {
-      container.innerHTML = '<div class="loading-spinner">Nessun messaggio trovato o credenziali in attesa.</div>';
+      container.innerHTML = '<div class="loading-spinner">Nessun messaggio trovato o token in attesa.</div>';
       return;
     }
     
@@ -205,7 +203,7 @@ async function caricaFile(force = false) {
   if (!container) return;
   
   if (force || container.children.length === 0 || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner">📁 Scansione Google Drive in corso...</div>';
+    container.innerHTML = '<div class="loading-spinner">📁 Scansione file in corso...</div>';
   }
   
   try {
@@ -213,7 +211,7 @@ async function caricaFile(force = false) {
     const data = await res.json();
     
     if (!data.files || data.files.length === 0) {
-      container.innerHTML = '<div class="loading-spinner">Nessun file presente nella cartella MioAssistente.</div>';
+      container.innerHTML = '<div class="loading-spinner">Nessun file presente nella cartella.</div>';
       return;
     }
     
@@ -295,9 +293,9 @@ function iniziaQuiz(mode) {
   } else if (mode === 'strumenti') {
     pool = pool.filter(q => q.category.includes('Strumenti'));
   } else if (mode === 'portafoglio') {
-    pool = pool.filter(q => q.category.includes('Portafoglio'));
+    pool = pool.filter(q => q.category.includes('Portafoglio') || q.category.includes('Analisi') || q.category.includes('Banche'));
   } else if (mode === 'fisco_esg') {
-    pool = pool.filter(q => q.category.includes('Fiscalità') || q.category.includes('Previdenza'));
+    pool = pool.filter(q => q.category.includes('Fiscalità') || q.category.includes('Previdenza') || q.category.includes('ESG'));
   }
   
   activeQuestions = pool;
