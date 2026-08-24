@@ -2,7 +2,7 @@ import os
 import sys
 import json
 import base64
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, send_file
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -18,6 +18,12 @@ API_KEY_FILE = os.path.join(BASE_DIR, 'api_key.txt')
 TOKEN_PATH = os.path.join(BASE_DIR, 'token.json')
 if not os.path.exists(TOKEN_PATH):
     TOKEN_PATH = os.path.join(PARENT_DIR, 'Email', 'token.json')
+
+VIA_WEB_DIR = os.path.join(PARENT_DIR, 'VIA-WEB')
+if not os.path.exists(VIA_WEB_DIR):
+    VIA_WEB_DIR = os.path.join(BASE_DIR, 'VIA-WEB')
+if not os.path.exists(VIA_WEB_DIR):
+    os.makedirs(VIA_WEB_DIR, exist_ok=True)
 
 PORT = int(os.environ.get('PORT', 5500))
 
@@ -41,23 +47,35 @@ def leggi_chiave():
 
 def get_gmail_service():
     creds = None
-    # 1. Prova da variabile d'ambiente GMAIL_TOKEN_JSON (per Render / Cloud)
-    env_token = os.environ.get('GMAIL_TOKEN_JSON')
-    if env_token:
+    
+    # 1. Prova da variabile Base64 GMAIL_TOKEN_B64 (Super sicura, zero errori di parsing)
+    b64_token = os.environ.get('GMAIL_TOKEN_B64')
+    if b64_token:
         try:
-            token_info = json.loads(env_token)
+            decoded = base64.b64decode(b64_token).decode('utf-8')
+            token_info = json.loads(decoded)
             creds = Credentials.from_authorized_user_info(token_info, ['https://www.googleapis.com/auth/gmail.readonly'])
         except Exception as e:
-            print("Errore parsing GMAIL_TOKEN_JSON:", e)
+            print("Errore parsing GMAIL_TOKEN_B64:", e)
+
+    # 2. Prova da variabile JSON classica GMAIL_TOKEN_JSON
+    if not creds:
+        env_token = os.environ.get('GMAIL_TOKEN_JSON')
+        if env_token:
+            try:
+                token_info = json.loads(env_token)
+                creds = Credentials.from_authorized_user_info(token_info, ['https://www.googleapis.com/auth/gmail.readonly'])
+            except Exception as e:
+                print("Errore parsing GMAIL_TOKEN_JSON:", e)
             
-    # 2. Se non in env, cerca token.json su file locale
+    # 3. Prova da file locale token.json su disco
     if not creds and os.path.exists(TOKEN_PATH):
         try:
             creds = Credentials.from_authorized_user_file(TOKEN_PATH, ['https://www.googleapis.com/auth/gmail.readonly'])
         except Exception as e:
             print("Errore caricamento token.json locale:", e)
 
-    # 3. Auto-refresh del token se scaduto
+    # 4. Refresh automatico se scaduto
     if creds:
         try:
             if creds.expired and creds.refresh_token:
@@ -104,7 +122,7 @@ def ottieni_email_live(max_results=10):
 def ottieni_corpo_email(msg_id):
     service = get_gmail_service()
     if not service:
-        return "Servizio Gmail non configurato o token assente nel cloud."
+        return "Servizio Gmail non configurato o token in attesa nel cloud."
     try:
         detail = service.users().messages().get(userId='me', id=msg_id, format='full').execute()
         payload = detail.get('payload', {})
@@ -123,26 +141,22 @@ def ottieni_corpo_email(msg_id):
     except Exception as e:
         return f"Errore: {e}"
 
-def elenca_file_drive():
+def elenca_file_via_web():
     files_list = []
-    search_dirs = [PARENT_DIR, BASE_DIR]
-    seen = set()
-    for s_dir in search_dirs:
-        if os.path.exists(s_dir):
-            for root, dirs, files in os.walk(s_dir):
-                if 'cloudflared' in root or '.git' in root:
-                    continue
-                for f in files:
-                    if f.endswith(('.md', '.docx', '.html', '.txt', '.pdf')):
-                        if f not in seen:
-                            seen.add(f)
-                            full_path = os.path.join(root, f)
-                            size_kb = round(os.path.getsize(full_path) / 1024, 1)
-                            files_list.append({
-                                'name': f,
-                                'path': f,
-                                'size': f"{size_kb} KB"
-                            })
+    if os.path.exists(VIA_WEB_DIR):
+        for f in os.listdir(VIA_WEB_DIR):
+            full_path = os.path.join(VIA_WEB_DIR, f)
+            if os.path.isfile(full_path):
+                size_bytes = os.path.getsize(full_path)
+                if size_bytes < 1024 * 1024:
+                    size_str = f"{round(size_bytes / 1024, 1)} KB"
+                else:
+                    size_str = f"{round(size_bytes / (1024 * 1024), 2)} MB"
+                files_list.append({
+                    'name': f,
+                    'size': size_str,
+                    'download_url': f'/api/download/{f}'
+                })
     return files_list
 
 def carica_contesto_completo():
@@ -155,11 +169,16 @@ def carica_contesto_completo():
     emails = ottieni_email_live(max_results=8)
     if emails:
         contesto += "--- EMAIL REALI IN TEMPO REALE DALLA CASELLA GMAIL DI ALBERTO ---\n"
-        contesto += "Quando l'utente ti chiede delle sue email o cosa dicono, rispondi usando ESATTAMENTE queste email reali con mittente, oggetto e sintesi:\n"
+        contesto += "Quando l'utente ti chiede delle sue email o cosa dicono, rispondi usando ESATTAMENTE queste email reali:\n"
         for idx, em in enumerate(emails, 1):
             contesto += f"{idx}. Mittente: {em['sender']}\n   Oggetto: {em['subject']}\n   Data: {em['date']}\n   Anteprima: {em['snippet']}\n\n"
-    else:
-        contesto += "(Nota di sistema: Le credenziali Gmail sono attualmente in attesa di sincronizzazione. Se l'utente chiede delle email, spiegagli che può visualizzarle nella scheda '📬 Gmail Live' o configurare la variabile GMAIL_TOKEN_JSON).\n\n"
+
+    files = elenca_file_via_web()
+    if files:
+        contesto += "--- FILE DISPONIBILI NELLA CARTELLA VIA-WEB ---\n"
+        for fl in files:
+            contesto += f"• File scaricabile: {fl['name']} ({fl['size']})\n"
+        contesto += "\n"
 
     return contesto
 
@@ -168,7 +187,8 @@ def carica_contesto_completo():
 @app.route('/api/emails')
 def api_emails():
     emails = ottieni_email_live(max_results=10)
-    return jsonify({'emails': emails, 'connected': len(emails) > 0})
+    has_creds = get_gmail_service() is not None
+    return jsonify({'emails': emails, 'connected': has_creds})
 
 @app.route('/api/email/<msg_id>')
 def api_email_detail(msg_id):
@@ -177,8 +197,15 @@ def api_email_detail(msg_id):
 
 @app.route('/api/files')
 def api_files():
-    files = elenca_file_drive()
-    return jsonify({'files': files})
+    files = elenca_file_via_web()
+    return jsonify({'files': files, 'dir': 'VIA-WEB'})
+
+@app.route('/api/download/<path:filename>')
+def api_download(filename):
+    try:
+        return send_from_directory(VIA_WEB_DIR, filename, as_attachment=True)
+    except Exception as e:
+        return jsonify({'error': f"File non trovato: {e}"}), 404
 
 @app.route('/api/chat', methods=['POST'])
 def api_chat():
