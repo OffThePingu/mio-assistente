@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="theme-color" content="#131314">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mio Assistente AI - Alberto Snidero</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css?v=600">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Schermata di Sblocco Sicurezza PIN -->
+  <div id="pinLockScreen" class="pin-overlay">
+    <div class="pin-card">
+      <div class="gemini-spark" style="margin-bottom:12px;">
+        <svg viewBox="0 0 24 24" fill="none" style="width:36px; height:36px;">
+          <path d="M12 2C12 7.52285 7.52285 12 2 12C7.52285 12 12 16.4771 12 22C12 16.4771 16.4771 12 22 12C16.4771 12 12 7.52285 12 2Z" fill="url(#pin-spark)"/>
+          <defs>
+            <linearGradient id="pin-spark" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#4285F4"/>
+              <stop offset="0.5" stop-color="#9B72CB"/>
+              <stop offset="1" stop-color="#D96570"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h2 style="font-size:1.15rem; margin-bottom:4px;">Mio Assistente AI</h2>
+      <p style="font-size:0.8rem; color:#888; margin-bottom:18px;">app.albertosnidero.it • Area Protetta</p>
+      
+      <input type="password" id="pinInput" maxlength="6" placeholder="Inserisci PIN" inputmode="numeric" style="width:100%; text-align:center; font-size:1.4rem; letter-spacing:8px; padding:10px; border-radius:12px; background:#1e1f20; border:1px solid #333538; color:#fff; margin-bottom:12px; outline:none;">
+      
+      <button class="action-btn" style="width:100%;" onclick="verificaPin()">Sblocca Assistente 🔓</button>
+      <div id="pinError" style="font-size:0.78rem; color:#F28B82; margin-top:8px; display:none;">PIN non corretto. Riprova.</div>
+    </div>
+  </div>
+
+  <div class="app-container" id="mainApp" style="display:none;">
+    <!-- Header superiore -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="gemini-spark">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C12 7.52285 7.52285 12 2 12C7.52285 12 12 16.4771 12 22C12 16.4771 16.4771 12 22 12C16.4771 12 12 7.52285 12 2Z" fill="url(#spark-grad)"/>
+            <defs>
+              <linearGradient id="spark-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#4285F4"/>
+                <stop offset="0.5" stop-color="#9B72CB"/>
+                <stop offset="1" stop-color="#D96570"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="header-title">
+          <span class="app-name">Mio Assistente</span>
+          <span class="badge-tag">app.albertosnidero.it • EIP</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="status-dot active" title="Connesso ad app.albertosnidero.it"></span>
+      </div>
+    </header>
+
+    <!-- Barra di Navigazione a Schede -->
+    <nav class="nav-pills">
+      <button class="nav-pill active" data-tab="chat">💬 Chat</button>
+      <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
+      <button class="nav-pill" data-tab="documenti">📁 File Drive</button>
+      <button class="nav-pill" data-tab="quiz">🎯 Esame EFPA EIP (100)</button>
+    </nav>
+
+    <!-- Scheda 1: Chat -->
+    <main id="tab-chat" class="tab-content active">
+      <div class="chat-messages" id="chatMessages">
+        <div class="message assistant">
+          <div class="msg-avatar">✨</div>
+          <div class="msg-bubble">
+            <p><strong>Ciao Alberto! Sono il tuo assistente AI personale.</strong></p>
+            <p>Collegato a <strong>Gmail</strong>, <strong>Google Drive</strong> e ai modelli <strong>Gemini Flash</strong>.</p>
+          </div>
+        </div>
+
+        <div class="suggestions-container" id="suggestions">
+          <button class="chip" onclick="sendSuggestion('📬 Quali sono le mie ultime email e cosa dicono?')">📬 Riassumi le mie ultime email</button>
+          <button class="chip" onclick="sendSuggestion('🏦 Spiegami la differenza tra Adeguatezza e Appropriatezza nella MiFID II')">🏦 Adeguatezza vs Appropriatezza (MiFID II)</button>
+          <button class="chip" onclick="sendSuggestion('📊 Come si calcola la Duration modificata di un\'obbligazione?')">📊 Calcolo Duration modificata</button>
+          <button class="chip" onclick="sendSuggestion('📄 Cosa dice il mio file AAA+Future sulle certificazioni EIP ed EFA?')">📄 Analizza file AAA+Future su EFPA</button>
+        </div>
+      </div>
+
+      <div class="input-container">
+        <div class="input-box">
+          <input type="text" id="userInput" placeholder="Chiedi a Gemini (es. spiegami un concetto EIP, cerca email...)" autocomplete="off">
+          <button id="sendBtn" class="send-btn" aria-label="Invia">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Scheda 2: Email Live -->
+    <section id="tab-email" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>📬 Gmail in Tempo Reale</h3>
+            <p class="section-desc">Messaggi scaricati direttamente dal tuo account Gmail.</p>
+          </div>
+          <button class="icon-refresh-btn" onclick="caricaEmail(true)" title="Aggiorna email">🔄</button>
+        </div>
+        
+        <div id="emailContainer" class="email-list">
+          <div class="loading-spinner">Caricamento messaggi da Gmail...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheda 3: File Google Drive Live -->
+    <section id="tab-documenti" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>📁 File nel tuo Google Drive</h3>
+            <p class="section-desc">Percorso: <code>G:\Il mio Drive\MioAssistente\</code></p>
+          </div>
+          <button class="icon-refresh-btn" onclick="caricaFile(true)" title="Aggiorna file">🔄</button>
+        </div>
+        
+        <div id="fileContainer" class="doc-list">
+          <div class="loading-spinner">Scansione file in corso...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheda 4: Esame EFPA EIP (100 Domande) -->
+    <section id="tab-quiz" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>🎯 Simulatore Esame Ufficiale EFPA EIP</h3>
+            <p class="section-desc">100 quesiti d'esame 100% unici • Risposte casuali (A, B, C, D) • Valutazione finale.</p>
+          </div>
+        </div>
+        
+        <div class="quiz-container" id="quizBox"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="quiz_data.js?v=600"></script>
+  <script src="app.js?v=600"></script>
+</body>
+</html>

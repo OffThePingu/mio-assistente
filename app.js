@@ -1,0 +1,438 @@
+// Gestione Sicurezza PIN
+const DEFAULT_PIN = "2011";
+
+function controllaStatoPin() {
+  const sbloccato = localStorage.getItem('assistente_pin_unlocked');
+  const lockScreen = document.getElementById('pinLockScreen');
+  const mainApp = document.getElementById('mainApp');
+  
+  if (sbloccato === 'true') {
+    if (lockScreen) lockScreen.style.display = 'none';
+    if (mainApp) mainApp.style.display = 'flex';
+  } else {
+    if (lockScreen) lockScreen.style.display = 'flex';
+    if (mainApp) mainApp.style.display = 'none';
+  }
+}
+
+function verificaPin() {
+  const pinInput = document.getElementById('pinInput');
+  const pinError = document.getElementById('pinError');
+  const val = pinInput.value.trim();
+  
+  if (val === DEFAULT_PIN) {
+    localStorage.setItem('assistente_pin_unlocked', 'true');
+    controllaStatoPin();
+    caricaEmail();
+    caricaFile();
+  } else {
+    pinError.style.display = 'block';
+    pinInput.value = '';
+    pinInput.focus();
+  }
+}
+
+const pinInputField = document.getElementById('pinInput');
+if (pinInputField) {
+  pinInputField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') verificaPin();
+  });
+}
+
+// Gestione Schede di Navigazione
+document.querySelectorAll('.nav-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    
+    pill.classList.add('active');
+    const tabName = pill.dataset.tab;
+    const target = document.getElementById('tab-' + tabName);
+    if (target) target.classList.add('active');
+    
+    if (tabName === 'email') caricaEmail();
+    if (tabName === 'documenti') caricaFile();
+    if (tabName === 'quiz' && !quizActive) avviaMenuQuiz();
+  });
+});
+
+// Cronologia Chat
+const messageHistory = [];
+const chatMessages = document.getElementById('chatMessages');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const suggestions = document.getElementById('suggestions');
+
+function formatMarkdown(text) {
+  return text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+}
+
+function appendMessage(text, isUser = false, isTyping = false) {
+  const msgDiv = document.createElement('div');
+  msgDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+  if (isTyping) msgDiv.id = 'typingIndicator';
+  
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar';
+  avatar.textContent = isUser ? '👤' : '✨';
+  
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+  bubble.innerHTML = isTyping ? '<em>Gemini sta elaborando...</em>' : formatMarkdown(text);
+  
+  msgDiv.appendChild(avatar);
+  msgDiv.appendChild(bubble);
+  
+  if (suggestions && isUser) {
+    suggestions.style.display = 'none';
+  }
+  
+  chatMessages.appendChild(msgDiv);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return msgDiv;
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function sendSuggestion(text) {
+  document.querySelector('[data-tab="chat"]').click();
+  handleUserSend(text);
+}
+
+async function handleUserSend(customText) {
+  const text = (customText || userInput.value).trim();
+  if (!text) return;
+  
+  appendMessage(text, true);
+  if (!customText) userInput.value = '';
+  
+  appendMessage("", false, true);
+  
+  try {
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: text,
+        history: messageHistory
+      })
+    });
+    
+    removeTypingIndicator();
+    const data = await response.json();
+    
+    if (data.error) {
+      appendMessage(`⚠️ Errore: ${data.error}`, false);
+    } else {
+      const reply = data.reply || "Nessuna risposta ricevuta.";
+      appendMessage(reply, false);
+      
+      messageHistory.push({ text: text, isUser: true });
+      messageHistory.push({ text: reply, isUser: false });
+    }
+  } catch (err) {
+    removeTypingIndicator();
+    appendMessage(`⚠️ Errore di connessione: ${err.message}`, false);
+  }
+}
+
+if (sendBtn) sendBtn.addEventListener('click', () => handleUserSend());
+if (userInput) {
+  userInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') handleUserSend();
+  });
+}
+
+// Caricamento LIVE di Gmail
+async function caricaEmail(force = false) {
+  const container = document.getElementById('emailContainer');
+  if (!container) return;
+  
+  if (force || container.children.length === 0 || container.querySelector('.loading-spinner')) {
+    container.innerHTML = '<div class="loading-spinner">📥 Connessione a Gmail in corso...</div>';
+  }
+  
+  try {
+    const res = await fetch('/api/emails');
+    const data = await res.json();
+    
+    if (!data.emails || data.emails.length === 0) {
+      container.innerHTML = '<div class="loading-spinner">Nessun messaggio trovato o credenziali in attesa.</div>';
+      return;
+    }
+    
+    container.innerHTML = data.emails.map(em => `
+      <div class="email-item" onclick="toggleEmailDetail(this, '${em.id}')">
+        <div class="email-header">
+          <span class="email-sender">${em.sender.replace(/<.*>/, '').trim()}</span>
+          <span class="email-time">${em.date.split(' ').slice(1, 4).join(' ')}</span>
+        </div>
+        <div class="email-subject">${em.subject}</div>
+        <div class="email-snippet">${em.snippet}</div>
+        <div class="email-full-body" id="body-${em.id}">Caricamento testo completo...</div>
+      </div>
+    `).join('');
+  } catch (err) {
+    container.innerHTML = `<div class="loading-spinner">⚠️ Errore nel caricamento delle email: ${err.message}</div>`;
+  }
+}
+
+async function toggleEmailDetail(el, msgId) {
+  el.classList.toggle('open');
+  const bodyEl = document.getElementById('body-' + msgId);
+  if (el.classList.contains('open') && bodyEl && bodyEl.textContent === 'Caricamento testo completo...') {
+    try {
+      const res = await fetch('/api/email/' + msgId);
+      const data = await res.json();
+      bodyEl.textContent = data.body || '(Testo non disponibile)';
+    } catch (e) {
+      bodyEl.textContent = 'Errore nel recupero del testo.';
+    }
+  }
+}
+
+// Caricamento LIVE dei file su Google Drive
+async function caricaFile(force = false) {
+  const container = document.getElementById('fileContainer');
+  if (!container) return;
+  
+  if (force || container.children.length === 0 || container.querySelector('.loading-spinner')) {
+    container.innerHTML = '<div class="loading-spinner">📁 Scansione Google Drive in corso...</div>';
+  }
+  
+  try {
+    const res = await fetch('/api/files');
+    const data = await res.json();
+    
+    if (!data.files || data.files.length === 0) {
+      container.innerHTML = '<div class="loading-spinner">Nessun file presente nella cartella MioAssistente.</div>';
+      return;
+    }
+    
+    container.innerHTML = data.files.map(fl => `
+      <div class="doc-item" onclick="sendSuggestion('Analizza e spiegami il file ${fl.name}')">
+        <div class="doc-icon">${fl.name.endsWith('.docx') ? '📄' : fl.name.endsWith('.py') ? '🐍' : '📝'}</div>
+        <div class="doc-info">
+          <div class="doc-name">${fl.name}</div>
+          <div class="doc-detail">${fl.path} • ${fl.size}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    container.innerHTML = `<div class="loading-spinner">⚠️ Errore nel caricamento dei file: ${err.message}</div>`;
+  }
+}
+
+// =======================================================
+// SIMULATORE ESAME EFPA EIP (100 QUESITI CON RISPOSTE RANDOM)
+// =======================================================
+
+let activeQuestions = [];
+let currentQuizIdx = 0;
+let correctScore = 0;
+let wrongScore = 0;
+let quizActive = false;
+
+function avviaMenuQuiz() {
+  quizActive = false;
+  const box = document.getElementById('quizBox');
+  if (!box) return;
+  
+  const total = typeof QUIZ_DATABASE !== 'undefined' ? QUIZ_DATABASE.length : 100;
+  
+  box.innerHTML = `
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <p style="font-size:0.9rem; color:#ccc;">Simulatore ufficiale per la certificazione <strong>EFPA EIP (European Investment Practitioner)</strong>:</p>
+      
+      <button class="action-btn" onclick="iniziaQuiz('all')">
+        🏆 Simulazione Esame Completa (${total} Quesiti EIP con Punteggio)
+      </button>
+
+      <button class="chip" onclick="iniziaQuiz('quick10')">
+        ⚡ Sessione Rapida EIP (10 Domande Casuali)
+      </button>
+
+      <button class="chip" onclick="iniziaQuiz('normativa')">
+        📜 Modulo 1: Quadro Normativo, MiFID II & IDD
+      </button>
+
+      <button class="chip" onclick="iniziaQuiz('strumenti')">
+        📈 Modulo 2: Strumenti Finanziari, Obbligazioni & Derivati
+      </button>
+
+      <button class="chip" onclick="iniziaQuiz('portafoglio')">
+        📊 Modulo 3: Gestione di Portafoglio, Markowitz & Sharpe
+      </button>
+
+      <button class="chip" onclick="iniziaQuiz('fisco_esg')">
+        💶 Modulo 4: Fiscalità Finanziaria, Previdenza & Sostenibilità ESG
+      </button>
+    </div>
+  `;
+}
+
+function iniziaQuiz(mode) {
+  if (typeof QUIZ_DATABASE === 'undefined') {
+    alert("Database quesiti EIP in caricamento...");
+    return;
+  }
+  
+  let pool = [...QUIZ_DATABASE];
+  
+  if (mode === 'quick10') {
+    pool.sort(() => 0.5 - Math.random());
+    pool = pool.slice(0, 10);
+  } else if (mode === 'normativa') {
+    pool = pool.filter(q => q.category.includes('Normativo') || q.category.includes('Consulenza'));
+  } else if (mode === 'strumenti') {
+    pool = pool.filter(q => q.category.includes('Strumenti'));
+  } else if (mode === 'portafoglio') {
+    pool = pool.filter(q => q.category.includes('Portafoglio'));
+  } else if (mode === 'fisco_esg') {
+    pool = pool.filter(q => q.category.includes('Fiscalità') || q.category.includes('Previdenza'));
+  }
+  
+  activeQuestions = pool;
+  currentQuizIdx = 0;
+  correctScore = 0;
+  wrongScore = 0;
+  quizActive = true;
+  
+  renderDomanda();
+}
+
+function renderDomanda() {
+  const box = document.getElementById('quizBox');
+  if (!box) return;
+  
+  if (currentQuizIdx >= activeQuestions.length) {
+    mostraPunteggioFinale();
+    return;
+  }
+  
+  const cur = activeQuestions[currentQuizIdx];
+  const progressPercent = Math.round((currentQuizIdx / activeQuestions.length) * 100);
+  
+  box.innerHTML = `
+    <div class="quiz-top-bar">
+      <div class="quiz-meta">
+        <span class="quiz-category-tag">${cur.category}</span>
+        <span>Quesito <strong>${currentQuizIdx + 1}</strong> di <strong>${activeQuestions.length}</strong></span>
+      </div>
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" style="width: ${progressPercent}%;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:#888;">
+        <span>✅ Esatte: <strong style="color:#81C995;">${correctScore}</strong></span>
+        <span>❌ Errate: <strong style="color:#F28B82;">${wrongScore}</strong></span>
+      </div>
+    </div>
+
+    <div class="quiz-question">${cur.q}</div>
+
+    <div class="quiz-options">
+      ${cur.options.map((opt, i) => `
+        <button class="quiz-opt" onclick="inviaRisposta(${i})">
+          <span style="font-weight:700; color:var(--accent-blue);">${String.fromCharCode(65 + i)}.</span>
+          <span>${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+
+    <div id="quizFeedback"></div>
+  `;
+}
+
+function inviaRisposta(chosenIdx) {
+  const cur = activeQuestions[currentQuizIdx];
+  const buttons = document.querySelectorAll('.quiz-opt');
+  const feedback = document.getElementById('quizFeedback');
+  
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === cur.correct) btn.classList.add('correct');
+    else if (i === chosenIdx) btn.classList.add('wrong');
+  });
+  
+  const isCorrect = chosenIdx === cur.correct;
+  if (isCorrect) correctScore++;
+  else wrongScore++;
+  
+  feedback.innerHTML = `
+    <div class="quiz-explanation">
+      <strong>${isCorrect ? '✅ Risposta Esatta!' : '❌ Risposta Errata.'}</strong> (Opzione corretta: <strong>${String.fromCharCode(65 + cur.correct)}</strong>)<br>
+      ${cur.exp}
+    </div>
+    <button class="action-btn" style="margin-top:14px; width:100%;" onclick="prossimaDomanda()">
+      ${currentQuizIdx + 1 < activeQuestions.length ? 'Prossima Domanda ➡️' : '🏆 Visualizza Esito Esame EFPA 📊'}
+    </button>
+  `;
+}
+
+function prossimaDomanda() {
+  currentQuizIdx++;
+  renderDomanda();
+}
+
+function mostraPunteggioFinale() {
+  const box = document.getElementById('quizBox');
+  if (!box) return;
+  
+  const total = activeQuestions.length;
+  const percent = Math.round((correctScore / total) * 100);
+  const sogliaSuperamento = 60;
+  const promosso = percent >= sogliaSuperamento;
+  
+  let valutazione = "";
+  if (percent >= 85) valutazione = "🌟 Risultato Eccellente! Piena idoneità EFPA EIP con lode.";
+  else if (percent >= 70) valutazione = "👏 Esame Superato con buon margine! Ottima preparazione tecnica.";
+  else if (promosso) valutazione = "✅ Esame Superato (Soglia minima raggiunta). Consigliato un ripasso di consolidamento.";
+  else valutazione = "❌ Esame Non Superato (Punteggio inferiore al 60%). Richiedi un piano di ripasso su misura.";
+
+  box.innerHTML = `
+    <div class="score-card">
+      <div class="score-circle" style="background: ${promosso ? 'linear-gradient(135deg, #34A853, #4285F4)' : 'linear-gradient(135deg, #EA4335, #D96570)'};">
+        <span class="score-num">${correctScore}</span>
+        <span class="score-total">su ${total}</span>
+      </div>
+
+      <div class="score-title">${promosso ? '🎉 CERTIFICAZIONE EIP CONSEGUIBILE!' : 'ESITO PROVA EIP'}</div>
+      <div class="score-evaluation">${valutazione}</div>
+
+      <div class="score-breakdown">
+        <div class="breakdown-item">
+          <span class="breakdown-val" style="color:${promosso ? '#81C995' : '#F28B82'};">${percent}%</span>
+          <span class="breakdown-label">Percentuale</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="breakdown-val" style="color:var(--accent-blue);">${(correctScore / total * 10).toFixed(1)}/10</span>
+          <span class="breakdown-label">Voto Equivalente</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="breakdown-val" style="color:#F28B82;">${wrongScore}</span>
+          <span class="breakdown-label">Errori</span>
+        </div>
+      </div>
+
+      <button class="action-btn" style="width:100%; margin-top:8px;" onclick="avviaMenuQuiz()">
+        🔄 Nuova Simulazione d'Esame EIP
+      </button>
+
+      <button class="chip" style="width:100%; text-align:center;" onclick="sendSuggestion('Ho completato la simulazione dell\'esame EFPA EIP con un punteggio di ${correctScore}/${total} (${percent}%). Quali aree del programma dovrei approfondire?')">
+        💬 Chiedi all'assistente un'analisi personalizzata degli errori
+      </button>
+    </div>
+  `;
+}
+
+// Avvio applicazione
+controllaStatoPin();
+avviaMenuQuiz();
