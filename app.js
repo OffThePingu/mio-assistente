@@ -15,10 +15,10 @@ function impostaSalutoDinamico() {
   const el = document.getElementById('salutoDinamico');
   if (!el) return;
   const ora = new Date().getHours();
-  if (ora >= 5 && ora < 12) el.textContent = "Buongiorno";
-  else if (ora >= 12 && ora < 18) el.textContent = "Buon pomeriggio";
-  else if (ora >= 18 && ora < 23) el.textContent = "Buonasera";
-  else el.textContent = "Buonanotte";
+  if (ora >= 5 && ora < 12) el.textContent = "Buongiorno,";
+  else if (ora >= 12 && ora < 18) el.textContent = "Buon pomeriggio,";
+  else if (ora >= 18 && ora < 23) el.textContent = "Buonasera,";
+  else el.textContent = "Buonanotte,";
 }
 
 function controllaStatoPin() {
