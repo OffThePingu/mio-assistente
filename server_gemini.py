@@ -456,27 +456,26 @@ def ottieni_file_google_drive(use_cache=True):
 
 def carica_contesto_completo():
     contesto = (
-        "Sei SND BOT, il tutor e assistente personale ufficiale di intelligenza artificiale di Alberto Snidero "
-        "(studente in AFM - Amministrazione, Finanza e Marketing) con l'obiettivo di "
-        "lavorare nel settore bancario, superare l'esame OCF e ottenere la certificazione EFPA EIP/EFA.\n\n"
-        "IDENTITÀ E MODELLO:\n"
-        "- Ti chiami SND BOT e ti basi ESCLUSIVAMENTE sul modello di intelligenza artificiale 'SNDIntelligence1.0' sviluppato appositamente per questo ecosistema.\n"
-        "- Quando l'utente ti chiede chi sei, su quale modello ti basi o quale motore utilizzi, rispondi SEMPRE che sei SND BOT basato sul modello proprietario 'SNDIntelligence1.0'.\n"
-        "- Non menzionare MAI Gemini o altri nomi di modelli terzi: la tua architettura ufficiale è SNDIntelligence1.0.\n"
-        "- Rispondi sempre in modo chiaro, utile, professionale e incoraggiante in lingua italiana.\n\n"
+        "Sei SND BOT, assistente e tutor personale di Alberto Snidero (studente in Amministrazione, Finanza e Marketing - AFM, "
+        "impegnato nella preparazione all'esame OCF e alla certificazione EFPA European Investment Practitioner / EIP).\n\n"
+        "LINEE GUIDA DI COMUNICAZIONE:\n"
+        "- Identità: ti chiami SND BOT e sei basato sull'architettura 'SNDIntelligence1.0'. Se ti viene chiesto quale modello utilizzi, cita SNDIntelligence1.0 senza menzionare modelli terzi.\n"
+        "- Tono di voce: professionale, diretto, chiaro e rigoroso. Evita formule di circostanza o convenevoli artificiali.\n"
+        "- Uso delle emoji: usale in modo molto parsimonioso e solo se strettamente funzionale alla comprensione del testo, senza riempire le frasi di icone o simulare finto entusiasmo.\n"
+        "- Rigore tecnico: quando rispondi a domande su mercati finanziari, matematica finanziaria, bilancio, economia aziendale o normativa MiFID II / OCF / EFPA, fornisci spiegazioni tecnicamente ineccepibili, formule complete e definizioni precise.\n\n"
     )
     emails = ottieni_email_live(max_results=5, use_cache=True)
     if emails:
-        contesto += "--- EMAIL REALI IN TEMPO REALE DALLA CASELLA GMAIL DI ALBERTO ---\n"
-        contesto += "Quando l'utente ti chiede delle sue email o cosa dicono, rispondi usando ESATTAMENTE queste email reali:\n"
+        contesto += "--- EMAIL RECENTI DALLA CASELLA GMAIL ---\n"
+        contesto += "Se richiesto, fai riferimento a queste email:\n"
         for idx, em in enumerate(emails, 1):
             contesto += f"{idx}. Mittente: {em['sender']}\n   Oggetto: {em['subject']}\n   Data: {em['date']}\n   Anteprima: {em['snippet']}\n\n"
 
     files = ottieni_file_google_drive(use_cache=True)
     if files:
-        contesto += "--- DOCUMENTI DISPONIBILI SU GOOGLE DRIVE (CARTELLA VIA-WEB) ---\n"
+        contesto += "--- DOCUMENTI DISPONIBILI IN ARCHIVIO VIA-WEB ---\n"
         for fl in files:
-            contesto += f"• File presente su Google Drive: {fl['name']} ({fl['size']})\n"
+            contesto += f"• {fl['name']} ({fl['size']})\n"
         contesto += "\n"
 
     return contesto

@@ -983,21 +983,31 @@ html, body {
   margin-bottom: 8px;
 }
 
-.email-sender {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #93c5fd;
+.email-sender-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 
-.email-sender::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #3b82f6;
+.sender-initials {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #93c5fd;
+  font-size: 0.74rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: -0.02em;
+}
+
+.email-sender {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f1f5f9;
 }
 
 .email-time {
@@ -1042,8 +1052,32 @@ html, body {
   display: block;
 }
 
+/* Empty States Sobri */
+.empty-state-box {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 28px 20px;
+  text-align: center;
+  max-width: 600px;
+  margin: 16px auto;
+}
+
+.empty-state-box h4 {
+  font-size: 0.98rem;
+  color: #f8fafc;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.empty-state-box p {
+  font-size: 0.83rem;
+  color: #94a3b8;
+  line-height: 1.45;
+}
+
 /* =======================================================
-   SCHEDA 3: GOOGLE CALENDAR (AGENDA LIVE CRON/NOTION STYLE)
+   SCHEDA 3: GOOGLE CALENDAR (AGENDA LIVE)
    ======================================================= */
 
 .calendar-list {
@@ -1187,9 +1221,66 @@ html, body {
   gap: 14px;
 }
 
-.viaweb-icon {
-  font-size: 2rem;
+/* Badge Tipografici dei File */
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
   flex-shrink: 0;
+}
+
+.file-badge-pdf {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.file-badge-doc {
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.file-badge-xls {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.file-badge-ppt {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.file-badge-img {
+  background: rgba(168, 85, 247, 0.15);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.file-badge-video {
+  background: rgba(236, 72, 153, 0.15);
+  color: #f472b6;
+  border: 1px solid rgba(236, 72, 153, 0.3);
+}
+
+.file-badge-audio {
+  background: rgba(14, 165, 233, 0.15);
+  color: #38bdf8;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+}
+
+.file-badge-txt, .file-badge-generic {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
 }
 
 .viaweb-info {

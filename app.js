@@ -664,6 +664,13 @@ if (userInput) {
   });
 }
 
+function getSenderInitials(sender) {
+  const clean = (sender || '').replace(/<.*>/, '').replace(/["']/g, '').trim();
+  const parts = clean.split(' ').filter(Boolean);
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+  return clean.slice(0, 2).toUpperCase() || 'EM';
+}
+
 // Caricamento LIVE di Gmail
 async function caricaEmail(force = false) {
   const container = document.getElementById('emailContainer');
@@ -672,7 +679,7 @@ async function caricaEmail(force = false) {
   
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (force || !container.children.length || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>📥 Connessione a Gmail in corso...</span></div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione messaggi di posta...</span></div>';
   }
   
   try {
@@ -681,31 +688,34 @@ async function caricaEmail(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.email-item')) {
-        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</span></div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
       }
       return;
     }
     const data = await res.json();
     
     if (!data.emails || data.emails.length === 0) {
-      container.innerHTML = '<div class="loading-spinner">Nessun messaggio trovato o token in attesa su Render.</div>';
+      container.innerHTML = '<div class="empty-state-box"><h4>Nessun messaggio trovato</h4><p>Non ci sono nuove email recenti nell\'account collegato.</p></div>';
       return;
     }
     
     container.innerHTML = data.emails.map(em => `
       <div class="email-item" onclick="toggleEmailDetail(this, '${em.id}')">
         <div class="email-header">
-          <span class="email-sender">${em.sender.replace(/<.*>/, '').trim()}</span>
+          <div class="email-sender-wrap">
+            <span class="sender-initials">${getSenderInitials(em.sender)}</span>
+            <span class="email-sender">${em.sender.replace(/<.*>/, '').replace(/["']/g, '').trim()}</span>
+          </div>
           <span class="email-time">${em.date.split(' ').slice(1, 4).join(' ')}</span>
         </div>
         <div class="email-subject">${em.subject}</div>
         <div class="email-snippet">${em.snippet}</div>
-        <div class="email-full-body" id="body-${em.id}">Caricamento testo completo...</div>
+        <div class="email-full-body" id="body-${em.id}">Caricamento del testo del messaggio...</div>
       </div>
     `).join('');
   } catch (err) {
     if (!container.querySelector('.email-item')) {
-      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore nel caricamento delle email: ${err.message}</span></div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura dei messaggi: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -715,7 +725,7 @@ async function caricaEmail(force = false) {
 async function toggleEmailDetail(el, msgId) {
   el.classList.toggle('open');
   const bodyEl = document.getElementById('body-' + msgId);
-  if (el.classList.contains('open') && bodyEl && bodyEl.textContent === 'Caricamento testo completo...') {
+  if (el.classList.contains('open') && bodyEl && bodyEl.textContent === 'Caricamento del testo del messaggio...') {
     try {
       const res = await fetch('/api/email/' + msgId);
       const contentType = res.headers.get('content-type') || '';
@@ -726,7 +736,7 @@ async function toggleEmailDetail(el, msgId) {
       const data = await res.json();
       bodyEl.textContent = data.body || '(Testo non disponibile)';
     } catch (e) {
-      bodyEl.textContent = 'Errore nel recupero del testo.';
+      bodyEl.textContent = 'Errore nel recupero del testo del messaggio.';
     }
   }
 }
@@ -736,15 +746,16 @@ async function toggleEmailDetail(el, msgId) {
 // =======================================================
 
 function getFileIcon(filename) {
-  const lower = filename.toLowerCase();
-  if (lower.endsWith('.pdf')) return '📕';
-  if (lower.endsWith('.docx') || lower.endsWith('.doc')) return '📘';
-  if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) return '📊';
-  if (lower.endsWith('.pptx') || lower.endsWith('.ppt')) return '📙';
-  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return '🖼️';
-  if (lower.endsWith('.zip') || lower.endsWith('.rar')) return '📦';
-  if (lower.endsWith('.py')) return '🐍';
-  return '📄';
+  const lower = (filename || '').toLowerCase();
+  if (lower.endsWith('.pdf')) return '<span class="file-badge file-badge-pdf">PDF</span>';
+  if (lower.endsWith('.docx') || lower.endsWith('.doc')) return '<span class="file-badge file-badge-doc">DOC</span>';
+  if (lower.endsWith('.xlsx') || lower.endsWith('.xls') || lower.endsWith('.csv')) return '<span class="file-badge file-badge-xls">XLS</span>';
+  if (lower.endsWith('.pptx') || lower.endsWith('.ppt')) return '<span class="file-badge file-badge-ppt">PPT</span>';
+  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.webp') || lower.endsWith('.svg')) return '<span class="file-badge file-badge-img">IMG</span>';
+  if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov')) return '<span class="file-badge file-badge-video">MP4</span>';
+  if (lower.endsWith('.mp3') || lower.endsWith('.wav')) return '<span class="file-badge file-badge-audio">AUD</span>';
+  if (lower.endsWith('.py') || lower.endsWith('.json') || lower.endsWith('.md') || lower.endsWith('.txt')) return '<span class="file-badge file-badge-txt">TXT</span>';
+  return '<span class="file-badge file-badge-generic">FILE</span>';
 }
 
 // GESTIONE DOWNLOAD CLOUD CON POPUP E ANIMAZIONE LOADING
@@ -789,7 +800,7 @@ async function caricaFileViaWeb(force = false) {
   
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (force || !container.children.length || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>📁 Scansione cartella VIA-WEB in corso...</span></div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Lettura archivio documenti in corso...</span></div>';
   }
   
   try {
@@ -798,7 +809,7 @@ async function caricaFileViaWeb(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.viaweb-item')) {
-        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</span></div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
       }
       return;
     }
@@ -806,14 +817,9 @@ async function caricaFileViaWeb(force = false) {
     
     if (!data.files || data.files.length === 0) {
       container.innerHTML = `
-        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:24px 16px; text-align:center;">
-          <div style="font-size:2rem; margin-bottom:8px;">📂</div>
-          <h4 style="font-size:0.95rem; margin-bottom:4px;">Nessun file presente in VIA-WEB</h4>
-          <p style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">
-            Trascina i tuoi file (PDF, Word, appunti, dispense) nella cartella:<br>
-            <code style="color:var(--accent-blue);">G:\\Il mio Drive\\MioAssistente\\VIA-WEB\\</code><br>
-            e saranno scaricabili subito da qui!
-          </p>
+        <div class="empty-state-box">
+          <h4>Archivio documenti vuoto</h4>
+          <p>Non sono presenti file nella cartella. Puoi caricare nuovi documenti tramite il pulsante in alto.</p>
         </div>
       `;
       return;
@@ -828,30 +834,30 @@ async function caricaFileViaWeb(force = false) {
               ${fl.name}
               ${fl.can_delete ? '<span class="uploaded-tag">Caricato dal sito</span>' : ''}
             </div>
-            <div class="viaweb-size">${fl.size} • Pronto per il download</div>
+            <div class="viaweb-size">${fl.size} • Disponibile per consultazione e download</div>
           </div>
         </div>
         <div class="viaweb-actions">
           <button class="preview-btn" onclick="apriAnteprimaFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}', '${fl.mimeType || ''}')">
-            👁️ Anteprima
+            Anteprima
           </button>
           <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
-            ⬇️ Scarica File
+            Scarica
           </button>
           ${fl.can_delete ? `
-          <button class="delete-file-btn" onclick="eliminaFileCaricato('${fl.id}', '${fl.name.replace(/'/g, "\\'")}')" title="Elimina questo file caricato dal sito">
-            🗑️ Elimina
+          <button class="delete-file-btn" onclick="eliminaFileCaricato('${fl.id}', '${fl.name.replace(/'/g, "\\'")}')" title="Rimuovi questo file">
+            Elimina
           </button>
           ` : ''}
-          <button class="ask-gemini-file-btn" onclick="sendSuggestion('Analizza e spiegami il contenuto del file ${fl.name} presente in VIA-WEB')">
-            💬 Chiedi a SND BOT
+          <button class="ask-gemini-file-btn" onclick="sendSuggestion('Analizza e riassumi i punti salienti del documento ${fl.name}')">
+            Analizza con assistente
           </button>
         </div>
       </div>
     `).join('');
   } catch (err) {
     if (!container.querySelector('.viaweb-item')) {
-      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento file: ${err.message}</span></div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura dei file: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -990,29 +996,29 @@ async function gestisciUploadViaWeb(input) {
 
     const data = await res.json();
     if (data.success) {
-      if (msgEl) msgEl.textContent = `✅ "${file.name}" caricato con successo in VIA-WEB!`;
+      if (msgEl) msgEl.textContent = `"${file.name}" caricato correttamente nell'archivio.`;
       setTimeout(() => {
         if (modal) modal.style.display = 'none';
         caricaFileViaWeb(true);
       }, 1000);
     } else {
-      alert("Errore upload: " + (data.error || "Impossibile caricare il file."));
+      alert("Errore upload: " + (data.error || "Impossibile completare il caricamento del file."));
       if (modal) modal.style.display = 'none';
     }
   } catch (err) {
-    alert("Errore durante l'upload del file: " + err.message);
+    alert("Errore durante il caricamento: " + err.message);
     if (modal) modal.style.display = 'none';
   } finally {
     input.value = '';
     setTimeout(() => {
-      if (titleEl) titleEl.textContent = "☁️ Download File";
-      if (msgEl) msgEl.textContent = "Caricamento in corso: stiamo recuperando il file all'interno del cloud";
+      if (titleEl) titleEl.textContent = "Download in corso";
+      if (msgEl) msgEl.textContent = "Recupero del file dall'archivio Google Drive...";
     }, 1500);
   }
 }
 
 async function eliminaFileCaricato(fileId, filename) {
-  if (!confirm(`Sei sicuro/a di voler eliminare "${filename}"? Questa azione lo rimuoverà definitivamente sia dal sito che da Google Drive.`)) {
+  if (!confirm(`Confermi di voler rimuovere definitivamente "${filename}" dall'archivio?`)) {
     return;
   }
 
@@ -1020,7 +1026,7 @@ async function eliminaFileCaricato(fileId, filename) {
   const titleEl = modal ? modal.querySelector('.download-modal-title') : null;
   const msgEl = modal ? modal.querySelector('.download-modal-msg') : null;
 
-  if (titleEl) titleEl.textContent = "🗑️ Eliminazione File";
+  if (titleEl) titleEl.textContent = "Rimozione file";
   if (msgEl) msgEl.textContent = `Eliminazione di "${filename}" in corso...`;
   if (modal) modal.style.display = 'flex';
 
@@ -1033,22 +1039,22 @@ async function eliminaFileCaricato(fileId, filename) {
 
     const data = await res.json();
     if (data.success) {
-      if (msgEl) msgEl.textContent = `✅ "${filename}" eliminato con successo!`;
+      if (msgEl) msgEl.textContent = `"${filename}" rimosso correttamente.`;
       setTimeout(() => {
         if (modal) modal.style.display = 'none';
         caricaFileViaWeb(true);
       }, 1000);
     } else {
-      alert("Errore: " + (data.error || "Impossibile eliminare il file."));
+      alert("Errore: " + (data.error || "Impossibile rimuovere il file."));
       if (modal) modal.style.display = 'none';
     }
   } catch (err) {
-    alert("Errore durante l'eliminazione: " + err.message);
+    alert("Errore durante la rimozione: " + err.message);
     if (modal) modal.style.display = 'none';
   } finally {
     setTimeout(() => {
-      if (titleEl) titleEl.textContent = "☁️ Download File";
-      if (msgEl) msgEl.textContent = "Caricamento in corso: stiamo recuperando il file all'interno del cloud";
+      if (titleEl) titleEl.textContent = "Download in corso";
+      if (msgEl) msgEl.textContent = "Recupero del file dall'archivio Google Drive...";
     }, 1500);
   }
 }
@@ -1064,7 +1070,7 @@ async function caricaCalendario(force = false) {
 
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (force || !container.children.length || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione Google Calendar in corso...</span></div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Recupero impegni da Google Calendar...</span></div>';
   }
 
   try {
@@ -1073,7 +1079,7 @@ async function caricaCalendario(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.calendar-card')) {
-        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</span></div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
       }
       return;
     }
@@ -1081,12 +1087,9 @@ async function caricaCalendario(force = false) {
 
     if (!data.connected && (!data.events || data.events.length === 0)) {
       container.innerHTML = `
-        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:18px; padding:28px 20px; text-align:center; max-width:600px; margin:20px auto;">
-          <div style="font-size:2.4rem; margin-bottom:10px;">📅</div>
-          <h4 style="font-size:1.05rem; color:#fff; margin-bottom:8px;">Google Calendar Pronto per la Sincronizzazione</h4>
-          <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.45;">
-            La scheda Agenda è attiva. Appena Google Calendar è autorizzato, gli eventi appariranno qui in tempo reale con badge colorati per oggi, domani e date future.
-          </p>
+        <div class="empty-state-box">
+          <h4>Google Calendar in attesa di sincronizzazione</h4>
+          <p>La connessione con Google Calendar non è ancora attiva. Gli impegni appariranno qui automaticamente una volta completata l'autorizzazione.</p>
         </div>
       `;
       return;
@@ -1094,12 +1097,9 @@ async function caricaCalendario(force = false) {
 
     if (!data.events || data.events.length === 0) {
       container.innerHTML = `
-        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:18px; padding:28px 20px; text-align:center; max-width:600px; margin:20px auto;">
-          <div style="font-size:2.4rem; margin-bottom:10px;">🎉</div>
-          <h4 style="font-size:1.05rem; color:#fff; margin-bottom:8px;">Nessun impegno in programma</h4>
-          <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.45;">
-            Non ci sono eventi o lezioni imminenti nel tuo Google Calendar nei prossimi giorni.
-          </p>
+        <div class="empty-state-box">
+          <h4>Nessun evento in programma</h4>
+          <p>Non ci sono appuntamenti o lezioni registrate nei prossimi giorni nel calendario associato.</p>
         </div>
       `;
       return;
@@ -1114,17 +1114,17 @@ async function caricaCalendario(force = false) {
         <div class="calendar-card is-${ev.badge_type}">
           <div class="calendar-card-header">
             <span class="calendar-badge ${badgeClass}">${ev.date_label}</span>
-            <span class="calendar-time">🕒 ${ev.start_time}</span>
+            <span class="calendar-time">${ev.start_time}</span>
           </div>
           <div class="calendar-title">${ev.summary}</div>
-          ${ev.location ? `<div class="calendar-location">📍 ${ev.location}</div>` : ''}
+          ${ev.location ? `<div class="calendar-location">${ev.location}</div>` : ''}
           ${ev.description ? `<div class="calendar-desc">${ev.description}</div>` : ''}
         </div>
       `;
     }).join('');
   } catch (err) {
     if (!container.querySelector('.calendar-card')) {
-      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento calendario: ${err.message}</span></div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura del calendario: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
