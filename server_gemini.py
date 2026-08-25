@@ -8,6 +8,7 @@ import time
 import struct
 import io
 import datetime
+import mimetypes
 from werkzeug.utils import secure_filename
 from flask import Flask, request, jsonify, send_from_directory, send_file
 from google import genai
@@ -18,6 +19,21 @@ from googleapiclient.discovery import build as build_google_service
 from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
 
 sys.stdout.reconfigure(encoding='utf-8')
+
+def get_mimetype(filename):
+    mime, _ = mimetypes.guess_type(filename)
+    if mime:
+        return mime
+    lower = filename.lower()
+    if lower.endswith('.pdf'): return 'application/pdf'
+    if lower.endswith('.mp4'): return 'video/mp4'
+    if lower.endswith('.webm'): return 'video/webm'
+    if lower.endswith('.mp3') or lower.endswith('.wav'): return 'audio/mpeg'
+    if lower.endswith('.png'): return 'image/png'
+    if lower.endswith('.jpg') or lower.endswith('.jpeg'): return 'image/jpeg'
+    if lower.endswith('.gif'): return 'image/gif'
+    if lower.endswith('.txt') or lower.endswith('.md'): return 'text/plain; charset=utf-8'
+    return 'application/octet-stream'
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PARENT_DIR = os.path.dirname(BASE_DIR)
@@ -492,7 +508,10 @@ def api_files():
 
 @app.route('/api/drive/download/<file_id>/<path:filename>')
 def api_drive_download(file_id, filename):
-    """Streaming e download diretto da Google Drive API"""
+    """Streaming e download/anteprima da Google Drive API"""
+    is_view = request.args.get('view') == '1' or request.args.get('inline') == 'true'
+    mime = get_mimetype(filename)
+    
     drive_service = get_drive_service()
     if drive_service:
         try:
@@ -505,9 +524,9 @@ def api_drive_download(file_id, filename):
             fh.seek(0)
             return send_file(
                 fh,
-                as_attachment=True,
+                as_attachment=not is_view,
                 download_name=filename,
-                mimetype='application/octet-stream'
+                mimetype=mime
             )
         except Exception as e:
             print(f"Errore download file Drive {file_id}: {e}")
@@ -515,8 +534,13 @@ def api_drive_download(file_id, filename):
     # Fallback su file locale se presente
     local_path = os.path.join(VIA_WEB_DIR, filename)
     if os.path.exists(local_path):
-        return send_from_directory(VIA_WEB_DIR, filename, as_attachment=True)
-    return jsonify({'error': 'Impossibile scaricare il file da Google Drive'}), 404
+        return send_from_directory(
+            VIA_WEB_DIR, 
+            filename, 
+            as_attachment=not is_view, 
+            mimetype=mime
+        )
+    return jsonify({'error': 'Impossibile recuperare il file da Google Drive'}), 404
 
 @app.route('/api/calendar')
 def api_calendar():
@@ -705,16 +729,20 @@ def api_code_files(code_id):
 
 @app.route('/api/code/download/<code_id>/<path:filename>')
 def api_code_download_file(code_id, filename):
+    is_view = request.args.get('view') == '1' or request.args.get('inline') == 'true'
+    mime = get_mimetype(filename)
     local_code_dir = os.path.join(BASE_DIR, str(code_id).strip())
     if os.path.exists(os.path.join(local_code_dir, filename)):
-        return send_from_directory(local_code_dir, filename, as_attachment=True)
+        return send_from_directory(local_code_dir, filename, as_attachment=not is_view, mimetype=mime)
     return jsonify({'error': 'File non trovato'}), 404
 
 @app.route('/api/download/<path:filename>')
 def api_download(filename):
+    is_view = request.args.get('view') == '1' or request.args.get('inline') == 'true'
+    mime = get_mimetype(filename)
     local_path = os.path.join(VIA_WEB_DIR, filename)
     if os.path.exists(local_path):
-        return send_from_directory(VIA_WEB_DIR, filename, as_attachment=True)
+        return send_from_directory(VIA_WEB_DIR, filename, as_attachment=not is_view, mimetype=mime)
     return jsonify({'error': 'File non trovato'}), 404
 
 @app.route('/api/chat', methods=['POST'])

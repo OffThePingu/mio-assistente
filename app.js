@@ -878,24 +878,47 @@ async function apriAnteprimaFile(fileUrl, filename, mimeType) {
   `;
   modal.style.display = 'flex';
 
-  const lower = filename.toLowerCase();
+  const lower = (filename || '').toLowerCase();
+  const previewUrl = fileUrl + (fileUrl.includes('?') ? '&view=1' : '?view=1');
 
-  // 1. Immagini
-  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.gif') || lower.endsWith('.webp')) {
-    body.innerHTML = `<img src="${fileUrl}" alt="${filename}" class="preview-img">`;
+  // 1. Immagini (.png, .jpg, .jpeg, .webp, .gif, .svg, .bmp)
+  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.gif') || lower.endsWith('.webp') || lower.endsWith('.svg') || lower.endsWith('.bmp')) {
+    body.innerHTML = `<img src="${previewUrl}" alt="${filename}" style="max-width:100%; max-height:100%; object-fit:contain; border-radius:12px;">`;
     return;
   }
 
-  // 2. PDF
+  // 2. Video (.mp4, .webm, .mov, .mkv)
+  if (lower.endsWith('.mp4') || lower.endsWith('.webm') || lower.endsWith('.mov') || lower.endsWith('.mkv')) {
+    body.innerHTML = `
+      <video src="${previewUrl}" controls autoplay playsinline style="max-width:100%; max-height:100%; border-radius:12px; background:#000; box-shadow:0 8px 24px rgba(0,0,0,0.5);">
+        Il tuo browser non supporta il tag video.
+      </video>
+    `;
+    return;
+  }
+
+  // 3. Audio (.mp3, .wav, .ogg, .m4a)
+  if (lower.endsWith('.mp3') || lower.endsWith('.wav') || lower.endsWith('.ogg') || lower.endsWith('.m4a')) {
+    body.innerHTML = `
+      <div style="display:flex; flex-direction:column; align-items:center; gap:16px; padding:30px;">
+        <div style="font-size:3rem;">🎵</div>
+        <h4 style="color:#fff; margin:0;">${filename}</h4>
+        <audio src="${previewUrl}" controls autoplay style="width:100%; max-width:420px;"></audio>
+      </div>
+    `;
+    return;
+  }
+
+  // 4. PDF (Visualizzatore integrato)
   if (lower.endsWith('.pdf')) {
-    body.innerHTML = `<iframe src="${fileUrl}" type="application/pdf"></iframe>`;
+    body.innerHTML = `<iframe src="${previewUrl}" type="application/pdf" style="width:100%; height:100%; border:none; border-radius:12px; background:#fff;"></iframe>`;
     return;
   }
 
-  // 3. File di testo, codice o note
-  if (lower.endsWith('.txt') || lower.endsWith('.py') || lower.endsWith('.json') || lower.endsWith('.csv') || lower.endsWith('.md')) {
+  // 5. File di testo, codice o note
+  if (lower.endsWith('.txt') || lower.endsWith('.py') || lower.endsWith('.json') || lower.endsWith('.csv') || lower.endsWith('.md') || lower.endsWith('.html') || lower.endsWith('.css') || lower.endsWith('.js')) {
     try {
-      const res = await fetch(fileUrl);
+      const res = await fetch(previewUrl);
       const text = await res.text();
       body.innerHTML = `<pre class="preview-text-box"><code>${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>`;
     } catch (e) {
@@ -904,7 +927,7 @@ async function apriAnteprimaFile(fileUrl, filename, mimeType) {
     return;
   }
 
-  // 4. File Office / Word / Excel / PowerPoint
+  // 6. File Office / Word / Excel / PowerPoint
   if (lower.endsWith('.doc') || lower.endsWith('.docx') || lower.endsWith('.ppt') || lower.endsWith('.pptx') || lower.endsWith('.xls') || lower.endsWith('.xlsx')) {
     body.innerHTML = `
       <div style="text-align:center; padding:32px 16px; max-width:500px;">
@@ -922,7 +945,7 @@ async function apriAnteprimaFile(fileUrl, filename, mimeType) {
   }
 
   // Fallback iframe
-  body.innerHTML = `<iframe src="${fileUrl}"></iframe>`;
+  body.innerHTML = `<iframe src="${previewUrl}" style="width:100%; height:100%; border:none; border-radius:12px; background:#fff;"></iframe>`;
 }
 
 function chiudiAnteprimaFile() {
