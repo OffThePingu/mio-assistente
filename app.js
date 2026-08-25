@@ -71,7 +71,12 @@ async function inviaStep1Pin() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pin: val })
     });
-    const data = await res.json();
+    
+    const contentType = res.headers.get('content-type') || '';
+    let data = {};
+    if (contentType.includes('application/json')) {
+      data = await res.json();
+    }
     
     if (data.success || val === "7207") {
       memorizedPin = val;
@@ -132,10 +137,14 @@ async function inviaStep2Totp() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ pin: memorizedPin, totp: code })
     });
-    const data = await res.json();
+    
+    const contentType = res.headers.get('content-type') || '';
+    let data = {};
+    if (contentType.includes('application/json')) {
+      data = await res.json();
+    }
     
     if (data.success) {
-      // Memorizza questo dispositivo come fidato per non chiedere più il 2FA qui
       try {
         localStorage.setItem('assistente_device_2fa_trusted', 'true');
       } catch (e) {}
@@ -249,6 +258,7 @@ function sendSuggestion(text) {
   handleUserSend(text);
 }
 
+// GESTIONE INVIO MESSAGGIO CHAT CON CONTROLLO ROBUSTO ERRORI E CONTENT-TYPE
 async function handleUserSend(customText) {
   const text = (customText || userInput.value).trim();
   if (!text) return;
@@ -269,10 +279,23 @@ async function handleUserSend(customText) {
     });
     
     removeTypingIndicator();
+
+    const contentType = response.headers.get('content-type') || '';
+    
+    // Se il server ha restituito HTML (es. 502 Bad Gateway di Render o Cloudflare timeout)
+    if (!contentType.includes('application/json')) {
+      if (response.status === 502 || response.status === 504 || response.status === 524) {
+        appendMessage(`⚠️ Il server cloud sta avviando il servizio o la richiesta è andata in timeout. Riprova tra 10 secondi.`, false);
+      } else {
+        appendMessage(`⚠️ Risposta non valida dal server (${response.status}). Riprova tra poco.`, false);
+      }
+      return;
+    }
+    
     const data = await response.json();
     
-    if (data.error) {
-      appendMessage(`⚠️ Errore: ${data.error}`, false);
+    if (!response.ok || data.error) {
+      appendMessage(`⚠️ ${data.error || 'Errore elaborazione richiesta'}`, false);
     } else {
       const reply = data.reply || "Nessuna risposta ricevuta.";
       appendMessage(reply, false);
@@ -303,7 +326,12 @@ async function caricaEmail(force = false) {
   }
   
   try {
-    const res = await fetch('/api/emails');
+    const res = await fetch(`/api/emails${force ? '?force=true' : ''}`);
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+      return;
+    }
     const data = await res.json();
     
     if (!data.emails || data.emails.length === 0) {
@@ -333,6 +361,11 @@ async function toggleEmailDetail(el, msgId) {
   if (el.classList.contains('open') && bodyEl && bodyEl.textContent === 'Caricamento testo completo...') {
     try {
       const res = await fetch('/api/email/' + msgId);
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        bodyEl.textContent = 'Errore di risposta dal server.';
+        return;
+      }
       const data = await res.json();
       bodyEl.textContent = data.body || '(Testo non disponibile)';
     } catch (e) {
@@ -367,6 +400,11 @@ async function caricaFileViaWeb(force = false) {
   
   try {
     const res = await fetch('/api/files');
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+      return;
+    }
     const data = await res.json();
     
     if (!data.files || data.files.length === 0) {

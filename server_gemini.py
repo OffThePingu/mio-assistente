@@ -6,7 +6,7 @@ import hmac
 import hashlib
 import time
 import struct
-from flask import Flask, request, jsonify, send_from_directory, send_file
+from flask import Flask, request, jsonify, send_from_directory, make_response
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -37,13 +37,17 @@ PORT = int(os.environ.get('PORT', 5500))
 
 app = Flask(__name__)
 
+# Modelli Gemini 3.x veloci e supportati
 MODELS_TO_TRY = [
-    'gemini-flash-latest',
+    'gemini-3.6-flash',
+    'gemini-3.5-flash-lite',
     'gemini-3.5-flash',
-    'gemini-3.7-flash',
-    'gemini-flash-lite-latest',
-    'gemini-3.5-flash-lite'
+    'gemini-flash-latest'
 ]
+
+# Cache in memoria per email e file (evita blocchi di rete su ogni messaggio di chat)
+_CACHE_GMAIL = {'timestamp': 0, 'data': []}
+_CACHE_FILES = {'timestamp': 0, 'data': []}
 
 def verify_totp_code(secret, code, window=1):
     """Verifica crittografica standard RFC 6238 per Google/Microsoft Authenticator"""
@@ -110,10 +114,15 @@ def get_gmail_service():
 
     return None
 
-def ottieni_email_live(max_results=10):
+def ottieni_email_live(max_results=6, use_cache=True):
+    now = time.time()
+    if use_cache and _CACHE_GMAIL['data'] and (now - _CACHE_GMAIL['timestamp'] < 120):
+        return _CACHE_GMAIL['data']
+        
     service = get_gmail_service()
     if not service:
-        return []
+        return _CACHE_GMAIL['data'] if _CACHE_GMAIL['data'] else []
+        
     try:
         results = service.users().messages().list(userId='me', maxResults=max_results).execute()
         messages = results.get('messages', [])
@@ -138,10 +147,13 @@ def ottieni_email_live(max_results=10):
                 'date': date,
                 'snippet': detail.get('snippet', '')
             })
+            
+        _CACHE_GMAIL['data'] = email_list
+        _CACHE_GMAIL['timestamp'] = now
         return email_list
     except Exception as e:
         print("Errore lettura Gmail:", e)
-        return []
+        return _CACHE_GMAIL['data'] if _CACHE_GMAIL['data'] else []
 
 def ottieni_corpo_email(msg_id):
     service = get_gmail_service()
@@ -190,7 +202,7 @@ def carica_contesto_completo():
         "lavorare nel settore bancario, superare l'esame OCF e ottenere la certificazione EFPA EIP/EFA.\n"
         "Rispondi sempre in modo chiaro, utile, professionale e incoraggiante in lingua italiana.\n\n"
     )
-    emails = ottieni_email_live(max_results=8)
+    emails = ottieni_email_live(max_results=5, use_cache=True)
     if emails:
         contesto += "--- EMAIL REALI IN TEMPO REALE DALLA CASELLA GMAIL DI ALBERTO ---\n"
         contesto += "Quando l'utente ti chiede delle sue email o cosa dicono, rispondi usando ESATTAMENTE queste email reali:\n"
@@ -206,48 +218,80 @@ def carica_contesto_completo():
 
     return contesto
 
+# --- GESTORI DI ERRORE GLOBALI FLASK (GARANTISCONO SEMPRE RISPOSTE JSON) ---
+
+@app.errorhandler(404)
+def handle_404(e):
+    if request.path.startswith('/api/'):
+        return jsonify({'error': 'Endpoint API non trovato (404)'}), 404
+    return send_from_directory(BASE_DIR, 'index.html')
+
+@app.errorhandler(500)
+def handle_500(e):
+    return jsonify({'error': f'Errore interno del server (500): {str(e)}'}), 500
+
+@app.errorhandler(Exception)
+def handle_general_exception(e):
+    return jsonify({'error': f'Errore del server: {str(e)}'}), 500
+
 # --- ROTTE AUTENTICAZIONE E SICUREZZA 2FA ---
 
 @app.route('/api/auth/verify-step1', methods=['POST'])
 def api_verify_step1():
     """Verifica il PIN personale"""
-    data = request.get_json(force=True) or {}
-    pin = str(data.get('pin', '')).strip()
-    if pin == AUTH_PIN:
-        return jsonify({'success': True})
-    return jsonify({'success': False, 'error': 'PIN non corretto'}), 401
+    try:
+        data = request.get_json(force=True) or {}
+        pin = str(data.get('pin', '')).strip()
+        if pin == AUTH_PIN:
+            return jsonify({'success': True})
+        return jsonify({'success': False, 'error': 'PIN non corretto'}), 401
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
 
 @app.route('/api/auth/verify-step2', methods=['POST'])
 def api_verify_step2():
     """Verifica il codice 2FA da Google Authenticator"""
-    data = request.get_json(force=True) or {}
-    pin = str(data.get('pin', '')).strip()
-    totp = str(data.get('totp', '')).strip()
-    
-    if pin != AUTH_PIN:
-        return jsonify({'success': False, 'error': 'PIN non valido'}), 401
+    try:
+        data = request.get_json(force=True) or {}
+        pin = str(data.get('pin', '')).strip()
+        totp = str(data.get('totp', '')).strip()
         
-    if verify_totp_code(TOTP_SECRET, totp):
-        return jsonify({'success': True})
-    return jsonify({'success': False, 'error': 'Codice Authenticator errato o scaduto'}), 401
+        if pin != AUTH_PIN:
+            return jsonify({'success': False, 'error': 'PIN non valido'}), 401
+            
+        if verify_totp_code(TOTP_SECRET, totp):
+            return jsonify({'success': True})
+        return jsonify({'success': False, 'error': 'Codice Authenticator errato o scaduto'}), 401
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
 
 # --- ROTTE API PRINCIPALI ---
 
 @app.route('/api/emails')
 def api_emails():
-    emails = ottieni_email_live(max_results=10)
-    has_creds = get_gmail_service() is not None
-    return jsonify({'emails': emails, 'connected': has_creds})
+    try:
+        force = request.args.get('force') == 'true'
+        emails = ottieni_email_live(max_results=10, use_cache=not force)
+        has_creds = get_gmail_service() is not None
+        return jsonify({'emails': emails, 'connected': has_creds})
+    except Exception as e:
+        return jsonify({'emails': [], 'connected': False, 'error': str(e)})
 
 @app.route('/api/email/<msg_id>')
 def api_email_detail(msg_id):
-    body = ottieni_corpo_email(msg_id)
-    return jsonify({'id': msg_id, 'body': body})
+    try:
+        body = ottieni_corpo_email(msg_id)
+        return jsonify({'id': msg_id, 'body': body})
+    except Exception as e:
+        return jsonify({'id': msg_id, 'body': f"Errore: {e}", 'error': str(e)}), 500
 
 @app.route('/api/files')
 def api_files():
-    files = elenca_file_via_web()
-    return jsonify({'files': files, 'dir': 'VIA-WEB'})
+    try:
+        files = elenca_file_via_web()
+        return jsonify({'files': files, 'dir': 'VIA-WEB'})
+    except Exception as e:
+        return jsonify({'files': [], 'error': str(e)}), 500
 
 @app.route('/api/download/<path:filename>')
 def api_download(filename):
@@ -260,12 +304,15 @@ def api_download(filename):
 def api_chat():
     try:
         data = request.get_json(force=True) or {}
-        user_message = data.get('message', '')
+        user_message = data.get('message', '').strip()
         history = data.get('history', [])
+        
+        if not user_message:
+            return jsonify({'error': 'Messaggio vuoto'}), 400
         
         api_key = leggi_chiave()
         if not api_key:
-            return jsonify({'error': 'Chiave API non configurata'}), 400
+            return jsonify({'error': 'Chiave GEMINI_API_KEY non configurata sul server'}), 400
 
         client = genai.Client(api_key=api_key)
         system_instruction = carica_contesto_completo()
@@ -300,14 +347,16 @@ def api_chat():
                     break
             except Exception as e:
                 last_error = e
+                print(f"Tentativo con {model_name} fallito: {e}")
                 continue
 
         if not reply:
-            return jsonify({'error': f"Errore generazione: {last_error}"}), 500
+            return jsonify({'error': f"Errore generazione AI: {last_error}"}), 500
 
         return jsonify({'reply': reply})
 
     except Exception as e:
+        print("Errore globale in api_chat:", e)
         return jsonify({'error': str(e)}), 500
 
 # --- FILE STATICI ---
@@ -318,7 +367,7 @@ def index_file():
     res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     return res
 
-@app.route('/<file_name>')
+@app.route('/<path:file_name>')
 def static_files(file_name):
     if os.path.exists(os.path.join(BASE_DIR, file_name)):
         res = send_from_directory(BASE_DIR, file_name)
