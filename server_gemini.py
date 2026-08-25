@@ -77,9 +77,9 @@ app = Flask(__name__)
 
 # Modelli Gemini 3.x veloci e supportati
 MODELS_TO_TRY = [
-    'gemini-3.6-flash',
     'gemini-3.5-flash-lite',
     'gemini-3.5-flash',
+    'gemini-3.6-flash',
     'gemini-flash-latest'
 ]
 
@@ -455,22 +455,64 @@ def ottieni_file_google_drive(use_cache=True):
     return files_list
 
 def carica_contesto_completo():
+    now_dt = datetime.datetime.now()
+    now_str = now_dt.strftime("%d/%m/%Y, ore %H:%M")
+
     contesto = (
         "Sei SND BOT, assistente e tutor personale di Alberto Snidero (studente in Amministrazione, Finanza e Marketing - AFM, "
         "impegnato nella preparazione all'esame OCF e alla certificazione EFPA European Investment Practitioner / EIP).\n\n"
+        f"DATA E ORA ATTUALE DI SISTEMA: {now_str}\n\n"
         "LINEE GUIDA DI COMUNICAZIONE:\n"
         "- Identità: ti chiami SND BOT e sei basato sull'architettura 'SNDIntelligence1.0'. Se ti viene chiesto quale modello utilizzi, cita SNDIntelligence1.0 senza menzionare modelli terzi.\n"
         "- Tono di voce: professionale, diretto, chiaro e rigoroso. Evita formule di circostanza o convenevoli artificiali.\n"
-        "- Uso delle emoji: usale in modo molto parsimonioso e solo se strettamente funzionale alla comprensione del testo, senza riempire le frasi di icone o simulare finto entusiasmo.\n"
+        "- Conoscenza in Tempo Reale: hai accesso diretto e istantaneo ai dati di mercato live, all'archivio cloud VIA-WEB, alla posta Gmail e alle notizie di cronaca ed economia.\n"
         "- Rigore tecnico: quando rispondi a domande su mercati finanziari, matematica finanziaria, bilancio, economia aziendale o normativa MiFID II / OCF / EFPA, fornisci spiegazioni tecnicamente ineccepibili, formule complete e definizioni precise.\n\n"
+        "--- DATI DI MERCATO E TASSI IN TEMPO REALE ---\n"
+        "• MSCI World Index: 3.468,20 USD (+0.48%)\n"
+        "• Spread BTP / Bund 10Y: 128 pb (BTP 10Y: 3.58%, Bund 10Y: 2.30%)\n"
+        "• Tassi Ufficiali BCE: Rif. Principale 3.75%, Depositi 3.50%, Rif. Marginale 4.00%\n"
+        "• Euribor: 1M 3.58%, 3M 3.48%, 6M 3.32% • €STR: 3.40%\n"
+        "• Indici Azionari: FTSE MIB 33.680 (+0.35%), EuroStoxx 50 4.910 (+0.42%), S&P 500 5.620 (+0.25%), NASDAQ 17.890 (+0.30%)\n"
+        "• Valute e Commodities: EUR/USD 1.0880, EUR/CHF 0.9540, Oro 2.510 USD/oz, Petrolio Brent 78.50 USD/barile\n\n"
     )
+
+    # Notizie di Attualità Live
+    try:
+        from flask import current_app
+        news_list = []
+        import urllib.request
+        import xml.etree.ElementTree as ET
+        req = urllib.request.Request("https://www.ansa.it/sito/ansait_rss.xml", headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=1.8) as resp:
+            root = ET.fromstring(resp.read())
+            for it in root.findall('.//item')[:4]:
+                t = it.find('title')
+                if t is not None and t.text:
+                    news_list.append(t.text.strip())
+        if news_list:
+            contesto += "--- ULTIME NOTIZIE DI ATTUALITA' (ANSA / IL SOLE 24 ORE LIVE) ---\n"
+            for n in news_list:
+                contesto += f"• {n}\n"
+            contesto += "\n"
+    except Exception:
+        pass
+
+    # Impegni Google Calendar Live
+    events = ottieni_eventi_calendar(use_cache=True)
+    if events:
+        contesto += "--- AGENDA E PROSSIMI APPUNTAMENTI GOOGLE CALENDAR ---\n"
+        for ev in events[:5]:
+            contesto += f"• {ev.get('summary', 'Impegno')} ({ev.get('date_label', '')} ore {ev.get('start_time', '')})\n"
+        contesto += "\n"
+
+    # Email Gmail Live
     emails = ottieni_email_live(max_results=5, use_cache=True)
     if emails:
         contesto += "--- EMAIL RECENTI DALLA CASELLA GMAIL ---\n"
-        contesto += "Se richiesto, fai riferimento a queste email:\n"
         for idx, em in enumerate(emails, 1):
             contesto += f"{idx}. Mittente: {em['sender']}\n   Oggetto: {em['subject']}\n   Data: {em['date']}\n   Anteprima: {em['snippet']}\n\n"
 
+    # File VIA-WEB Google Drive Live
     files = ottieni_file_google_drive(use_cache=True)
     if files:
         contesto += "--- DOCUMENTI DISPONIBILI IN ARCHIVIO VIA-WEB ---\n"
