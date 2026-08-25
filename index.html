@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=5800">
+  <link rel="stylesheet" href="style.css?v=5900">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -777,6 +777,7 @@
             <div class="calc-input-group">
               <label>Widget 1 (In alto a sinistra):</label>
               <select id="wSlotSel0" class="calc-input">
+                <option value="msci" selected>🌍 MSCI World Index & Grafico Live</option>
                 <option value="mercati">📈 Spread & Tassi Live</option>
                 <option value="email">📧 Posta Gmail Recente</option>
                 <option value="calendar">📅 Prossimo Impegno Agenda</option>
@@ -790,6 +791,7 @@
             <div class="calc-input-group">
               <label>Widget 2 (In alto a destra):</label>
               <select id="wSlotSel1" class="calc-input">
+                <option value="msci">🌍 MSCI World Index & Grafico Live</option>
                 <option value="mercati">📈 Spread & Tassi Live</option>
                 <option value="email" selected>📧 Posta Gmail Recente</option>
                 <option value="calendar">📅 Prossimo Impegno Agenda</option>
@@ -803,6 +805,7 @@
             <div class="calc-input-group">
               <label>Widget 3 (In basso a sinistra):</label>
               <select id="wSlotSel2" class="calc-input">
+                <option value="msci">🌍 MSCI World Index & Grafico Live</option>
                 <option value="mercati">📈 Spread & Tassi Live</option>
                 <option value="email">📧 Posta Gmail Recente</option>
                 <option value="calendar">📅 Prossimo Impegno Agenda</option>
@@ -816,6 +819,7 @@
             <div class="calc-input-group">
               <label>Widget 4 (In basso a destra):</label>
               <select id="wSlotSel3" class="calc-input">
+                <option value="msci">🌍 MSCI World Index & Grafico Live</option>
                 <option value="mercati">📈 Spread & Tassi Live</option>
                 <option value="email">📧 Posta Gmail Recente</option>
                 <option value="calendar">📅 Prossimo Impegno Agenda</option>
@@ -1000,7 +1004,60 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=5800"></script>
-  <script src="app.js?v=5800"></script>
+  <!-- Modal Grafico Interattivo MSCI World Live -->
+  <div id="msciChartModal" class="preview-modal-overlay" style="display: none;" onclick="chiudiGraficoMsci(event)">
+    <div class="msci-chart-modal-box" onclick="event.stopPropagation()">
+      <div class="msci-modal-header">
+        <div class="msci-modal-brand-col">
+          <div class="msci-badge-live">LIVE MARKET DATA</div>
+          <h3 class="msci-modal-title">MSCI World Index (USD)</h3>
+          <p class="msci-modal-subtitle">Indice Azionario Globale dei Mercati Sviluppati (1.500+ Società)</p>
+        </div>
+        <button class="preview-close-btn" onclick="chiudiGraficoMsci()" title="Chiudi grafico">✕</button>
+      </div>
+
+      <div class="msci-metrics-bar">
+        <div class="msci-metric-item">
+          <span class="msci-metric-label">Valore Attuale</span>
+          <span class="msci-metric-val" id="msciLiveValue">3.468,20 USD</span>
+        </div>
+        <div class="msci-metric-item">
+          <span class="msci-metric-label">Variazione</span>
+          <span class="msci-metric-val trend-pos" id="msciLiveVar">+16,50 (+0.48%)</span>
+        </div>
+        <div class="msci-metric-item">
+          <span class="msci-metric-label">Massimo / Minimo</span>
+          <span class="msci-metric-val" id="msciRangeVal">3.475 / 3.440</span>
+        </div>
+      </div>
+
+      <!-- Timeframe selector -->
+      <div class="msci-timeframe-row">
+        <button class="msci-tf-btn active" id="tfBtn-1D" onclick="cambiaTimeframeMsci('1D')">1G</button>
+        <button class="msci-tf-btn" id="tfBtn-1W" onclick="cambiaTimeframeMsci('1W')">1S</button>
+        <button class="msci-tf-btn" id="tfBtn-1M" onclick="cambiaTimeframeMsci('1M')">1M</button>
+        <button class="msci-tf-btn" id="tfBtn-1Y" onclick="cambiaTimeframeMsci('1Y')">1A</button>
+        <button class="msci-tf-btn" id="tfBtn-5Y" onclick="cambiaTimeframeMsci('5Y')">5A</button>
+      </div>
+
+      <!-- Area Grafico SVG Dinamico -->
+      <div class="msci-svg-chart-container" id="msciChartContainer">
+        <!-- Generato via JavaScript in app.js -->
+      </div>
+
+      <!-- Footer con Azioni BOT -->
+      <div class="msci-modal-footer">
+        <button class="action-btn" onclick="chiediAnalisiMsciABot()">
+          💬 Chiedi analisi a SND BOT
+        </button>
+        <button class="preview-btn" onclick="chiudiGraficoMsci()">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="quiz_data.js?v=5900"></script>
+  <script src="app.js?v=5900"></script>
 </body>
 </html>

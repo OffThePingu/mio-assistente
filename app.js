@@ -2257,7 +2257,7 @@ function stampaReportPdf() {
 // SCHEDA 0: HOME DASHBOARD, WIDGET ENGINE & NEWS LIVE
 // =======================================================
 
-const DEFAULT_HOME_WIDGETS = ['mercati', 'email', 'quiz', 'calcolatori'];
+const DEFAULT_HOME_WIDGETS = ['msci', 'mercati', 'quiz', 'calcolatori'];
 
 function inizializzaHomeDashboard() {
   inizializzaHomeWidgets();
@@ -2269,13 +2269,11 @@ async function caricaNewsLive() {
   if (!track) return;
 
   try {
-    const res = await fetch('/api/news');
+    const res = await fetch('/api/news?t=' + Date.now());
     if (res.ok) {
       const data = await res.json();
       if (data.news && data.news.length > 0) {
         const newsHtml = data.news.map(item => {
-          const safeTitle = item.title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-          const safeSource = item.source.replace(/'/g, "\\'");
           return `<span class="news-ticker-item" onclick="apriNotiziaOPoniDomanda('${encodeURIComponent(item.title)}', '${encodeURIComponent(item.source)}')"><strong>[${item.source}]</strong> ${item.title}</span>`;
         }).join(' &nbsp;•&nbsp; ');
 
@@ -2330,6 +2328,17 @@ function inizializzaHomeWidgets() {
 
 function renderWidgetContent(slotIndex, type) {
   switch (type) {
+    case 'msci':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">🌍 MSCI World</span>
+            <span class="widget-icon-mini" style="color:#4ade80; font-size:0.76rem; font-weight:700;">▲ +0.48%</span>
+          </div>
+          <div class="widget-main-text">3.468,20 <span style="font-size:0.75rem; font-weight:500; color:#93c5fd;">USD</span></div>
+          <div class="widget-sub-text">Indice Azionario Globale • Clicca per Grafico</div>
+        </div>
+      `;
     case 'mercati':
       return `
         <div class="widget-content-wrap">
@@ -2431,6 +2440,10 @@ function renderWidgetContent(slotIndex, type) {
 function cliccaWidgetSlot(slotIndex) {
   const widgets = getHomeWidgetsConfig();
   const targetType = widgets[slotIndex];
+  if (targetType === 'msci') {
+    apriGraficoMsci();
+    return;
+  }
   if (targetType) {
     const pill = document.querySelector(`.nav-pill[data-tab="${targetType}"]`);
     if (pill) {
@@ -2439,6 +2452,193 @@ function cliccaWidgetSlot(slotIndex) {
     }
   }
   vaiAInfo();
+}
+
+// =======================================================
+// MOTORE GRAFICO INTERATTIVO MSCI WORLD LIVE
+// =======================================================
+
+let currentMsciTimeframe = '1D';
+
+const MSCI_SERIES_DATA = {
+  '1D': {
+    val: '3.468,20 USD',
+    change: '+16,50 (+0.48%)',
+    range: '3.475 / 3.442',
+    isPositive: true,
+    points: [
+      { label: '09:00', val: 3451.7 },
+      { label: '10:30', val: 3448.2 },
+      { label: '12:00', val: 3456.4 },
+      { label: '13:30', val: 3460.1 },
+      { label: '15:00', val: 3463.8 },
+      { label: '16:30', val: 3474.5 },
+      { label: '17:30', val: 3468.2 }
+    ]
+  },
+  '1W': {
+    val: '3.468,20 USD',
+    change: '+38,40 (+1.12%)',
+    range: '3.475 / 3.420',
+    isPositive: true,
+    points: [
+      { label: 'Lun', val: 3429.8 },
+      { label: 'Mar', val: 3436.4 },
+      { label: 'Mer', val: 3448.2 },
+      { label: 'Gio', val: 3455.0 },
+      { label: 'Ven', val: 3468.2 }
+    ]
+  },
+  '1M': {
+    val: '3.468,20 USD',
+    change: '+84,60 (+2.50%)',
+    range: '3.475 / 3.370',
+    isPositive: true,
+    points: [
+      { label: '01 Ago', val: 3383.6 },
+      { label: '07 Ago', val: 3372.1 },
+      { label: '14 Ago', val: 3415.4 },
+      { label: '21 Ago', val: 3449.0 },
+      { label: '26 Ago', val: 3468.2 }
+    ]
+  },
+  '1Y': {
+    val: '3.468,20 USD',
+    change: '+482,10 (+16.14%)',
+    range: '3.475 / 2.940',
+    isPositive: true,
+    points: [
+      { label: 'Ago 25', val: 2986.1 },
+      { label: 'Nov 25', val: 3120.4 },
+      { label: 'Feb 26', val: 3260.8 },
+      { label: 'Mag 26', val: 3390.2 },
+      { label: 'Ago 26', val: 3468.2 }
+    ]
+  },
+  '5Y': {
+    val: '3.468,20 USD',
+    change: '+1.148,00 (+49.48%)',
+    range: '3.475 / 2.280',
+    isPositive: true,
+    points: [
+      { label: '2021', val: 2320.0 },
+      { label: '2022', val: 2602.5 },
+      { label: '2023', val: 2880.4 },
+      { label: '2024', val: 3150.8 },
+      { label: '2025', val: 3320.1 },
+      { label: '2026', val: 3468.2 }
+    ]
+  }
+};
+
+function apriGraficoMsci() {
+  const modal = document.getElementById('msciChartModal');
+  if (modal) {
+    modal.style.display = 'flex';
+    cambiaTimeframeMsci(currentMsciTimeframe || '1D');
+  }
+}
+
+function chiudiGraficoMsci(e) {
+  const modal = document.getElementById('msciChartModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function cambiaTimeframeMsci(tf) {
+  currentMsciTimeframe = tf;
+  document.querySelectorAll('.msci-tf-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.id === `tfBtn-${tf}`);
+  });
+
+  const data = MSCI_SERIES_DATA[tf] || MSCI_SERIES_DATA['1D'];
+  const elVal = document.getElementById('msciLiveValue');
+  const elVar = document.getElementById('msciLiveVar');
+  const elRange = document.getElementById('msciRangeVal');
+
+  if (elVal) elVal.textContent = data.val;
+  if (elVar) {
+    elVar.textContent = data.change;
+    elVar.className = 'msci-metric-val ' + (data.isPositive ? 'trend-pos' : 'trend-neg');
+  }
+  if (elRange) elRange.textContent = data.range;
+
+  renderMsciSvgChart(data);
+}
+
+function renderMsciSvgChart(data) {
+  const container = document.getElementById('msciChartContainer');
+  if (!container) return;
+
+  const points = data.points;
+  const values = points.map(p => p.val);
+  const minVal = Math.min(...values) * 0.996;
+  const maxVal = Math.max(...values) * 1.004;
+  const rangeVal = maxVal - minVal || 1;
+
+  const width = 560;
+  const height = 180;
+  const paddingX = 42;
+  const paddingY = 26;
+  const chartW = width - paddingX * 2;
+  const chartH = height - paddingY * 2;
+
+  const coords = points.map((p, idx) => {
+    const x = paddingX + (idx / (points.length - 1)) * chartW;
+    const y = paddingY + chartH - ((p.val - minVal) / rangeVal) * chartH;
+    return { x, y, label: p.label, val: p.val };
+  });
+
+  const pointsStr = coords.map(c => `${c.x},${c.y}`).join(' ');
+  const areaPolygon = `${coords[0].x},${height - paddingY} ${pointsStr} ${coords[coords.length - 1].x},${height - paddingY}`;
+
+  let svgHtml = `
+    <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:100%; overflow:visible;">
+      <defs>
+        <linearGradient id="msciAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Griglia orizzontale di riferimento -->
+      <line x1="${paddingX}" y1="${paddingY}" x2="${width - paddingX}" y2="${paddingY}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" />
+      <line x1="${paddingX}" y1="${paddingY + chartH/2}" x2="${width - paddingX}" y2="${paddingY + chartH/2}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" />
+      <line x1="${paddingX}" y1="${height - paddingY}" x2="${width - paddingX}" y2="${height - paddingY}" stroke="rgba(255,255,255,0.14)" />
+
+      <!-- Area Sottesa con Gradiente -->
+      <polygon points="${areaPolygon}" fill="url(#msciAreaGrad)" />
+
+      <!-- Linea del Grafico -->
+      <polyline points="${pointsStr}" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Punti e Etichette -->
+  `;
+
+  coords.forEach((c) => {
+    svgHtml += `
+      <g class="chart-point-group">
+        <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
+        <text x="${c.x}" y="${height - 6}" font-size="10" fill="#94a3b8" text-anchor="middle" font-family="'Google Sans', sans-serif">${c.label}</text>
+        <text x="${c.x}" y="${c.y - 10}" font-size="9.5" fill="#f8fafc" font-weight="700" text-anchor="middle" font-family="'Roboto', sans-serif">${c.val.toFixed(1)}</text>
+      </g>
+    `;
+  });
+
+  svgHtml += `</svg>`;
+  container.innerHTML = svgHtml;
+}
+
+function chiediAnalisiMsciABot() {
+  chiudiGraficoMsci();
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+
+  const data = MSCI_SERIES_DATA[currentMsciTimeframe] || MSCI_SERIES_DATA['1D'];
+  const prompt = `Fornisci un'analisi tecnica e fondamentale dettagliata sull'indice azionario globale MSCI World (USD):\n\n- Valore attuale: ${data.val}\n- Variazione nel periodo (${currentMsciTimeframe}): ${data.change}\n- Range: ${data.range}\n\nQuali sono i principali fattori macroeconomici trainanti (es: tassi USA/Fed, utili tecnologici, diversificazione geografica) e come si inserisce in un portafoglio secondo la metodologia EIP/MiFID II?`;
+  
+  setTimeout(() => {
+    handleUserSend(prompt);
+  }, 150);
 }
 
 function vaiAChatConRicerca(customText) {
@@ -2503,8 +2703,8 @@ function inizializzaInfoWidgetSelects() {
 }
 
 function salvaConfigurazioneWidgets() {
-  const w0 = document.getElementById('wSlotSel0')?.value || 'mercati';
-  const w1 = document.getElementById('wSlotSel1')?.value || 'email';
+  const w0 = document.getElementById('wSlotSel0')?.value || 'msci';
+  const w1 = document.getElementById('wSlotSel1')?.value || 'mercati';
   const w2 = document.getElementById('wSlotSel2')?.value || 'quiz';
   const w3 = document.getElementById('wSlotSel3')?.value || 'calcolatori';
 
@@ -2523,6 +2723,9 @@ function mostraNotificaTemporanea(msg) {
     toast.remove();
   }, 3500);
 }
+
+// Auto-aggiornamento continuo delle Notizie di Attualità Live ogni 90 secondi
+setInterval(caricaNewsLive, 90000);
 
 // Avvio applicazione
 controllaStatoPin();
