@@ -77,6 +77,7 @@ function sbloccaAppConSuccesso() {
   const pillGuest = document.getElementById('pill-guestfolder');
   const pillChat = document.getElementById('pill-chat');
   const pillEmail = document.getElementById('pill-email');
+  const pillCalendar = document.getElementById('pill-calendar');
   const pillViaweb = document.getElementById('pill-viaweb');
   const pillQuiz = document.getElementById('pill-quiz');
   const pillInfo = document.getElementById('pill-info');
@@ -84,6 +85,7 @@ function sbloccaAppConSuccesso() {
   if (pillGuest) pillGuest.style.display = 'none';
   if (pillChat) pillChat.style.display = 'inline-block';
   if (pillEmail) pillEmail.style.display = 'inline-block';
+  if (pillCalendar) pillCalendar.style.display = 'inline-block';
   if (pillViaweb) pillViaweb.style.display = 'inline-block';
   if (pillQuiz) pillQuiz.style.display = 'inline-block';
   if (pillInfo) pillInfo.style.display = 'inline-block';
@@ -121,6 +123,7 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
   const pillGuest = document.getElementById('pill-guestfolder');
   const pillChat = document.getElementById('pill-chat');
   const pillEmail = document.getElementById('pill-email');
+  const pillCalendar = document.getElementById('pill-calendar');
   const pillViaweb = document.getElementById('pill-viaweb');
   const pillQuiz = document.getElementById('pill-quiz');
   const pillInfo = document.getElementById('pill-info');
@@ -131,6 +134,7 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
   }
   if (pillChat) pillChat.style.display = 'none';
   if (pillEmail) pillEmail.style.display = 'none';
+  if (pillCalendar) pillCalendar.style.display = 'none';
   if (pillViaweb) pillViaweb.style.display = 'none';
   if (pillQuiz) pillQuiz.style.display = 'none';
   if (pillInfo) pillInfo.style.display = 'inline-block';
@@ -202,6 +206,9 @@ async function caricaFileGuestCode(arg1, arg2) {
           </div>
         </div>
         <div class="viaweb-actions">
+          <button class="preview-btn" onclick="apriAnteprimaFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}', '${fl.mimeType || ''}')">
+            👁️ Anteprima
+          </button>
           <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
             ⬇️ Scarica File
           </button>
@@ -540,6 +547,7 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (target) target.classList.add('active');
     
     if (tabName === 'email') caricaEmail();
+    if (tabName === 'calendar') caricaCalendario();
     if (tabName === 'viaweb') caricaFileViaWeb();
     if (tabName === 'quiz' && !quizActive) avviaMenuQuiz();
     if (tabName === 'info') aggiornaStatoInfoPasskey();
@@ -821,6 +829,9 @@ async function caricaFileViaWeb(force = false) {
           </div>
         </div>
         <div class="viaweb-actions">
+          <button class="preview-btn" onclick="apriAnteprimaFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}', '${fl.mimeType || ''}')">
+            👁️ Anteprima
+          </button>
           <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
             ⬇️ Scarica File
           </button>
@@ -833,6 +844,214 @@ async function caricaFileViaWeb(force = false) {
   } catch (err) {
     if (!container.querySelector('.viaweb-item')) {
       container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento file: ${err.message}</span></div>`;
+    }
+  } finally {
+    if (refreshBtn) refreshBtn.classList.remove('rotating');
+  }
+}
+
+// =======================================================
+// ANTEPRIMA ISTANTANEA DOCUMENTI (MODAL READER)
+// =======================================================
+
+async function apriAnteprimaFile(fileUrl, filename, mimeType) {
+  const modal = document.getElementById('previewModal');
+  const title = document.getElementById('previewModalTitle');
+  const body = document.getElementById('previewModalBody');
+  const directDownload = document.getElementById('previewDownloadDirect');
+
+  if (!modal || !body) return;
+
+  if (title) title.textContent = filename || 'Anteprima Documento';
+  if (directDownload) {
+    directDownload.onclick = (e) => {
+      e.preventDefault();
+      avviaDownloadFile(fileUrl, filename);
+    };
+  }
+
+  body.innerHTML = `
+    <div class="loading-spinner">
+      <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+      <span>Caricamento anteprima di <strong>${filename}</strong> in corso...</span>
+    </div>
+  `;
+  modal.style.display = 'flex';
+
+  const lower = filename.toLowerCase();
+
+  // 1. Immagini
+  if (lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.gif') || lower.endsWith('.webp')) {
+    body.innerHTML = `<img src="${fileUrl}" alt="${filename}" class="preview-img">`;
+    return;
+  }
+
+  // 2. PDF
+  if (lower.endsWith('.pdf')) {
+    body.innerHTML = `<iframe src="${fileUrl}" type="application/pdf"></iframe>`;
+    return;
+  }
+
+  // 3. File di testo, codice o note
+  if (lower.endsWith('.txt') || lower.endsWith('.py') || lower.endsWith('.json') || lower.endsWith('.csv') || lower.endsWith('.md')) {
+    try {
+      const res = await fetch(fileUrl);
+      const text = await res.text();
+      body.innerHTML = `<pre class="preview-text-box"><code>${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>`;
+    } catch (e) {
+      body.innerHTML = `<div class="loading-spinner">⚠️ Impossibile leggere il file: ${e.message}</div>`;
+    }
+    return;
+  }
+
+  // 4. File Office / Word / Excel / PowerPoint
+  if (lower.endsWith('.doc') || lower.endsWith('.docx') || lower.endsWith('.ppt') || lower.endsWith('.pptx') || lower.endsWith('.xls') || lower.endsWith('.xlsx')) {
+    body.innerHTML = `
+      <div style="text-align:center; padding:32px 16px; max-width:500px;">
+        <div style="font-size:3rem; margin-bottom:12px;">📄</div>
+        <h4 style="font-size:1.05rem; color:#fff; margin-bottom:8px;">${filename}</h4>
+        <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.45; margin-bottom:20px;">
+          I file Office richiedono il download per essere visualizzati o modificati con le formule e formattazioni originali.
+        </p>
+        <button class="download-btn" style="display:inline-flex; width:auto; padding:12px 24px;" onclick="avviaDownloadFile('${fileUrl}', '${filename.replace(/'/g, "\\'")}')">
+          ⬇️ Scarica e Apri File
+        </button>
+      </div>
+    `;
+    return;
+  }
+
+  // Fallback iframe
+  body.innerHTML = `<iframe src="${fileUrl}"></iframe>`;
+}
+
+function chiudiAnteprimaFile() {
+  const modal = document.getElementById('previewModal');
+  const body = document.getElementById('previewModalBody');
+  if (modal) modal.style.display = 'none';
+  if (body) body.innerHTML = '';
+}
+
+// =======================================================
+// UPLOAD DIRETTO DA MOBILE SU GOOGLE DRIVE (VIA-WEB)
+// =======================================================
+
+async function gestisciUploadViaWeb(input) {
+  if (!input || !input.files || input.files.length === 0) return;
+  const file = input.files[0];
+
+  const modal = document.getElementById('downloadModal');
+  const msgEl = modal ? modal.querySelector('.download-modal-msg') : null;
+  const titleEl = modal ? modal.querySelector('.download-modal-title') : null;
+
+  if (titleEl) titleEl.textContent = "📤 Caricamento su Drive";
+  if (msgEl) msgEl.textContent = `Caricamento in corso: salvataggio di "${file.name}" su VIA-WEB...`;
+  if (modal) modal.style.display = 'flex';
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const res = await fetch('/api/files/upload', {
+      method: 'POST',
+      body: formData
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      if (msgEl) msgEl.textContent = `✅ "${file.name}" caricato con successo in VIA-WEB!`;
+      setTimeout(() => {
+        if (modal) modal.style.display = 'none';
+        caricaFileViaWeb(true);
+      }, 1000);
+    } else {
+      alert("Errore upload: " + (data.error || "Impossibile caricare il file."));
+      if (modal) modal.style.display = 'none';
+    }
+  } catch (err) {
+    alert("Errore durante l'upload del file: " + err.message);
+    if (modal) modal.style.display = 'none';
+  } finally {
+    input.value = '';
+    setTimeout(() => {
+      if (titleEl) titleEl.textContent = "☁️ Download File";
+      if (msgEl) msgEl.textContent = "Caricamento in corso: stiamo recuperando il file all'interno del cloud";
+    }, 1500);
+  }
+}
+
+// =======================================================
+// CARICAMENTO LIVE DI GOOGLE CALENDAR
+// =======================================================
+
+async function caricaCalendario(force = false) {
+  const container = document.getElementById('calendarContainer');
+  const refreshBtn = document.querySelector('#tab-calendar .icon-refresh-btn');
+  if (!container) return;
+
+  if (refreshBtn) refreshBtn.classList.add('rotating');
+  if (force || !container.children.length || container.querySelector('.loading-spinner')) {
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione Google Calendar in corso...</span></div>';
+  }
+
+  try {
+    const url = `/api/calendar${force ? '?force=true&_t=' + Date.now() : ''}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      if (!container.querySelector('.calendar-card')) {
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</span></div>';
+      }
+      return;
+    }
+    const data = await res.json();
+
+    if (!data.connected && (!data.events || data.events.length === 0)) {
+      container.innerHTML = `
+        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:18px; padding:28px 20px; text-align:center; max-width:600px; margin:20px auto;">
+          <div style="font-size:2.4rem; margin-bottom:10px;">📅</div>
+          <h4 style="font-size:1.05rem; color:#fff; margin-bottom:8px;">Google Calendar Pronto per la Sincronizzazione</h4>
+          <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.45;">
+            La scheda Agenda è attiva. Appena Google Calendar è autorizzato, gli eventi appariranno qui in tempo reale con badge colorati per oggi, domani e date future.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    if (!data.events || data.events.length === 0) {
+      container.innerHTML = `
+        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:18px; padding:28px 20px; text-align:center; max-width:600px; margin:20px auto;">
+          <div style="font-size:2.4rem; margin-bottom:10px;">🎉</div>
+          <h4 style="font-size:1.05rem; color:#fff; margin-bottom:8px;">Nessun impegno in programma</h4>
+          <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.45;">
+            Non ci sono eventi o lezioni imminenti nel tuo Google Calendar nei prossimi giorni.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = data.events.map(ev => {
+      let badgeClass = "badge-upcoming";
+      if (ev.badge_type === "today") badgeClass = "badge-today";
+      if (ev.badge_type === "tomorrow") badgeClass = "badge-tomorrow";
+
+      return `
+        <div class="calendar-card is-${ev.badge_type}">
+          <div class="calendar-card-header">
+            <span class="calendar-badge ${badgeClass}">${ev.date_label}</span>
+            <span class="calendar-time">🕒 ${ev.start_time}</span>
+          </div>
+          <div class="calendar-title">${ev.summary}</div>
+          ${ev.location ? `<div class="calendar-location">📍 ${ev.location}</div>` : ''}
+          ${ev.description ? `<div class="calendar-desc">${ev.description}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    if (!container.querySelector('.calendar-card')) {
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento calendario: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');

@@ -971,9 +971,49 @@ html, body {
   margin-top: 3px;
 }
 
-.viaweb-actions {
+.upload-header-btn {
+  background: linear-gradient(135deg, #34A853, #1e8e3e);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
   display: flex;
-  gap: 10px;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 3px 10px rgba(52, 168, 83, 0.25);
+  transition: transform 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+}
+
+.upload-header-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(52, 168, 83, 0.35);
+}
+
+.preview-btn {
+  background: rgba(66, 133, 244, 0.15);
+  border: 1px solid rgba(66, 133, 244, 0.35);
+  color: #8ab4f8;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.preview-btn:hover {
+  background: rgba(66, 133, 244, 0.25);
+  border-color: #8ab4f8;
+  color: #ffffff;
 }
 
 .download-btn {
@@ -1381,12 +1421,235 @@ html, body {
   line-height: 1.45;
 }
 
-.download-modal-gif {
-  width: 80px;
-  height: 80px;
+/* Stili Modal Anteprima Documento */
+.preview-modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(10, 15, 26, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+.preview-modal-box {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  width: 95%;
+  max-width: 900px;
+  height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.preview-modal-header {
+  padding: 16px 20px;
+  background: #0f172a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.preview-modal-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.preview-action-btn {
+  background: #34A853;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.preview-close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #fff;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1.1rem;
+  transition: background 0.2s;
+}
+
+.preview-close-btn:hover {
+  background: rgba(234, 67, 53, 0.3);
+  color: #f87171;
+}
+
+.preview-modal-body {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b1120;
+}
+
+.preview-modal-body iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.preview-modal-body img {
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
+  border-radius: 12px;
+}
+
+.preview-text-box {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: #1e293b;
+  border-radius: 12px;
+  padding: 16px;
+  color: #e2e8f0;
+  font-family: monospace;
+  font-size: 0.88rem;
+  white-space: pre-wrap;
+  text-align: left;
+}
+
+/* Stili Scheda Google Calendar */
+.calendar-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 14px;
+}
+
+.calendar-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
-  margin-top: 4px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.calendar-card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: #4285F4;
+}
+
+.calendar-card.is-today::before {
+  background: #34A853;
+}
+
+.calendar-card.is-tomorrow::before {
+  background: #FBBC04;
+}
+
+.calendar-card:hover {
+  border-color: var(--accent-blue);
+  background: var(--card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+.calendar-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.calendar-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-today {
+  background: rgba(52, 168, 83, 0.18);
+  color: #81C995;
+  border: 1px solid rgba(52, 168, 83, 0.4);
+}
+
+.badge-tomorrow {
+  background: rgba(251, 188, 4, 0.18);
+  color: #FDD663;
+  border: 1px solid rgba(251, 188, 4, 0.4);
+}
+
+.badge-upcoming {
+  background: rgba(66, 133, 244, 0.18);
+  color: #8ab4f8;
+  border: 1px solid rgba(66, 133, 244, 0.4);
+}
+
+.calendar-time {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.calendar-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.35;
+}
+
+.calendar-location {
+  font-size: 0.82rem;
+  color: var(--accent-blue);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.calendar-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
 }
 
 @keyframes fadeIn {

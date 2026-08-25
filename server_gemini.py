@@ -7,13 +7,15 @@ import hashlib
 import time
 import struct
 import io
+import datetime
+from werkzeug.utils import secure_filename
 from flask import Flask, request, jsonify, send_from_directory, send_file
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build as build_google_service
-from googleapiclient.http import MediaIoBaseDownload
+from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -47,9 +49,10 @@ MODELS_TO_TRY = [
     'gemini-flash-latest'
 ]
 
-# Cache in memoria per email e Google Drive (aggiornamento dinamico)
+# Cache in memoria per email, Google Drive e Calendar (aggiornamento dinamico)
 _CACHE_GMAIL = {'timestamp': 0, 'data': []}
 _CACHE_DRIVE = {'timestamp': 0, 'data': []}
+_CACHE_CALENDAR = {'timestamp': 0, 'data': []}
 
 def verify_totp_code(secret, code, window=1):
     """Verifica crittografica standard RFC 6238 per Google/Microsoft Authenticator"""
@@ -138,6 +141,95 @@ def get_drive_service():
         except Exception as e:
             print("Errore build service Drive:", e)
     return None
+
+def get_calendar_service():
+    creds = get_google_creds()
+    if creds:
+        try:
+            return build_google_service('calendar', 'v3', credentials=creds)
+        except Exception as e:
+            print("Errore build service Calendar:", e)
+    return None
+
+def ottieni_eventi_calendar(use_cache=True):
+    now_t = time.time()
+    if use_cache and _CACHE_CALENDAR['data'] and (now_t - _CACHE_CALENDAR['timestamp'] < 90):
+        return _CACHE_CALENDAR['data']
+        
+    cal_service = get_calendar_service()
+    events_list = []
+    
+    if cal_service:
+        try:
+            now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            res = cal_service.events().list(
+                calendarId='primary',
+                timeMin=now_iso,
+                maxResults=20,
+                singleEvents=True,
+                orderBy='startTime'
+            ).execute()
+            
+            today_date = datetime.date.today()
+            tomorrow_date = today_date + datetime.timedelta(days=1)
+            
+            for item in res.get('items', []):
+                start_info = item.get('start', {})
+                start_raw = start_info.get('dateTime') or start_info.get('date')
+                end_info = item.get('end', {})
+                end_raw = end_info.get('dateTime') or end_info.get('date')
+                
+                event_date_str = ""
+                time_str = "Tutto il giorno"
+                status_badge = "upcoming"
+                
+                if start_raw and 'T' in start_raw:
+                    dt_obj = datetime.datetime.fromisoformat(start_raw.replace('Z', '+00:00'))
+                    event_date = dt_obj.date()
+                    time_str = dt_obj.strftime("%H:%M")
+                    if end_raw and 'T' in end_raw:
+                        dt_end = datetime.datetime.fromisoformat(end_raw.replace('Z', '+00:00'))
+                        time_str += f" - {dt_end.strftime('%H:%M')}"
+                elif start_raw:
+                    event_date = datetime.date.fromisoformat(start_raw)
+                else:
+                    continue
+                    
+                if event_date == today_date:
+                    status_badge = "today"
+                    event_date_str = "Oggi"
+                elif event_date == tomorrow_date:
+                    status_badge = "tomorrow"
+                    event_date_str = "Domani"
+                else:
+                    giorni = (event_date - today_date).days
+                    if giorni > 0:
+                        event_date_str = f"Tra {giorni} giorni ({event_date.strftime('%d/%m')})"
+                    else:
+                        event_date_str = event_date.strftime('%d/%m/%Y')
+                    
+                events_list.append({
+                    'id': item.get('id', ''),
+                    'summary': item.get('summary', 'Impegno senza titolo'),
+                    'description': item.get('description', ''),
+                    'location': item.get('location', ''),
+                    'start_time': time_str,
+                    'date_label': event_date_str,
+                    'badge_type': status_badge,
+                    'html_link': item.get('htmlLink', '')
+                })
+                
+            if events_list or not _CACHE_CALENDAR['data']:
+                _CACHE_CALENDAR['data'] = events_list
+                _CACHE_CALENDAR['timestamp'] = now_t
+            else:
+                return _CACHE_CALENDAR['data']
+                
+            return events_list
+        except Exception as e:
+            print("Errore lettura Google Calendar API:", e)
+            
+    return _CACHE_CALENDAR['data'] if _CACHE_CALENDAR['data'] else []
 
 def ottieni_email_live(max_results=6, use_cache=True):
     now = time.time()
@@ -425,6 +517,65 @@ def api_drive_download(file_id, filename):
     if os.path.exists(local_path):
         return send_from_directory(VIA_WEB_DIR, filename, as_attachment=True)
     return jsonify({'error': 'Impossibile scaricare il file da Google Drive'}), 404
+
+@app.route('/api/calendar')
+def api_calendar():
+    try:
+        force = request.args.get('force') == 'true'
+        events = ottieni_eventi_calendar(use_cache=not force)
+        has_cal = get_calendar_service() is not None
+        return jsonify({
+            'events': events,
+            'connected': has_cal,
+            'count': len(events)
+        })
+    except Exception as e:
+        return jsonify({'events': [], 'connected': False, 'error': str(e)})
+
+@app.route('/api/files/upload', methods=['POST'])
+def api_files_upload():
+    try:
+        if 'file' not in request.files:
+            return jsonify({'success': False, 'error': 'Nessun file selezionato'}), 400
+            
+        file = request.files['file']
+        if not file or not file.filename:
+            return jsonify({'success': False, 'error': 'Nome file non valido'}), 400
+            
+        filename = secure_filename(file.filename) or file.filename
+        
+        # 1. Salva sempre nella cartella locale VIA-WEB
+        os.makedirs(VIA_WEB_DIR, exist_ok=True)
+        save_path = os.path.join(VIA_WEB_DIR, filename)
+        file.save(save_path)
+        
+        # 2. Se Google Drive API è attivo, prova a caricare anche su Drive Cloud
+        drive_service = get_drive_service()
+        if drive_service:
+            try:
+                # Cerca ID cartella VIA-WEB
+                res = drive_service.files().list(
+                    q="name = 'VIA-WEB' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+                    fields="files(id, name)",
+                    spaces='drive'
+                ).execute()
+                folders = res.get('files', [])
+                parent_id = folders[0]['id'] if folders else None
+                
+                media = MediaFileUpload(save_path, resumable=True)
+                file_metadata = {'name': filename}
+                if parent_id:
+                    file_metadata['parents'] = [parent_id]
+                    
+                drive_service.files().create(body=file_metadata, media_body=media, fields='id').execute()
+            except Exception as e:
+                print("Upload su Google Drive Cloud:", e)
+                
+        # Invalida cache per refresh istantaneo
+        _CACHE_DRIVE['timestamp'] = 0
+        return jsonify({'success': True, 'filename': filename})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @app.route('/api/auth/verify-code', methods=['POST'])
 def api_auth_verify_code():
