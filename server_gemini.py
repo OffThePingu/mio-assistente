@@ -1055,6 +1055,147 @@ def api_live_news():
 
     return jsonify({'news': news_items})
 
+# --- ENDPOINT QUOTAZIONI E GRAFICI AZIONARI REAL-TIME (YAHOO FINANCE) ---
+
+KNOWN_TICKERS = {
+    'amazon': 'AMZN',
+    'amzn': 'AMZN',
+    'apple': 'AAPL',
+    'aapl': 'AAPL',
+    'tesla': 'TSLA',
+    'tsla': 'TSLA',
+    'microsoft': 'MSFT',
+    'msft': 'MSFT',
+    'nvidia': 'NVDA',
+    'nvda': 'NVDA',
+    'google': 'GOOGL',
+    'alphabet': 'GOOGL',
+    'meta': 'META',
+    'facebook': 'META',
+    'netflix': 'NFLX',
+    'ferrari': 'RACE.MI',
+    'race': 'RACE.MI',
+    'enel': 'ENEL.MI',
+    'eni': 'ENI.MI',
+    'intesa': 'ISP.MI',
+    'intesa sanpaolo': 'ISP.MI',
+    'unicredit': 'UCG.MI',
+    'stellantis': 'STLAM.MI',
+    'msci': 'URTH',
+    'msci world': 'URTH',
+    'urth': 'URTH',
+    'sp500': '^GSPC',
+    's&p500': '^GSPC',
+    's&p 500': '^GSPC',
+    'nasdaq': '^IXIC',
+    'ftse mib': 'FTSEMIB.MI',
+    'ftsemib': 'FTSEMIB.MI',
+    'dax': '^GDAXI',
+    'oro': 'GC=F',
+    'gold': 'GC=F',
+    'petrolio': 'CL=F',
+    'brent': 'BZ=F'
+}
+
+@app.route('/api/stock/chart', methods=['GET'])
+def api_stock_chart():
+    import urllib.request
+    import urllib.parse
+    import json
+    import datetime
+
+    query = request.args.get('symbol', 'AMZN').strip().lower()
+    timeframe = request.args.get('range', '1mo').strip().lower()
+    
+    # Risoluzione ticker da nome comune o alias
+    ticker = KNOWN_TICKERS.get(query, query.upper())
+
+    # Mappatura intervallo appropriato per timeframe
+    interval = '1d'
+    if timeframe == '1d':
+        interval = '5m'
+    elif timeframe == '5d':
+        interval = '15m'
+    elif timeframe in ('1mo', '1m'):
+        timeframe = '1mo'
+        interval = '1d'
+    elif timeframe in ('1y', '1a'):
+        timeframe = '1y'
+        interval = '1wk'
+    elif timeframe in ('5y', '5a'):
+        timeframe = '5y'
+        interval = '1mo'
+    else:
+        timeframe = '1mo'
+        interval = '1d'
+
+    try:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(ticker)}?range={timeframe}&interval={interval}"
+        req = urllib.request.Request(
+            url, 
+            headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
+        )
+        with urllib.request.urlopen(req, timeout=4.5) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            result = data.get('chart', {}).get('result', [])
+            if not result:
+                return jsonify({'error': f'Dati non trovati per {ticker}'}), 404
+            
+            res_item = result[0]
+            meta = res_item.get('meta', {})
+            timestamps = res_item.get('timestamp', [])
+            quotes = res_item.get('indicators', {}).get('quote', [{}])[0]
+            closes = quotes.get('close', [])
+
+            current_price = meta.get('regularMarketPrice', 0.0)
+            prev_close = meta.get('chartPreviousClose') or meta.get('previousClose') or current_price
+            currency = meta.get('currency', 'USD')
+            company_name = meta.get('shortName') or meta.get('longName') or ticker
+
+            # Costruisci serie di punti puliti
+            points = []
+            valid_closes = []
+            for i, ts in enumerate(timestamps):
+                if i < len(closes) and closes[i] is not None:
+                    p = round(float(closes[i]), 2)
+                    valid_closes.append(p)
+                    dt = datetime.datetime.fromtimestamp(ts)
+                    if timeframe == '1d':
+                        date_label = dt.strftime('%H:%M')
+                    elif timeframe in ('5d', '1mo'):
+                        date_label = dt.strftime('%d %b')
+                    else:
+                        date_label = dt.strftime('%b %y')
+                    
+                    points.append({
+                        'timestamp': ts,
+                        'date': date_label,
+                        'price': p
+                    })
+
+            change = round(current_price - prev_close, 2)
+            change_pct = round((change / prev_close) * 100, 2) if prev_close else 0.0
+            high = max(valid_closes) if valid_closes else current_price
+            low = min(valid_closes) if valid_closes else current_price
+
+            return jsonify({
+                'symbol': ticker,
+                'name': company_name,
+                'price': current_price,
+                'currency': currency,
+                'change': change,
+                'changePercent': change_pct,
+                'isPositive': change >= 0,
+                'previousClose': prev_close,
+                'high': high,
+                'low': low,
+                'timeframe': timeframe,
+                'points': points
+            })
+    except Exception as e:
+        print(f"Errore recupero quotazione Yahoo Finance per {ticker}:", e)
+        return jsonify({'error': str(e)}), 500
+
 # --- FILE STATICI ---
 
 @app.route('/')

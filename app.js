@@ -2441,7 +2441,7 @@ function cliccaWidgetSlot(slotIndex) {
   const widgets = getHomeWidgetsConfig();
   const targetType = widgets[slotIndex];
   if (targetType === 'msci') {
-    apriGraficoMsci();
+    apriGraficoAzione('URTH');
     return;
   }
   if (targetType) {
@@ -2455,148 +2455,147 @@ function cliccaWidgetSlot(slotIndex) {
 }
 
 // =======================================================
-// MOTORE GRAFICO INTERATTIVO MSCI WORLD LIVE
+// MOTORE GRAFICO AZIONARIO & INDICI REAL-TIME (YAHOO FINANCE)
 // =======================================================
 
-let currentMsciTimeframe = '1D';
+let currentStockSymbol = 'AMZN';
+let currentStockTimeframe = '1mo';
+let currentStockData = null;
 
-const MSCI_SERIES_DATA = {
-  '1D': {
-    val: '3.468,20 USD',
-    change: '+16,50 (+0.48%)',
-    range: '3.475 / 3.442',
-    isPositive: true,
-    points: [
-      { label: '09:00', val: 3451.7 },
-      { label: '10:30', val: 3448.2 },
-      { label: '12:00', val: 3456.4 },
-      { label: '13:30', val: 3460.1 },
-      { label: '15:00', val: 3463.8 },
-      { label: '16:30', val: 3474.5 },
-      { label: '17:30', val: 3468.2 }
-    ]
-  },
-  '1W': {
-    val: '3.468,20 USD',
-    change: '+38,40 (+1.12%)',
-    range: '3.475 / 3.420',
-    isPositive: true,
-    points: [
-      { label: 'Lun', val: 3429.8 },
-      { label: 'Mar', val: 3436.4 },
-      { label: 'Mer', val: 3448.2 },
-      { label: 'Gio', val: 3455.0 },
-      { label: 'Ven', val: 3468.2 }
-    ]
-  },
-  '1M': {
-    val: '3.468,20 USD',
-    change: '+84,60 (+2.50%)',
-    range: '3.475 / 3.370',
-    isPositive: true,
-    points: [
-      { label: '01 Ago', val: 3383.6 },
-      { label: '07 Ago', val: 3372.1 },
-      { label: '14 Ago', val: 3415.4 },
-      { label: '21 Ago', val: 3449.0 },
-      { label: '26 Ago', val: 3468.2 }
-    ]
-  },
-  '1Y': {
-    val: '3.468,20 USD',
-    change: '+482,10 (+16.14%)',
-    range: '3.475 / 2.940',
-    isPositive: true,
-    points: [
-      { label: 'Ago 25', val: 2986.1 },
-      { label: 'Nov 25', val: 3120.4 },
-      { label: 'Feb 26', val: 3260.8 },
-      { label: 'Mag 26', val: 3390.2 },
-      { label: 'Ago 26', val: 3468.2 }
-    ]
-  },
-  '5Y': {
-    val: '3.468,20 USD',
-    change: '+1.148,00 (+49.48%)',
-    range: '3.475 / 2.280',
-    isPositive: true,
-    points: [
-      { label: '2021', val: 2320.0 },
-      { label: '2022', val: 2602.5 },
-      { label: '2023', val: 2880.4 },
-      { label: '2024', val: 3150.8 },
-      { label: '2025', val: 3320.1 },
-      { label: '2026', val: 3468.2 }
-    ]
-  }
-};
-
-function apriGraficoMsci() {
-  const modal = document.getElementById('msciChartModal');
-  if (modal) {
-    modal.style.display = 'flex';
-    cambiaTimeframeMsci(currentMsciTimeframe || '1D');
+function cercaAzioneLive(event) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('stockSearchInput');
+  const query = input ? input.value.trim() : '';
+  if (query) {
+    apriGraficoAzione(query);
+  } else {
+    apriGraficoAzione('AMZN');
   }
 }
 
-function chiudiGraficoMsci(e) {
-  const modal = document.getElementById('msciChartModal');
+function apriGraficoAzione(query = 'AMZN') {
+  currentStockSymbol = query;
+  const modal = document.getElementById('stockChartModal');
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+  caricaDatiGraficoAzione(currentStockSymbol, currentStockTimeframe);
+}
+
+function chiudiGraficoAzione(e) {
+  const modal = document.getElementById('stockChartModal');
   if (modal) modal.style.display = 'none';
 }
 
-function cambiaTimeframeMsci(tf) {
-  currentMsciTimeframe = tf;
+// Compatibilità retroattiva
+function apriGraficoMsci() { apriGraficoAzione('URTH'); }
+function chiudiGraficoMsci(e) { chiudiGraficoAzione(e); }
+function chiediAnalisiMsciABot() { chiediAnalisiAzioneABot(); }
+
+function cambiaTimeframeAzione(tf) {
+  currentStockTimeframe = tf;
   document.querySelectorAll('.msci-tf-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.id === `tfBtn-${tf}`);
+    btn.classList.toggle('active', btn.id === `stkTfBtn-${tf}`);
   });
-
-  const data = MSCI_SERIES_DATA[tf] || MSCI_SERIES_DATA['1D'];
-  const elVal = document.getElementById('msciLiveValue');
-  const elVar = document.getElementById('msciLiveVar');
-  const elRange = document.getElementById('msciRangeVal');
-
-  if (elVal) elVal.textContent = data.val;
-  if (elVar) {
-    elVar.textContent = data.change;
-    elVar.className = 'msci-metric-val ' + (data.isPositive ? 'trend-pos' : 'trend-neg');
-  }
-  if (elRange) elRange.textContent = data.range;
-
-  renderMsciSvgChart(data);
+  caricaDatiGraficoAzione(currentStockSymbol, tf);
 }
 
-function renderMsciSvgChart(data) {
-  const container = document.getElementById('msciChartContainer');
+async function caricaDatiGraficoAzione(symbol, timeframe) {
+  const container = document.getElementById('stockChartContainer');
+  if (container) {
+    container.innerHTML = `
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; color:#94a3b8;">
+        <img src="loading1.gif" alt="Caricamento" style="width:36px; height:36px;">
+        <span>Recupero quotazioni live in corso per ${symbol.toUpperCase()}...</span>
+      </div>
+    `;
+  }
+
+  try {
+    const res = await fetch(`/api/stock/chart?symbol=${encodeURIComponent(symbol)}&range=${timeframe}`);
+    if (!res.ok) {
+      throw new Error(`Errore HTTP ${res.status}`);
+    }
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    currentStockData = data;
+
+    // Aggiorna intestazione modale
+    const elTitle = document.getElementById('stockModalTitle');
+    const elSub = document.getElementById('stockModalSubtitle');
+    const elVal = document.getElementById('stockLiveValue');
+    const elVar = document.getElementById('stockLiveVar');
+    const elRange = document.getElementById('stockRangeVal');
+
+    if (elTitle) elTitle.textContent = `${data.name} (${data.symbol})`;
+    if (elSub) elSub.textContent = `Quotazione ufficiale in tempo reale • ${data.currency}`;
+    if (elVal) elVal.textContent = `${data.price.toLocaleString('it-IT', { minimumFractionDigits: 2 })} ${data.currency}`;
+    
+    if (elVar) {
+      const sign = data.change >= 0 ? '+' : '';
+      elVar.textContent = `${sign}${data.change.toFixed(2)} (${sign}${data.changePercent.toFixed(2)}%)`;
+      elVar.className = 'msci-metric-val ' + (data.isPositive ? 'trend-pos' : 'trend-neg');
+    }
+    if (elRange) {
+      elRange.textContent = `Max ${data.high.toFixed(2)} / Min ${data.low.toFixed(2)}`;
+    }
+
+    renderRealStockSvgChart(data);
+  } catch (err) {
+    console.error("Errore caricamento grafico azionario:", err);
+    if (container) {
+      container.innerHTML = `
+        <div style="text-align:center; color:#f87171; padding:20px;">
+          <div style="font-size:1.4rem; margin-bottom:6px;">⚠️</div>
+          <div>Impossibile recuperare i dati in tempo reale per <b>${symbol.toUpperCase()}</b>.</div>
+          <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">Verifica il simbolo ticker o prova con es: AMZN, AAPL, TSLA, RACE.MI, URTH</div>
+        </div>
+      `;
+    }
+  }
+}
+
+function renderRealStockSvgChart(data) {
+  const container = document.getElementById('stockChartContainer');
   if (!container) return;
 
-  const points = data.points;
-  const values = points.map(p => p.val);
-  const minVal = Math.min(...values) * 0.996;
-  const maxVal = Math.max(...values) * 1.004;
+  const points = data.points || [];
+  if (points.length < 2) {
+    container.innerHTML = `<div style="color:#94a3b8;">Dati storici insufficienti per generare il grafico.</div>`;
+    return;
+  }
+
+  const values = points.map(p => p.price);
+  const minVal = Math.min(...values) * 0.998;
+  const maxVal = Math.max(...values) * 1.002;
   const rangeVal = maxVal - minVal || 1;
 
   const width = 560;
-  const height = 180;
-  const paddingX = 42;
-  const paddingY = 26;
+  const height = 200;
+  const paddingX = 46;
+  const paddingY = 28;
   const chartW = width - paddingX * 2;
   const chartH = height - paddingY * 2;
 
   const coords = points.map((p, idx) => {
     const x = paddingX + (idx / (points.length - 1)) * chartW;
-    const y = paddingY + chartH - ((p.val - minVal) / rangeVal) * chartH;
-    return { x, y, label: p.label, val: p.val };
+    const y = paddingY + chartH - ((p.price - minVal) / rangeVal) * chartH;
+    return { x, y, label: p.date, val: p.price };
   });
 
-  const pointsStr = coords.map(c => `${c.x},${c.y}`).join(' ');
+  const pointsStr = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
   const areaPolygon = `${coords[0].x},${height - paddingY} ${pointsStr} ${coords[coords.length - 1].x},${height - paddingY}`;
+
+  const lineColor = data.isPositive ? '#4ade80' : '#f87171';
+  const gradColor = data.isPositive ? '#22c55e' : '#ef4444';
 
   let svgHtml = `
     <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:100%; overflow:visible;">
       <defs>
-        <linearGradient id="msciAreaGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.38"/>
-          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+        <linearGradient id="realStockAreaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${gradColor}" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="${gradColor}" stop-opacity="0.0"/>
         </linearGradient>
       </defs>
 
@@ -2605,37 +2604,44 @@ function renderMsciSvgChart(data) {
       <line x1="${paddingX}" y1="${paddingY + chartH/2}" x2="${width - paddingX}" y2="${paddingY + chartH/2}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" />
       <line x1="${paddingX}" y1="${height - paddingY}" x2="${width - paddingX}" y2="${height - paddingY}" stroke="rgba(255,255,255,0.14)" />
 
-      <!-- Area Sottesa con Gradiente -->
-      <polygon points="${areaPolygon}" fill="url(#msciAreaGrad)" />
+      <!-- Area Sottesa con Gradiente Reale -->
+      <polygon points="${areaPolygon}" fill="url(#realStockAreaGrad)" />
 
-      <!-- Linea del Grafico -->
-      <polyline points="${pointsStr}" fill="none" stroke="#60a5fa" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-
-      <!-- Punti e Etichette -->
+      <!-- Linea del Grafico Reale -->
+      <polyline points="${pointsStr}" fill="none" stroke="${lineColor}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
   `;
 
-  coords.forEach((c) => {
-    svgHtml += `
-      <g class="chart-point-group">
-        <circle cx="${c.x}" cy="${c.y}" r="4.5" fill="#ffffff" stroke="#2563eb" stroke-width="2.5" />
-        <text x="${c.x}" y="${height - 6}" font-size="10" fill="#94a3b8" text-anchor="middle" font-family="'Google Sans', sans-serif">${c.label}</text>
-        <text x="${c.x}" y="${c.y - 10}" font-size="9.5" fill="#f8fafc" font-weight="700" text-anchor="middle" font-family="'Roboto', sans-serif">${c.val.toFixed(1)}</text>
-      </g>
-    `;
+  // Seleziona un sottoinsieme di etichette ben distanziate (max 6 etichette)
+  const step = Math.max(1, Math.ceil(coords.length / 6));
+  coords.forEach((c, idx) => {
+    if (idx === 0 || idx === coords.length - 1 || idx % step === 0) {
+      svgHtml += `
+        <g class="chart-point-group">
+          <circle cx="${c.x}" cy="${c.y}" r="4" fill="#ffffff" stroke="${lineColor}" stroke-width="2.5" />
+          <text x="${c.x}" y="${height - 6}" font-size="10" fill="#94a3b8" text-anchor="middle" font-family="'Google Sans', sans-serif">${c.label}</text>
+          <text x="${c.x}" y="${c.y - 10}" font-size="9.5" fill="#f8fafc" font-weight="700" text-anchor="middle" font-family="'Roboto', sans-serif">${c.val.toFixed(2)}</text>
+        </g>
+      `;
+    }
   });
 
   svgHtml += `</svg>`;
   container.innerHTML = svgHtml;
 }
 
-function chiediAnalisiMsciABot() {
-  chiudiGraficoMsci();
+function chiediAnalisiAzioneABot() {
+  chiudiGraficoAzione();
   const tabChat = document.querySelector('[data-tab="chat"]');
   if (tabChat) tabChat.click();
 
-  const data = MSCI_SERIES_DATA[currentMsciTimeframe] || MSCI_SERIES_DATA['1D'];
-  const prompt = `Fornisci un'analisi tecnica e fondamentale dettagliata sull'indice azionario globale MSCI World (USD):\n\n- Valore attuale: ${data.val}\n- Variazione nel periodo (${currentMsciTimeframe}): ${data.change}\n- Range: ${data.range}\n\nQuali sono i principali fattori macroeconomici trainanti (es: tassi USA/Fed, utili tecnologici, diversificazione geografica) e come si inserisce in un portafoglio secondo la metodologia EIP/MiFID II?`;
-  
+  if (!currentStockData) {
+    vaiAChatConRicerca(`Fornisci un'analisi finanziaria approfondita sul titolo ${currentStockSymbol}`);
+    return;
+  }
+
+  const sign = currentStockData.change >= 0 ? '+' : '';
+  const prompt = `Fornisci un'analisi fondamentale, tecnica e macroeconomica approfondita sul titolo ${currentStockData.name} (${currentStockData.symbol}):\n\n- Prezzo in tempo reale: ${currentStockData.price} ${currentStockData.currency}\n- Variazione nel periodo (${currentStockTimeframe}): ${sign}${currentStockData.change.toFixed(2)} (${sign}${currentStockData.changePercent.toFixed(2)}%)\n- Massimo / Minimo periodo: ${currentStockData.high.toFixed(2)} / ${currentStockData.low.toFixed(2)} ${currentStockData.currency}\n\nQuali sono i principali catalizzatori di crescita aziendale, i rischi di settore e come si inserisce questo titolo in un'asset allocation bilanciata secondo i criteri di diversificazione MiFID II / EFPA?`;
+
   setTimeout(() => {
     handleUserSend(prompt);
   }, 150);
