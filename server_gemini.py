@@ -49,6 +49,24 @@ if not os.path.exists(VIA_WEB_DIR):
 if not os.path.exists(VIA_WEB_DIR):
     os.makedirs(VIA_WEB_DIR, exist_ok=True)
 
+UPLOADED_REGISTRY_PATH = os.path.join(BASE_DIR, 'uploaded_files.json')
+
+def leggi_registro_upload():
+    if os.path.exists(UPLOADED_REGISTRY_PATH):
+        try:
+            with open(UPLOADED_REGISTRY_PATH, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            return {}
+    return {}
+
+def salva_registro_upload(data):
+    try:
+        with open(UPLOADED_REGISTRY_PATH, 'w', encoding='utf-8') as f:
+            json.dump(data, f, indent=2)
+    except Exception as e:
+        print("Errore salvataggio uploaded_files.json:", e)
+
 # Configurazione Sicurezza 2FA (PIN + TOTP Authenticator)
 AUTH_PIN = os.environ.get('AUTH_PIN', '7207').strip()
 TOTP_SECRET = os.environ.get('TOTP_SECRET', 'YREQL6LKVDTJ5QCBACSS6CEC7WGGNTEU').strip()
@@ -417,6 +435,12 @@ def ottieni_file_google_drive(use_cache=True):
         except Exception as e:
             print("Errore lettura cartella locale VIA_WEB:", e)
                 
+    # 3. Applica il flag can_delete solo ai file registrati come caricati dal sito
+    uploaded_registry = leggi_registro_upload()
+    uploaded_names = set(uploaded_registry.get('names', []))
+    for fl in files_list:
+        fl['can_delete'] = fl['name'] in uploaded_names
+
     if files_list or not _CACHE_DRIVE['data']:
         _CACHE_DRIVE['data'] = files_list
         _CACHE_DRIVE['timestamp'] = now
@@ -621,7 +645,70 @@ def api_files_upload():
             except Exception as e:
                 print("Upload su Google Drive Cloud:", e)
                 
+        # 3. Registra il file come caricato direttamente dal sito
+        reg = leggi_registro_upload()
+        names = reg.get('names', [])
+        if filename not in names:
+            names.append(filename)
+        reg['names'] = names
+        salva_registro_upload(reg)
+        
         # Invalida cache per refresh istantaneo
+        _CACHE_DRIVE['timestamp'] = 0
+        return jsonify({'success': True, 'filename': filename})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/files/delete', methods=['POST'])
+def api_files_delete():
+    try:
+        data = request.get_json(force=True) or {}
+        filename = str(data.get('filename', '')).strip()
+        file_id = str(data.get('file_id', '')).strip()
+        
+        if not filename:
+            return jsonify({'success': False, 'error': 'Nome file non specificato'}), 400
+            
+        reg = leggi_registro_upload()
+        names = reg.get('names', [])
+        
+        if filename not in names:
+            return jsonify({'success': False, 'error': 'Non autorizzato: puoi rimuovere solo i file caricati da questa webApp'}), 403
+            
+        # 1. Rimuovi da locale
+        local_path = os.path.join(VIA_WEB_DIR, filename)
+        if os.path.exists(local_path):
+            try:
+                os.remove(local_path)
+            except Exception as e:
+                print(f"Errore rimozione locale {filename}:", e)
+                
+        # 2. Rimuovi da Google Drive se presente
+        drive_service = get_drive_service()
+        if drive_service:
+            try:
+                # Se non abbiamo l'id del file o è solo il nome, cercalo su Drive
+                target_id = file_id if file_id and file_id != filename else None
+                if not target_id:
+                    res = drive_service.files().list(
+                        q=f"name = '{filename}' and trashed = false",
+                        fields="files(id, name)"
+                    ).execute()
+                    found = res.get('files', [])
+                    if found:
+                        target_id = found[0]['id']
+                if target_id:
+                    drive_service.files().delete(fileId=target_id).execute()
+            except Exception as e:
+                print(f"Errore rimozione file da Google Drive Cloud:", e)
+                
+        # 3. Rimuovi dal registro
+        if filename in names:
+            names.remove(filename)
+        reg['names'] = names
+        salva_registro_upload(reg)
+        
+        # Invalida cache
         _CACHE_DRIVE['timestamp'] = 0
         return jsonify({'success': True, 'filename': filename})
     except Exception as e:

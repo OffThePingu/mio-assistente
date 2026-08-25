@@ -824,7 +824,10 @@ async function caricaFileViaWeb(force = false) {
         <div class="viaweb-top">
           <div class="viaweb-icon">${getFileIcon(fl.name)}</div>
           <div class="viaweb-info">
-            <div class="viaweb-name" title="${fl.name}">${fl.name}</div>
+            <div class="viaweb-name" title="${fl.name}">
+              ${fl.name}
+              ${fl.can_delete ? '<span class="uploaded-tag">Caricato dal sito</span>' : ''}
+            </div>
             <div class="viaweb-size">${fl.size} • Pronto per il download</div>
           </div>
         </div>
@@ -835,6 +838,11 @@ async function caricaFileViaWeb(force = false) {
           <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
             ⬇️ Scarica File
           </button>
+          ${fl.can_delete ? `
+          <button class="delete-file-btn" onclick="eliminaFileCaricato('${fl.id}', '${fl.name.replace(/'/g, "\\'")}')" title="Elimina questo file caricato dal sito">
+            🗑️ Elimina
+          </button>
+          ` : ''}
           <button class="ask-gemini-file-btn" onclick="sendSuggestion('Analizza e spiegami il contenuto del file ${fl.name} presente in VIA-WEB')">
             💬 Chiedi a SND BOT
           </button>
@@ -996,6 +1004,48 @@ async function gestisciUploadViaWeb(input) {
     if (modal) modal.style.display = 'none';
   } finally {
     input.value = '';
+    setTimeout(() => {
+      if (titleEl) titleEl.textContent = "☁️ Download File";
+      if (msgEl) msgEl.textContent = "Caricamento in corso: stiamo recuperando il file all'interno del cloud";
+    }, 1500);
+  }
+}
+
+async function eliminaFileCaricato(fileId, filename) {
+  if (!confirm(`Sei sicuro/a di voler eliminare "${filename}"? Questa azione lo rimuoverà definitivamente sia dal sito che da Google Drive.`)) {
+    return;
+  }
+
+  const modal = document.getElementById('downloadModal');
+  const titleEl = modal ? modal.querySelector('.download-modal-title') : null;
+  const msgEl = modal ? modal.querySelector('.download-modal-msg') : null;
+
+  if (titleEl) titleEl.textContent = "🗑️ Eliminazione File";
+  if (msgEl) msgEl.textContent = `Eliminazione di "${filename}" in corso...`;
+  if (modal) modal.style.display = 'flex';
+
+  try {
+    const res = await fetch('/api/files/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: filename, file_id: fileId })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      if (msgEl) msgEl.textContent = `✅ "${filename}" eliminato con successo!`;
+      setTimeout(() => {
+        if (modal) modal.style.display = 'none';
+        caricaFileViaWeb(true);
+      }, 1000);
+    } else {
+      alert("Errore: " + (data.error || "Impossibile eliminare il file."));
+      if (modal) modal.style.display = 'none';
+    }
+  } catch (err) {
+    alert("Errore durante l'eliminazione: " + err.message);
+    if (modal) modal.style.display = 'none';
+  } finally {
     setTimeout(() => {
       if (titleEl) titleEl.textContent = "☁️ Download File";
       if (msgEl) msgEl.textContent = "Caricamento in corso: stiamo recuperando il file all'interno del cloud";

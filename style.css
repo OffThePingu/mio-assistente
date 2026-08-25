@@ -1016,6 +1016,41 @@ html, body {
   color: #ffffff;
 }
 
+.delete-file-btn {
+  background: rgba(234, 67, 53, 0.15);
+  border: 1px solid rgba(234, 67, 53, 0.35);
+  color: #f87171;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.delete-file-btn:hover {
+  background: rgba(234, 67, 53, 0.3);
+  border-color: #ea4335;
+  color: #ffffff;
+}
+
+.uploaded-tag {
+  display: inline-block;
+  background: rgba(52, 168, 83, 0.15);
+  border: 1px solid rgba(52, 168, 83, 0.35);
+  color: #81C995;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
 .download-btn {
   flex: 1;
   background: linear-gradient(135deg, #34A853, #4285F4);
