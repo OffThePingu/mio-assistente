@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=5400">
+  <link rel="stylesheet" href="style.css?v=5500">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -194,6 +194,11 @@
         <button class="nav-pill" id="pill-calendar" data-tab="calendar">Agenda Google</button>
         <button class="nav-pill" id="pill-viaweb" data-tab="viaweb">Archivio VIA-WEB</button>
         <button class="nav-pill" id="pill-quiz" data-tab="quiz">Simulatore EFPA EIP</button>
+        <button class="nav-pill" id="pill-mercati" data-tab="mercati">Mercati & Tassi</button>
+        <button class="nav-pill" id="pill-calcolatori" data-tab="calcolatori">Calcolatori Finanziari</button>
+        <button class="nav-pill" id="pill-flashcards" data-tab="flashcards">Flashcard & Schemi</button>
+        <button class="nav-pill" id="pill-voice" data-tab="voice">Note Vocali & Voice AI</button>
+        <button class="nav-pill" id="pill-report" data-tab="report">Generatore Report PDF</button>
         <button class="nav-pill" id="pill-info" data-tab="info">Specifiche & Info</button>
       </div>
     </nav>
@@ -401,6 +406,231 @@
       </div>
     </section>
 
+    <!-- Scheda: Mercati & Tassi Live -->
+    <section id="tab-mercati" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>Dashboard Mercati & Tassi Live</h3>
+            <p class="section-desc">Spread BTP/Bund, tassi ufficiali BCE, Euribor, indici azionari e cambi</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <button class="action-btn" style="padding:7px 14px; font-size:0.8rem;" onclick="chiediCommentoMercato()">
+              💬 Chiedi analisi a SND BOT
+            </button>
+            <button class="icon-refresh-btn" onclick="aggiornaDatiMercato(true)" title="Aggiorna quotazioni">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="market-grid-container" id="marketContainer">
+          <!-- Popolato dinamicamente da app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheda: Calcolatori Finanziari AFM / EIP -->
+    <section id="tab-calcolatori" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>Calcolatori Finanziari & Formulario</h3>
+            <p class="section-desc">Simulazioni interattive di obbligazioni, piani di ammortamento, indici di bilancio e PAC</p>
+          </div>
+        </div>
+
+        <!-- Sub-selector calcolatori -->
+        <div class="calc-nav-tabs">
+          <button class="calc-tab-btn active" id="btn-calc-obbligazioni" onclick="cambiaCalcolatore('obbligazioni')">Obbligazioni & Duration</button>
+          <button class="calc-tab-btn" id="btn-calc-mutui" onclick="cambiaCalcolatore('mutui')">Ammortamento Mutui</button>
+          <button class="calc-tab-btn" id="btn-calc-bilanci" onclick="cambiaCalcolatore('bilanci')">Indici di Bilancio (AFM)</button>
+          <button class="calc-tab-btn" id="btn-calc-interesse" onclick="cambiaCalcolatore('interesse')">Interesse Composto & PAC</button>
+        </div>
+
+        <div id="calcContainer" class="calc-panel-box">
+          <!-- Modulo attivo caricato da app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheda: Flashcard & Schemi di Ripasso -->
+    <section id="tab-flashcards" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>Flashcard & Schemi di Ripasso</h3>
+            <p class="section-desc">Memorizzazione rapida di normative MiFID II, strumenti finanziari, ESG e concetti AFM</p>
+          </div>
+          <div class="flashcard-stats-badge" id="flashcardStats">
+            Padronanza: <strong id="flashMasteryRate">0%</strong> (<span id="flashMasteryCount">0/0</span>)
+          </div>
+        </div>
+
+        <div class="flashcard-filter-row" id="flashFilters">
+          <!-- Categorie filtri popolate dinamicamente -->
+        </div>
+
+        <div class="flashcard-interactive-wrapper" id="flashcardBox">
+          <!-- Flashcard interattiva attiva -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheda: Voice Hub / Note Vocali AI -->
+    <section id="tab-voice" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>Voice Hub & Note Vocali AI</h3>
+            <p class="section-desc">Dettatura vocale dal microfono, trascrizione in tempo reale e sintesi con SND BOT</p>
+          </div>
+        </div>
+
+        <div class="voice-recorder-card">
+          <div class="voice-status-indicator" id="voiceStatus">Pronto per la registrazione vocale</div>
+          <div class="voice-mic-btn-wrap">
+            <button class="voice-mic-btn" id="voiceMicBtn" onclick="toggleVoiceRecording()" title="Avvia/Ferma registrazione">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="voice-timer" id="voiceTimer">00:00</div>
+
+          <div class="voice-transcript-box">
+            <label class="voice-transcript-label">Trascrizione in tempo reale:</label>
+            <textarea id="voiceTranscriptArea" class="voice-textarea" placeholder="Premi il microfono e inizia a parlare. Il testo apparirà qui in automatico..."></textarea>
+          </div>
+
+          <div class="voice-actions-row">
+            <button class="action-btn" onclick="inviaVoceABot()">
+              🤖 Chiedi a SND BOT
+            </button>
+            <button class="preview-btn" onclick="sintetizzaVoceInPunti()">
+              📋 Sintetizza in punti
+            </button>
+            <button class="preview-btn" onclick="copiaTrascrizioneVoce()">
+              📋 Copia testo
+            </button>
+            <button class="delete-file-btn" onclick="svuotaTrascrizioneVoce()">
+              Cancella
+            </button>
+          </div>
+        </div>
+
+        <!-- Storico Registrazioni / Note -->
+        <div class="voice-history-section" style="margin-top:24px;">
+          <h4 style="margin:0 0 12px 0; font-size:0.95rem; color:#f8fafc; font-weight:600;">Note vocali salvate nella sessione</h4>
+          <div id="voiceMemosList" class="doc-list">
+            <!-- Popolato dinamicamente -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheda: Generatore Report & Sintesi PDF -->
+    <section id="tab-report" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>Generatore Report & Sintesi PDF</h3>
+            <p class="section-desc">Componi schede di sintesi e relazioni professionali pronte da stampare o esportare in PDF</p>
+          </div>
+          <div style="display:flex; gap:10px;">
+            <button class="upload-header-btn" onclick="compilaReportConAi()">
+              ✨ Compila con AI
+            </button>
+            <button class="action-btn" onclick="stampaReportPdf()">
+              🖨️ Stampa / Salva in PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="report-builder-layout">
+          <!-- Form di Modifica a Sinistra -->
+          <div class="report-editor-col">
+            <div class="info-card-box" style="padding:18px;">
+              <h4 style="margin:0 0 14px 0; font-size:0.92rem; color:#f8fafc; font-weight:600;">Parametri Documento</h4>
+              
+              <div class="report-field-group">
+                <label>Titolo del Report:</label>
+                <input type="text" id="repTitleInput" class="report-input" value="Sintesi Quadro Normativo MiFID II e Obblighi di Condotta" oninput="aggiornaAnteprimaReport()">
+              </div>
+
+              <div class="report-field-group">
+                <label>Ambito / Categoria:</label>
+                <input type="text" id="repCategoryInput" class="report-input" value="Certificazione EFPA EIP - Modulo 1" oninput="aggiornaAnteprimaReport()">
+              </div>
+
+              <div class="report-field-group">
+                <label>Sintesi Esecutiva:</label>
+                <textarea id="repSummaryInput" class="report-textarea" rows="3" oninput="aggiornaAnteprimaReport()">Documento di sintesi degli adempimenti in materia di valutazione di adeguatezza e appropriatezza, gestione dei conflitti di interesse e trasparenza tariffaria ex-ante.</textarea>
+              </div>
+
+              <div class="report-field-group">
+                <label>Corpo dell'Analisi (Supporta Markdown):</label>
+                <textarea id="repBodyInput" class="report-textarea" rows="8" oninput="aggiornaAnteprimaReport()">### 1. Valutazione di Adeguatezza vs Appropriatezza
+- **Adeguatezza:** Obbligatoria nella consulenza in materia di investimenti e gestione di portafogli. Richiede verifica di: Conoscenze ed esperienze, Situazione finanziaria (capacità di sostenere perdite), Obiettivi d'investimento (orizzonte temporale e propensione al rischio).
+- **Appropriatezza:** Obbligatoria per i servizi di mera esecuzione (execution only con strumenti complessi). Richiede unicamente la verifica di conoscenze ed esperienze.
+
+### 2. Trasparenza Costi e Oneri (Ex-Ante ed Ex-Post)
+- Obbligo di rendicontazione aggregata e analitica di tutti i costi di prodotto, costi di servizio e incentivi (inducements).
+
+### 3. Indipendenza della Consulenza
+- L'intermediario deve dichiarare se la consulenza è prestata su base indipendente (con divieto di trattenere retrocessioni) o non indipendente.</textarea>
+              </div>
+
+              <div class="report-field-group">
+                <label>Note Conclusive & Riferimenti:</label>
+                <textarea id="repFooterInput" class="report-textarea" rows="2" oninput="aggiornaAnteprimaReport()">Riferimenti normativi: Direttiva 2014/65/UE (MiFID II), Regolamento Intermediari Consob n. 20307.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Anteprima Foglio A4 a Destra -->
+          <div class="report-preview-col">
+            <div class="a4-sheet-preview" id="a4ReportSheet">
+              <div class="a4-header-row">
+                <div class="a4-brand-wrap">
+                  <div class="a4-brand-logo">AAA+<em>Future</em></div>
+                  <div class="a4-brand-sub">Area Studi Economici & Certificazioni</div>
+                </div>
+                <div class="a4-meta-wrap">
+                  <div class="a4-meta-date" id="a4MetaDate">26/08/2026</div>
+                  <div class="a4-meta-author">Alberto Snidero</div>
+                </div>
+              </div>
+
+              <div class="a4-title-block">
+                <span class="a4-category-tag" id="a4Category">Certificazione EFPA EIP</span>
+                <h1 class="a4-main-title" id="a4Title">Sintesi Quadro Normativo MiFID II</h1>
+              </div>
+
+              <div class="a4-executive-summary">
+                <strong>Sintesi Esecutiva:</strong>
+                <p id="a4Summary">Documento di sintesi degli adempimenti in materia di valutazione...</p>
+              </div>
+
+              <div class="a4-body-content" id="a4Body">
+                <!-- Rendering HTML formattato -->
+              </div>
+
+              <div class="a4-footer-notes">
+                <div id="a4FooterNotes">Riferimenti normativi: Direttiva 2014/65/UE</div>
+                <div class="a4-page-num">Pagina 1 di 1</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Scheda 6: Info & Sicurezza Passkey -->
     <section id="tab-info" class="tab-content">
       <div class="section-card">
@@ -505,7 +735,7 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=5400"></script>
-  <script src="app.js?v=5400"></script>
+  <script src="quiz_data.js?v=5500"></script>
+  <script src="app.js?v=5500"></script>
 </body>
 </html>

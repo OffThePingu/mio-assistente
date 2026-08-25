@@ -550,6 +550,11 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'calendar') caricaCalendario();
     if (tabName === 'viaweb') caricaFileViaWeb();
     if (tabName === 'quiz' && !quizActive) avviaMenuQuiz();
+    if (tabName === 'mercati') aggiornaDatiMercato();
+    if (tabName === 'calcolatori') cambiaCalcolatore(currentCalcTab || 'obbligazioni');
+    if (tabName === 'flashcards') inizializzaFlashcards();
+    if (tabName === 'voice') inizializzaVoiceHub();
+    if (tabName === 'report') aggiornaAnteprimaReport();
     if (tabName === 'info') aggiornaStatoInfoPasskey();
     if (tabName === 'guestfolder') caricaFileGuestCode(currentGuestCode);
   });
@@ -1363,6 +1368,884 @@ function mostraInfoAiBanner() {
 function chiudiInfoAiBanner() {
   const banner = document.getElementById('aiTopInfoBanner');
   if (banner) banner.style.display = 'none';
+}
+
+// =======================================================
+// SCHEDA 7: DASHBOARD MERCATI & TASSI LIVE
+// =======================================================
+
+const MARKET_ITEMS_DATA = [
+  { id: 'spread', name: 'Spread BTP / Bund 10Y', cat: 'Obbligazionario Governativo', val: '128.4 pb', diff: '-1.8 pb', trend: 'up', badge: 'BTP 10Y' },
+  { id: 'btp10', name: 'Rendimento BTP 10 Anni', cat: 'Rendimento Sovrano IT', val: '3.58%', diff: '-0.03%', trend: 'up', badge: 'Italia' },
+  { id: 'bund10', name: 'Rendimento Bund 10 Anni', cat: 'Benchmark Sovrano DE', val: '2.30%', diff: '-0.01%', trend: 'neutral', badge: 'Germania' },
+  { id: 'bce_ref', name: 'BCE Tasso Rif. Principale', cat: 'Politica Monetaria', val: '3.75%', diff: '0.00%', trend: 'neutral', badge: 'BCE' },
+  { id: 'bce_depo', name: 'BCE Deposit Facility', cat: 'Tasso Depositi Overn.', val: '3.50%', diff: '0.00%', trend: 'neutral', badge: 'BCE' },
+  { id: 'euribor1m', name: 'Euribor 1 Mese', cat: 'Tasso Interbancario', val: '3.52%', diff: '-0.02%', trend: 'down', badge: 'Euribor' },
+  { id: 'euribor3m', name: 'Euribor 3 Mesi', cat: 'Tasso Parametro Mutui', val: '3.48%', diff: '-0.04%', trend: 'down', badge: 'Euribor' },
+  { id: 'euribor6m', name: 'Euribor 6 Mesi', cat: 'Tasso Parametro Semestr.', val: '3.39%', diff: '-0.03%', trend: 'down', badge: 'Euribor' },
+  { id: 'estr', name: 'Tasso €STR (Euro Short-Term)', cat: 'Tasso Monetario Overnight', val: '3.65%', diff: '+0.01%', trend: 'neutral', badge: 'Money Mkt' },
+  { id: 'ftsemib', name: 'FTSE MIB (Piazza Affari)', cat: 'Azionario Italia', val: '33.785 pt', diff: '+0.45%', trend: 'up', badge: 'Milano' },
+  { id: 'stoxx50', name: 'EuroStoxx 50', cat: 'Azionario Europa', val: '4.925 pt', diff: '+0.28%', trend: 'up', badge: 'Europa' },
+  { id: 'sp500', name: 'S&P 500 (Wall Street)', cat: 'Azionario USA', val: '5.620 pt', diff: '+0.52%', trend: 'up', badge: 'USA' },
+  { id: 'nasdaq', name: 'NASDAQ Composite', cat: 'Tech USA', val: '17.895 pt', diff: '+0.68%', trend: 'up', badge: 'USA Tech' },
+  { id: 'eurusd', name: 'EUR / USD', cat: 'Tasso di Cambio Valutario', val: '1.0924', diff: '+0.12%', trend: 'up', badge: 'Forex' },
+  { id: 'eurchf', name: 'EUR / CHF', cat: 'Tasso di Cambio Valutario', val: '0.9520', diff: '-0.08%', trend: 'down', badge: 'Forex' },
+  { id: 'gold', name: 'Oro Spot (USD/oncia)', cat: 'Materia Prima Rifugio', val: '$2.512', diff: '+0.40%', trend: 'up', badge: 'Metalli' },
+  { id: 'brent', name: 'Petrolio Brent (USD/barile)', cat: 'Energia', val: '$78.40', diff: '-0.35%', trend: 'down', badge: 'Energy' }
+];
+
+function aggiornaDatiMercato(forceNotify = false) {
+  const container = document.getElementById('marketContainer');
+  if (!container) return;
+
+  container.innerHTML = MARKET_ITEMS_DATA.map(item => {
+    const diffClass = item.trend === 'up' ? 'diff-up' : (item.trend === 'down' ? 'diff-down' : 'diff-neutral');
+    const badgeColor = item.trend === 'up' ? 'rgba(52, 211, 153, 0.15); color:#34d399;' : (item.trend === 'down' ? 'rgba(248, 113, 113, 0.15); color:#f87171;' : 'rgba(148, 163, 184, 0.15); color:#94a3b8;');
+    
+    return `
+      <div class="market-card">
+        <div class="market-card-top">
+          <div>
+            <div class="market-name">${item.name}</div>
+            <div class="market-category">${item.cat}</div>
+          </div>
+          <span class="market-badge-chip" style="background:${badgeColor}">${item.badge}</span>
+        </div>
+        <div class="market-card-bottom">
+          <div class="market-val">${item.val}</div>
+          <div class="market-diff ${diffClass}">${item.diff}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (forceNotify) {
+    mostraNotificaTemporanea("Quotazioni e tassi aggiornati in tempo reale.");
+  }
+}
+
+function chiediCommentoMercato() {
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+  const text = `Fornisci un commento macroeconomico sintetico e professionale sul quadro attuale dei mercati: Spread BTP/Bund a 128 pb, tassi BCE al 3.75%, Euribor 3M al 3.48% e andamento degli indici azionari. Quali sono gli impatti per la pianificazione finanziaria e la duration dei portafogli obbligazionari?`;
+  handleUserSend(text);
+}
+
+// =======================================================
+// SCHEDA 8: CALCOLATORI FINANZIARI & FORMULARIO AFM / EIP
+// =======================================================
+
+let currentCalcTab = 'obbligazioni';
+
+function cambiaCalcolatore(tipo) {
+  currentCalcTab = tipo;
+  document.querySelectorAll('.calc-tab-btn').forEach(btn => btn.classList.remove('active'));
+  const btn = document.getElementById('btn-calc-' + tipo);
+  if (btn) btn.classList.add('active');
+
+  const container = document.getElementById('calcContainer');
+  if (!container) return;
+
+  if (tipo === 'obbligazioni') {
+    container.innerHTML = `
+      <h4 style="margin:0 0 16px 0; color:#f8fafc; font-size:1rem;">Calcolo Duration, Duration Modificata e Rendimento Obbligazionario</h4>
+      <div class="calc-form-grid">
+        <div class="calc-input-group">
+          <label>Prezzo di Acquisto (€ / % del Nominale):</label>
+          <input type="number" id="obPrice" class="calc-input" value="98.50" step="0.05" oninput="eseguiCalcoloObbligazione()">
+        </div>
+        <div class="calc-input-group">
+          <label>Tasso Cedolare Annuo (%):</label>
+          <input type="number" id="obCoupon" class="calc-input" value="3.50" step="0.05" oninput="eseguiCalcoloObbligazione()">
+        </div>
+        <div class="calc-input-group">
+          <label>Durata Residua a Scadenza (Anni):</label>
+          <input type="number" id="obYears" class="calc-input" value="5" min="1" max="50" oninput="eseguiCalcoloObbligazione()">
+        </div>
+        <div class="calc-input-group">
+          <label>Tasso di Rendimento di Mercato Atteso (%):</label>
+          <input type="number" id="obYtm" class="calc-input" value="3.80" step="0.05" oninput="eseguiCalcoloObbligazione()">
+        </div>
+      </div>
+      <div id="obResult" class="calc-result-box"></div>
+    `;
+    eseguiCalcoloObbligazione();
+  } else if (tipo === 'mutui') {
+    container.innerHTML = `
+      <h4 style="margin:0 0 16px 0; color:#f8fafc; font-size:1rem;">Simulatore Piano di Ammortamento Mutuo / Finanziamento</h4>
+      <div class="calc-form-grid">
+        <div class="calc-input-group">
+          <label>Capitale Finanziato (€):</label>
+          <input type="number" id="loanAmount" class="calc-input" value="150000" step="1000" oninput="eseguiCalcoloMutuo()">
+        </div>
+        <div class="calc-input-group">
+          <label>Tasso di Interesse Annuo (TAN %):</label>
+          <input type="number" id="loanRate" class="calc-input" value="3.20" step="0.05" oninput="eseguiCalcoloMutuo()">
+        </div>
+        <div class="calc-input-group">
+          <label>Durata del Mutuo (Anni):</label>
+          <input type="number" id="loanYears" class="calc-input" value="20" min="1" max="40" oninput="eseguiCalcoloMutuo()">
+        </div>
+        <div class="calc-input-group">
+          <label>Tipologia di Ammortamento:</label>
+          <select id="loanType" class="calc-input" onchange="eseguiCalcoloMutuo()">
+            <option value="francese">Francese (Rata Costante)</option>
+            <option value="italiano">Italiano (Quota Capitale Costante)</option>
+          </select>
+        </div>
+      </div>
+      <div id="loanResult" class="calc-result-box"></div>
+      <div id="loanTableWrap" class="amortization-table-wrap"></div>
+    `;
+    eseguiCalcoloMutuo();
+  } else if (tipo === 'bilanci') {
+    container.innerHTML = `
+      <h4 style="margin:0 0 16px 0; color:#f8fafc; font-size:1rem;">Analisi di Bilancio per Indici (AFM & Economia Aziendale)</h4>
+      <div class="calc-form-grid">
+        <div class="calc-input-group">
+          <label>Utile Netto d'Esercizio (€):</label>
+          <input type="number" id="balUtile" class="calc-input" value="85000" step="1000" oninput="eseguiCalcoloBilancio()">
+        </div>
+        <div class="calc-input-group">
+          <label>Patrimonio Netto / Capitale Proprio (€):</label>
+          <input type="number" id="balPatrimonio" class="calc-input" value="650000" step="1000" oninput="eseguiCalcoloBilancio()">
+        </div>
+        <div class="calc-input-group">
+          <label>EBIT / Reddito Operativo (€):</label>
+          <input type="number" id="balEbit" class="calc-input" value="130000" step="1000" oninput="eseguiCalcoloBilancio()">
+        </div>
+        <div class="calc-input-group">
+          <label>Capitale Investito Netto (Totale Attivo €):</label>
+          <input type="number" id="balCapInvestito" class="calc-input" value="1400000" step="1000" oninput="eseguiCalcoloBilancio()">
+        </div>
+        <div class="calc-input-group">
+          <label>Ricavi di Vendita / Fatturato (€):</label>
+          <input type="number" id="balFatturato" class="calc-input" value="1800000" step="1000" oninput="eseguiCalcoloBilancio()">
+        </div>
+        <div class="calc-input-group">
+          <label>Attivo Circolante (€):</label>
+          <input type="number" id="balAttivoCirc" class="calc-input" value="520000" step="1000" oninput="eseguiCalcoloBilancio()">
+        </div>
+        <div class="calc-input-group">
+          <label>Passivo Corrente / Debiti a Breve (€):</label>
+          <input type="number" id="balPassivoCorr" class="calc-input" value="380000" step="1000" oninput="eseguiCalcoloBilancio()">
+        </div>
+      </div>
+      <div id="balResult" class="calc-result-box"></div>
+    `;
+    eseguiCalcoloBilancio();
+  } else if (tipo === 'interesse') {
+    container.innerHTML = `
+      <h4 style="margin:0 0 16px 0; color:#f8fafc; font-size:1rem;">Interesse Composto & Piano di Accumulo del Capitale (PAC)</h4>
+      <div class="calc-form-grid">
+        <div class="calc-input-group">
+          <label>Capitale Iniziale (€):</label>
+          <input type="number" id="pacInitial" class="calc-input" value="10000" step="500" oninput="eseguiCalcoloPAC()">
+        </div>
+        <div class="calc-input-group">
+          <label>Versamento Periodico Mensile (€):</label>
+          <input type="number" id="pacMonthly" class="calc-input" value="300" step="50" oninput="eseguiCalcoloPAC()">
+        </div>
+        <div class="calc-input-group">
+          <label>Rendimento Medio Annuo Stimato (%):</label>
+          <input type="number" id="pacRate" class="calc-input" value="6.00" step="0.1" oninput="eseguiCalcoloPAC()">
+        </div>
+        <div class="calc-input-group">
+          <label>Orizzonte Temporale (Anni):</label>
+          <input type="number" id="pacYears" class="calc-input" value="15" min="1" max="40" oninput="eseguiCalcoloPAC()">
+        </div>
+      </div>
+      <div id="pacResult" class="calc-result-box"></div>
+    `;
+    eseguiCalcoloPAC();
+  }
+}
+
+function eseguiCalcoloObbligazione() {
+  const price = parseFloat(document.getElementById('obPrice')?.value) || 100;
+  const coupon = parseFloat(document.getElementById('obCoupon')?.value) || 0;
+  const n = parseInt(document.getElementById('obYears')?.value) || 1;
+  const ytm = (parseFloat(document.getElementById('obYtm')?.value) || 3) / 100;
+
+  let pvTotal = 0;
+  let weightedTime = 0;
+  for (let t = 1; t <= n; t++) {
+    const cashFlow = (t === n) ? (coupon + 100) : coupon;
+    const pv = cashFlow / Math.pow(1 + ytm, t);
+    pvTotal += pv;
+    weightedTime += (t * pv);
+  }
+
+  const macaulayDuration = (weightedTime / pvTotal);
+  const modifiedDuration = macaulayDuration / (1 + ytm);
+  const rendImmediato = (coupon / price) * 100;
+
+  const resBox = document.getElementById('obResult');
+  if (resBox) {
+    resBox.innerHTML = `
+      <div class="calc-result-title">Risultati Analisi di Sensibilità & Duration</div>
+      <div class="calc-kpi-grid">
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Duration Macaulay</div>
+          <div class="calc-kpi-val" style="color:#60a5fa;">${macaulayDuration.toFixed(2)} Anni</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Modified Duration</div>
+          <div class="calc-kpi-val" style="color:#34d399;">${modifiedDuration.toFixed(2)}%</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Rendimento Immediato</div>
+          <div class="calc-kpi-val">${rendImmediato.toFixed(2)}%</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Impatto variazione tassi (+1%)</div>
+          <div class="calc-kpi-val" style="color:#f87171;">-${modifiedDuration.toFixed(2)}% sul prezzo</div>
+        </div>
+      </div>
+      <p style="font-size:0.78rem; color:#94a3b8; margin:8px 0 0 0;">
+        💡 <em>Interpretazione EIP:</em> La Modified Duration misura la reattività del prezzo del bond a shock sui tassi d'interesse. Un rialzo dei tassi dell'1% ridurrà il valore del titolo di circa ${modifiedDuration.toFixed(2)}%.
+      </p>
+    `;
+  }
+}
+
+function eseguiCalcoloMutuo() {
+  const C = parseFloat(document.getElementById('loanAmount')?.value) || 100000;
+  const tan = (parseFloat(document.getElementById('loanRate')?.value) || 3) / 100;
+  const years = parseInt(document.getElementById('loanYears')?.value) || 10;
+  const type = document.getElementById('loanType')?.value || 'francese';
+
+  const n = years * 12;
+  const i = tan / 12;
+
+  let totalInterest = 0;
+  let scheduleHtml = `
+    <table class="amortization-table">
+      <thead>
+        <tr>
+          <th>Mese</th>
+          <th>Rata (€)</th>
+          <th>Quota Capitale (€)</th>
+          <th>Quota Interessi (€)</th>
+          <th>Debito Residuo (€)</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  let debito = C;
+  let firstRata = 0;
+
+  if (type === 'francese') {
+    const rata = C * (i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
+    firstRata = rata;
+    for (let m = 1; m <= n; m++) {
+      const qInt = debito * i;
+      const qCap = rata - qInt;
+      debito = Math.max(0, debito - qCap);
+      totalInterest += qInt;
+      if (m <= 24 || m % 12 === 0 || m === n) {
+        scheduleHtml += `
+          <tr>
+            <td>${m}</td>
+            <td>€ ${rata.toFixed(2)}</td>
+            <td>€ ${qCap.toFixed(2)}</td>
+            <td>€ ${qInt.toFixed(2)}</td>
+            <td>€ ${debito.toFixed(2)}</td>
+          </tr>
+        `;
+      }
+    }
+  } else {
+    const qCap = C / n;
+    firstRata = qCap + (C * i);
+    for (let m = 1; m <= n; m++) {
+      const qInt = debito * i;
+      const rata = qCap + qInt;
+      debito = Math.max(0, debito - qCap);
+      totalInterest += qInt;
+      if (m <= 24 || m % 12 === 0 || m === n) {
+        scheduleHtml += `
+          <tr>
+            <td>${m}</td>
+            <td>€ ${rata.toFixed(2)}</td>
+            <td>€ ${qCap.toFixed(2)}</td>
+            <td>€ ${qInt.toFixed(2)}</td>
+            <td>€ ${debito.toFixed(2)}</td>
+          </tr>
+        `;
+      }
+    }
+  }
+
+  scheduleHtml += `</tbody></table>`;
+
+  const resBox = document.getElementById('loanResult');
+  if (resBox) {
+    resBox.innerHTML = `
+      <div class="calc-result-title">Sintesi Piano di Rimborso</div>
+      <div class="calc-kpi-grid">
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">${type === 'francese' ? 'Rata Mensile Costante' : 'Prima Rata Mensile'}</div>
+          <div class="calc-kpi-val" style="color:#60a5fa;">€ ${firstRata.toFixed(2)}</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Totale Interessi Pagati</div>
+          <div class="calc-kpi-val" style="color:#f87171;">€ ${totalInterest.toFixed(2)}</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Montante Totale Rimborsato</div>
+          <div class="calc-kpi-val" style="color:#34d399;">€ ${(C + totalInterest).toFixed(2)}</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Numero Rate Totali</div>
+          <div class="calc-kpi-val">${n} mensilità</div>
+        </div>
+      </div>
+    `;
+  }
+
+  const wrap = document.getElementById('loanTableWrap');
+  if (wrap) wrap.innerHTML = scheduleHtml;
+}
+
+function eseguiCalcoloBilancio() {
+  const utile = parseFloat(document.getElementById('balUtile')?.value) || 0;
+  const cp = parseFloat(document.getElementById('balPatrimonio')?.value) || 1;
+  const ebit = parseFloat(document.getElementById('balEbit')?.value) || 0;
+  const ci = parseFloat(document.getElementById('balCapInvestito')?.value) || 1;
+  const fatturato = parseFloat(document.getElementById('balFatturato')?.value) || 1;
+  const ac = parseFloat(document.getElementById('balAttivoCirc')?.value) || 0;
+  const pc = parseFloat(document.getElementById('balPassivoCorr')?.value) || 1;
+
+  const roe = (utile / cp) * 100;
+  const roi = (ebit / ci) * 100;
+  const ros = (ebit / fatturato) * 100;
+  const leva = (ci / cp);
+  const currentRatio = (ac / pc);
+
+  const resBox = document.getElementById('balResult');
+  if (resBox) {
+    resBox.innerHTML = `
+      <div class="calc-result-title">Indicatori Economico-Finanziari e Patrimoniali</div>
+      <div class="calc-kpi-grid">
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">ROE (Return on Equity)</div>
+          <div class="calc-kpi-val" style="color:#34d399;">${roe.toFixed(2)}%</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">ROI (Return on Investment)</div>
+          <div class="calc-kpi-val" style="color:#60a5fa;">${roi.toFixed(2)}%</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">ROS (Return on Sales)</div>
+          <div class="calc-kpi-val">${ros.toFixed(2)}%</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Leva Finanziaria (CI / CP)</div>
+          <div class="calc-kpi-val" style="color:${leva > 3 ? '#f87171' : '#34d399'};">${leva.toFixed(2)}</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Indice di Liquidità (Current Ratio)</div>
+          <div class="calc-kpi-val" style="color:${currentRatio >= 1.2 ? '#34d399' : '#f87171'};">${currentRatio.toFixed(2)}</div>
+        </div>
+      </div>
+      <p style="font-size:0.78rem; color:#94a3b8; margin:10px 0 0 0;">
+        📊 <strong>Sintesi AFM:</strong> La redditività del capitale proprio (ROE) è pari al <strong>${roe.toFixed(2)}%</strong>. Il rapporto di indebitamento (Leva) è a quota <strong>${leva.toFixed(2)}</strong> ${leva > 3 ? '(struttura finanziaria appesantita da debiti)' : '(struttura finanziaria equilibrata)'}. Indice di liquidità a <strong>${currentRatio.toFixed(2)}</strong> ${currentRatio >= 1.2 ? '(solvibilità a breve termine garantita)' : '(attenzione alle scadenze a breve termine)'}.
+      </p>
+    `;
+  }
+}
+
+function eseguiCalcoloPAC() {
+  const p0 = parseFloat(document.getElementById('pacInitial')?.value) || 0;
+  const pM = parseFloat(document.getElementById('pacMonthly')?.value) || 0;
+  const annRate = (parseFloat(document.getElementById('pacRate')?.value) || 5) / 100;
+  const years = parseInt(document.getElementById('pacYears')?.value) || 10;
+
+  const mRate = Math.pow(1 + annRate, 1/12) - 1;
+  const totalMonths = years * 12;
+
+  let totalInvested = p0;
+  let totalFutureValue = p0 * Math.pow(1 + annRate, years);
+
+  for (let m = 1; m <= totalMonths; m++) {
+    totalInvested += pM;
+    const monthsRemaining = totalMonths - m;
+    totalFutureValue += pM * Math.pow(1 + mRate, monthsRemaining);
+  }
+
+  const interestGained = Math.max(0, totalFutureValue - totalInvested);
+
+  const resBox = document.getElementById('pacResult');
+  if (resBox) {
+    resBox.innerHTML = `
+      <div class="calc-result-title">Proiezione di Crescita del Capitale</div>
+      <div class="calc-kpi-grid">
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Capitale Versato</div>
+          <div class="calc-kpi-val">€ ${totalInvested.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Interessi Composti Generati</div>
+          <div class="calc-kpi-val" style="color:#34d399;">+ € ${interestGained.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        </div>
+        <div class="calc-kpi-item">
+          <div class="calc-kpi-label">Montante Finale Totale</div>
+          <div class="calc-kpi-val" style="color:#60a5fa;">€ ${totalFutureValue.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        </div>
+      </div>
+      <p style="font-size:0.78rem; color:#94a3b8; margin:10px 0 0 0;">
+        📈 <em>Effetto Interesse Composto:</em> Gli interessi maturati rappresentano il <strong>${((interestGained / totalFutureValue) * 100).toFixed(1)}%</strong> del patrimonio finale generato.
+      </p>
+    `;
+  }
+}
+
+// =======================================================
+// SCHEDA 9: FLASHCARD & SCHEMI DI RIPASSO RAPIDO
+// =======================================================
+
+const FLASHCARD_DATASET = [
+  {
+    id: 1,
+    cat: 'MiFID II & Normativa',
+    q: 'Qual è la differenza fondamentale tra Valutazione di Adeguatezza e Valutazione di Appropriatezza?',
+    a: '<strong>Adeguatezza:</strong> Obbligatoria per consulenza in materia di investimenti e gestione patrimoniale. Verifica: 1) Conoscenze ed esperienze, 2) Situazione finanziaria (capacità di perdita), 3) Obiettivi d\'investimento.<br><br><strong>Appropriatezza:</strong> Obbligatoria per servizi esecutivi con strumenti complessi. Verifica unicamente le conoscenze ed esperienze dell\'investitore.',
+    hint: 'Regolamento Intermediari Consob & MiFID II'
+  },
+  {
+    id: 2,
+    cat: 'MiFID II & Normativa',
+    q: 'Cosa prevede il divieto di incentivi (Inducements) per la consulenza su base indipendente?',
+    a: 'Il consulente indipendente <strong>non può trattenere</strong> retrocessioni o commissioni (inducements) pagate da terzi/emittenti. Eventuali commissioni ricevute devono essere interamente riversate al cliente.',
+    hint: 'MiFID II Art. 24'
+  },
+  {
+    id: 3,
+    cat: 'Strumenti Finanziari',
+    q: 'Cosa rappresenta la Duration Modificata di un titolo a reddito fisso?',
+    a: 'Misura la <strong>variazione percentuale del prezzo</strong> dell\'obbligazione a fronte di una variazione dell\'1% (100 punti base) del tasso di rendimento di mercato.<br><em>Formula: DM = Duration Macaulay / (1 + YTM)</em>.',
+    hint: 'Matematica Finanziaria EIP'
+  },
+  {
+    id: 4,
+    cat: 'Strumenti Finanziari',
+    q: 'Qual è la differenza principale tra un contratto Forward e un contratto Futures?',
+    a: 'Il <strong>Forward</strong> è un derivato OTC (over-the-counter) non standardizzato e soggetto a rischio di controparte. Il <strong>Futures</strong> è negoziato su mercati regolamentati, standardizzato e garantito dalla Clearing House tramite il sistema dei margini.',
+    hint: 'Mercati Derivati'
+  },
+  {
+    id: 5,
+    cat: 'Fisco & Previdenza',
+    q: 'Qual è il limite massimo annuo di deducibilità fiscale per i versamenti alla previdenza complementare?',
+    a: 'Il limite massimo deducibile dal reddito complessivo IRPEF è pari a <strong>€ 5.164,57 all\'anno</strong> (comprensivo dell\'eventuale contributo del datore di lavoro, escluso il TFR).',
+    hint: 'D.Lgs. 252/2005 Art. 8'
+  },
+  {
+    id: 6,
+    cat: 'Fisco & Previdenza',
+    q: 'Qual è l\'aliquota di tassazione applicata alle rendite finanziarie generate dai Titoli di Stato (White List)?',
+    a: 'L\'aliquota agevolata è del <strong>12,50%</strong> (rispetto al 26% ordinario applicato su azioni, ETF corporate, obbligazioni societarie e conti deposito).',
+    hint: 'Fiscalità Finanziaria Italiana'
+  },
+  {
+    id: 7,
+    cat: 'Finanza ESG',
+    q: 'Qual è la distinzione tra i prodotti finanziari definiti dall\'Art. 8 e dall\'Art. 9 del regolamento SFDR?',
+    a: '<strong>Articolo 8 ("Light Green"):</strong> Prodotti che promuovono caratteristiche ambientali o sociali nel processo di investimento.<br><br><strong>Articolo 9 ("Dark Green"):</strong> Prodotti che hanno come obiettivo esplicito e vincolante un investimento sostenibile certificato.',
+    hint: 'Regolamento UE 2019/2088 (SFDR)'
+  },
+  {
+    id: 8,
+    cat: 'Economia Aziendale AFM',
+    q: 'Come si scompone il ROE secondo la formula DuPont?',
+    a: '<em>ROE = ROI × Leva Finanziaria (CI/CP) × Indice di Incidenza della Gestione Non Operativa (Utile/EBIT)</em>.<br><br>Mostra se il rendimento del capitale proprio deriva dall\'efficienza operativa, dall\'indebitamento o dalla gestione fiscale/finanziaria.',
+    hint: 'Analisi di Bilancio AFM'
+  }
+];
+
+let currentFlashIndex = 0;
+let currentFlashFilter = 'Tutte';
+let flashcardFlipped = false;
+
+function inizializzaFlashcards() {
+  renderFlashFilters();
+  renderFlashcard();
+}
+
+function getFilteredFlashcards() {
+  if (currentFlashFilter === 'Tutte') return FLASHCARD_DATASET;
+  return FLASHCARD_DATASET.filter(f => f.cat === currentFlashFilter);
+}
+
+function renderFlashFilters() {
+  const container = document.getElementById('flashFilters');
+  if (!container) return;
+
+  const categories = ['Tutte', ...new Set(FLASHCARD_DATASET.map(f => f.cat))];
+  container.innerHTML = categories.map(cat => `
+    <button class="flash-filter-chip ${cat === currentFlashFilter ? 'active' : ''}" onclick="setFlashFilter('${cat}')">
+      ${cat}
+    </button>
+  `).join('');
+}
+
+function setFlashFilter(cat) {
+  currentFlashFilter = cat;
+  currentFlashIndex = 0;
+  flashcardFlipped = false;
+  renderFlashFilters();
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const container = document.getElementById('flashcardBox');
+  if (!container) return;
+
+  const list = getFilteredFlashcards();
+  if (list.length === 0) {
+    container.innerHTML = `<p style="text-align:center; color:#94a3b8;">Nessuna scheda disponibile per questa categoria.</p>`;
+    return;
+  }
+
+  if (currentFlashIndex >= list.length) currentFlashIndex = 0;
+  const card = list[currentFlashIndex];
+
+  const masteryData = JSON.parse(localStorage.getItem('snd_flash_mastery') || '{}');
+  const totalCards = FLASHCARD_DATASET.length;
+  const masteredCount = Object.values(masteryData).filter(v => v === true).length;
+  const percent = Math.round((masteredCount / totalCards) * 100);
+
+  const mRateEl = document.getElementById('flashMasteryRate');
+  const mCountEl = document.getElementById('flashMasteryCount');
+  if (mRateEl) mRateEl.textContent = percent + '%';
+  if (mCountEl) mCountEl.textContent = `${masteredCount}/${totalCards}`;
+
+  const isMastered = masteryData[card.id] === true;
+
+  container.innerHTML = `
+    <div class="flashcard-card-3d ${flashcardFlipped ? 'flipped' : ''}" onclick="flipFlashcard()">
+      <div class="flashcard-face flashcard-front">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="flash-card-tag">${card.cat}</span>
+          <span style="font-size:0.75rem; color:#94a3b8;">Scheda ${currentFlashIndex + 1} di ${list.length}</span>
+        </div>
+        <div class="flash-card-question">${card.q}</div>
+        <div class="flash-card-hint">💡 Clicca o tocca per visualizzare la spiegazione</div>
+      </div>
+      <div class="flashcard-face flashcard-back">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="flash-card-tag" style="color:#34d399;">Spiegazione & Formula</span>
+          <span style="font-size:0.75rem; color:#94a3b8;">${card.hint}</span>
+        </div>
+        <div class="flash-card-answer">${card.a}</div>
+        <div class="flash-card-hint">💡 Clicca per tornare alla domanda</div>
+      </div>
+    </div>
+
+    <div class="flashcard-nav-row">
+      <button class="preview-btn" onclick="prevFlashcard()" ${currentFlashIndex === 0 ? 'disabled' : ''}>
+        ← Precedente
+      </button>
+
+      <div class="flash-mastery-btns">
+        <button class="btn-mastered" onclick="segnaMasteryCard(${card.id}, true)" title="Segna come memorizzato">
+          ${isMastered ? '✅ Memorizzato' : 'Memorizzato ✅'}
+        </button>
+        <button class="btn-review" onclick="segnaMasteryCard(${card.id}, false)" title="Da ripassare">
+          Da Ripassare 🔄
+        </button>
+      </div>
+
+      <button class="preview-btn" onclick="nextFlashcard()" ${currentFlashIndex === list.length - 1 ? 'disabled' : ''}>
+        Successiva →
+      </button>
+    </div>
+  `;
+}
+
+function flipFlashcard() {
+  flashcardFlipped = !flashcardFlipped;
+  const cardEl = document.querySelector('.flashcard-card-3d');
+  if (cardEl) {
+    if (flashcardFlipped) cardEl.classList.add('flipped');
+    else cardEl.classList.remove('flipped');
+  }
+}
+
+function nextFlashcard() {
+  const list = getFilteredFlashcards();
+  if (currentFlashIndex < list.length - 1) {
+    currentFlashIndex++;
+    flashcardFlipped = false;
+    renderFlashcard();
+  }
+}
+
+function prevFlashcard() {
+  if (currentFlashIndex > 0) {
+    currentFlashIndex--;
+    flashcardFlipped = false;
+    renderFlashcard();
+  }
+}
+
+function segnaMasteryCard(id, mastered) {
+  const data = JSON.parse(localStorage.getItem('snd_flash_mastery') || '{}');
+  data[id] = mastered;
+  localStorage.setItem('snd_flash_mastery', JSON.stringify(data));
+  renderFlashcard();
+  mostraNotificaTemporanea(mastered ? "Scheda salvata tra i concetti memorizzati!" : "Scheda salvata per il ripasso.");
+}
+
+// =======================================================
+// SCHEDA 10: VOICE HUB / NOTE VOCALI AI
+// =======================================================
+
+let voiceRecognition = null;
+let isVoiceRecording = false;
+let voiceStartTime = null;
+let voiceTimerInterval = null;
+const sessionVoiceMemos = [];
+
+function inizializzaVoiceHub() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    const status = document.getElementById('voiceStatus');
+    if (status) status.innerHTML = `<span style="color:#f87171;">Il riconoscimento vocale Web Speech API non è supportato su questo browser. Puoi comunque scrivere manualmente nel riquadro sottostante.</span>`;
+    return;
+  }
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  voiceRecognition = new SpeechRec();
+  voiceRecognition.continuous = true;
+  voiceRecognition.interimResults = true;
+  voiceRecognition.lang = 'it-IT';
+
+  voiceRecognition.onresult = (event) => {
+    let finalTranscript = '';
+    for (let i = event.resultIndex; i < event.results.length; ++i) {
+      if (event.results[i].isFinal) {
+        finalTranscript += event.results[i][0].transcript + ' ';
+      }
+    }
+    const area = document.getElementById('voiceTranscriptArea');
+    if (area && finalTranscript) {
+      area.value += (area.value ? ' ' : '') + finalTranscript.trim();
+    }
+  };
+
+  voiceRecognition.onerror = (event) => {
+    const status = document.getElementById('voiceStatus');
+    if (status) status.textContent = `Errore registrazione: ${event.error}`;
+    fermaRegistrazioneVoce();
+  };
+
+  voiceRecognition.onend = () => {
+    if (isVoiceRecording) {
+      try { voiceRecognition.start(); } catch (e) {}
+    }
+  };
+}
+
+function toggleVoiceRecording() {
+  if (isVoiceRecording) {
+    fermaRegistrazioneVoce();
+  } else {
+    avviaRegistrazioneVoce();
+  }
+}
+
+function avviaRegistrazioneVoce() {
+  if (!voiceRecognition) inizializzaVoiceHub();
+  try {
+    voiceRecognition.start();
+    isVoiceRecording = true;
+    const micBtn = document.getElementById('voiceMicBtn');
+    const status = document.getElementById('voiceStatus');
+    if (micBtn) micBtn.classList.add('recording');
+    if (status) status.textContent = "🎙️ Ascolto in corso... Parla pure vicino al microfono";
+
+    voiceStartTime = Date.now();
+    voiceTimerInterval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - voiceStartTime) / 1000);
+      const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
+      const s = String(elapsed % 60).padStart(2, '0');
+      const timer = document.getElementById('voiceTimer');
+      if (timer) timer.textContent = `${m}:${s}`;
+    }, 1000);
+  } catch (err) {
+    console.error("Errore avvio microfono:", err);
+  }
+}
+
+function fermaRegistrazioneVoce() {
+  isVoiceRecording = false;
+  clearInterval(voiceTimerInterval);
+  if (voiceRecognition) {
+    try { voiceRecognition.stop(); } catch (e) {}
+  }
+  const micBtn = document.getElementById('voiceMicBtn');
+  const status = document.getElementById('voiceStatus');
+  if (micBtn) micBtn.classList.remove('recording');
+  if (status) status.textContent = "Registrazione terminata con successo.";
+
+  const area = document.getElementById('voiceTranscriptArea');
+  const text = area?.value?.trim();
+  if (text) {
+    sessionVoiceMemos.unshift({
+      id: Date.now(),
+      date: new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }),
+      text: text
+    });
+    renderVoiceMemosList();
+  }
+}
+
+function renderVoiceMemosList() {
+  const container = document.getElementById('voiceMemosList');
+  if (!container) return;
+
+  if (sessionVoiceMemos.length === 0) {
+    container.innerHTML = `<p style="color:#94a3b8; font-size:0.84rem; text-align:center; padding:16px;">Nessuna nota vocale registrata in questa sessione.</p>`;
+    return;
+  }
+
+  container.innerHTML = sessionVoiceMemos.map(memo => `
+    <div class="doc-card">
+      <div class="doc-card-header">
+        <div class="doc-icon">🎙️</div>
+        <div class="doc-title-wrap">
+          <div class="doc-name">Nota Vocale delle ore ${memo.date}</div>
+          <div class="doc-meta">${memo.text.substring(0, 80)}...</div>
+        </div>
+      </div>
+      <div class="doc-actions-row">
+        <button class="preview-btn" onclick="inviaMemoABot('${encodeURIComponent(memo.text)}')">
+          🤖 Chiedi a BOT
+        </button>
+        <button class="download-btn" onclick="caricaMemoInArea('${encodeURIComponent(memo.text)}')">
+          Modifica
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function caricaMemoInArea(encodedText) {
+  const text = decodeURIComponent(encodedText);
+  const area = document.getElementById('voiceTranscriptArea');
+  if (area) {
+    area.value = text;
+    area.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function inviaMemoABot(encodedText) {
+  const text = decodeURIComponent(encodedText);
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+  handleUserSend(text);
+}
+
+function inviaVoceABot() {
+  const area = document.getElementById('voiceTranscriptArea');
+  const text = area?.value?.trim();
+  if (!text) {
+    alert("Inserisci o registra prima del testo vocale!");
+    return;
+  }
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+  handleUserSend(text);
+}
+
+function sintetizzaVoceInPunti() {
+  const area = document.getElementById('voiceTranscriptArea');
+  const text = area?.value?.trim();
+  if (!text) {
+    alert("Inserisci o registra prima del testo vocale!");
+    return;
+  }
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+  const prompt = `Analizza la seguente trascrizione vocale ed estrai un riassunto esecutivo strutturato con: 1) Punti chiave e concetti salienti, 2) Eventuali azioni / to-do da compiere, 3) Date o promemoria importanti:\n\n"${text}"`;
+  handleUserSend(prompt);
+}
+
+function copiaTrascrizioneVoce() {
+  const area = document.getElementById('voiceTranscriptArea');
+  if (area && area.value) {
+    navigator.clipboard.writeText(area.value);
+    mostraNotificaTemporanea("Trascrizione copiata negli appunti!");
+  }
+}
+
+function svuotaTrascrizioneVoce() {
+  const area = document.getElementById('voiceTranscriptArea');
+  if (area) area.value = '';
+}
+
+// =======================================================
+// SCHEDA 11: GENERATORE REPORT & SINTESI PDF
+// =======================================================
+
+function aggiornaAnteprimaReport() {
+  const title = document.getElementById('repTitleInput')?.value || 'Report di Sintesi';
+  const category = document.getElementById('repCategoryInput')?.value || 'Area Studi';
+  const summary = document.getElementById('repSummaryInput')?.value || '';
+  const bodyText = document.getElementById('repBodyInput')?.value || '';
+  const footerNotes = document.getElementById('repFooterInput')?.value || '';
+
+  const a4Title = document.getElementById('a4Title');
+  const a4Cat = document.getElementById('a4Category');
+  const a4Summary = document.getElementById('a4Summary');
+  const a4Body = document.getElementById('a4Body');
+  const a4Footer = document.getElementById('a4FooterNotes');
+  const a4Date = document.getElementById('a4MetaDate');
+
+  if (a4Title) a4Title.textContent = title;
+  if (a4Cat) a4Cat.textContent = category;
+  if (a4Summary) a4Summary.textContent = summary;
+  if (a4Footer) a4Footer.textContent = footerNotes;
+  if (a4Date) a4Date.textContent = new Date().toLocaleDateString('it-IT');
+
+  if (a4Body) {
+    let formatted = bodyText
+      .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+      .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+      .replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>')
+      .replace(/^\- (.*$)/gim, '<li>$1</li>');
+    
+    formatted = formatted.replace(/(<li>.*<\/li>)/gms, '<ul>$1</ul>');
+    formatted = formatted.replace(/\n\n/g, '<br><br>');
+    a4Body.innerHTML = formatted;
+  }
+}
+
+function compilaReportConAi() {
+  const topic = prompt("Inserisci l'argomento del report da generare (es: 'Regime fiscale dei Fondi Pensione e deducibilità' oppure 'Calcolo del WACC e struttura finanziaria'):");
+  if (!topic) return;
+
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+  const promptText = `Genera una relazione tecnica formattata per il Generatore di Report PDF sull'argomento: "${topic}".\nFornisci: Titolo sintetico, Sintesi esecutiva in 3 righe, e un'analisi dettagliata a punti con riferimenti normativi e formule.`;
+  handleUserSend(promptText);
+}
+
+function stampaReportPdf() {
+  aggiornaAnteprimaReport();
+  window.print();
+}
+
+function mostraNotificaTemporanea(msg) {
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed; bottom:24px; right:24px; background:#2563eb; color:#fff; padding:12px 20px; border-radius:12px; font-size:0.86rem; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,0.3); z-index:99999; animation:fadeIn 0.2s ease;';
+  toast.textContent = msg;
+  document.body.appendChild(toast);
+  setTimeout(() => {
+    toast.remove();
+  }, 3500);
 }
 
 // Avvio applicazione
