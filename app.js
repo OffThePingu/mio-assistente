@@ -641,11 +641,18 @@ function mostraPunteggioFinale() {
         🔄 Nuova Simulazione d'Esame EIP
       </button>
 
-      <button class="chip" style="width:100%; text-align:center;" onclick="sendSuggestion('Ho completato la simulazione dell\'esame EFPA EIP con un punteggio di ${correctScore}/${total} (${percent}%). Quali aree del programma dovrei approfondire?')">
+      <button class="chip" style="width:100%; text-align:center;" onclick="chiediAnalisiErrori(${correctScore}, ${total}, ${percent})">
         💬 Chiedi all'assistente un'analisi personalizzata degli errori
       </button>
     </div>
   `;
+}
+
+function chiediAnalisiErrori(corrette, totale, percentuale) {
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+  const text = `Ho completato la simulazione dell'esame EFPA EIP con un punteggio di ${corrette}/${totale} (${percentuale}%). Quali argomenti chiave dovrei approfondire e ripassare per consolidare la preparazione?`;
+  handleUserSend(text);
 }
 
 // Avvio applicazione

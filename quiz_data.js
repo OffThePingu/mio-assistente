@@ -1,1202 +1,1205 @@
+// Database Ufficiale di 100 Quesiti EFPA EIP (European Investment Practitioner)
+// Con opzioni perfettamente bilanciate in lunghezza, plausibilità tecnica e distribuzione A, B, C, D
+
 const QUIZ_DATABASE = [
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Ai sensi della MiFID II, in quale caso la consulenza in materia di investimenti è definita \"indipendente\"?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Ai sensi della direttiva MiFID II, quando un intermediario presta la consulenza su base indipendente:",
     "options": [
-      "Quando valuta una congrua gamma di strumenti di emittenti terzi e non percepisce incentivi/retrocessioni da terzi",
-      "Quando consiglia esclusivamente prodotti finanziari della banca di appartenenza",
-      "Quando il consulente opera come dipendente bancario a stipendio fisso senza provvigioni",
-      "Quando non richiede al cliente la compilazione del questionario di adeguatezza"
+      "Valuta un'ampia gamma di strumenti non emessi da soggetti legati e non trattiene incentivi monetari di terzi.",
+      "Può raccomandare solo prodotti del proprio gruppo bancario purché comunichi il conflitto d'interessi.",
+      "È esonerato dalla valutazione di adeguatezza per i clienti professionali che chiedono titoli azionari.",
+      "Trattiene provvigioni di collocamento da terzi purché migliorino tangibilmente la qualità del servizio."
     ],
     "correct": 0,
-    "exp": "La consulenza indipendente richiede l'analisi di un'ampia gamma di strumenti sul mercato e il divieto assoluto di percepire o trattenere inducement."
+    "exp": "La consulenza indipendente vieta di trattenere inducements e impone di analizzare strumenti diversificati sul mercato."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Qual è l'autorità di vigilanza europea sui mercati degli strumenti finanziari?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "La valutazione di adeguatezza (Suitability test) è obbligatoria per l'intermediario quando presta:",
     "options": [
-      "L'EIOPA (Autorità assicurativa)",
-      "L'ESMA (European Securities and Markets Authority)",
-      "La BCE (Banca Centrale Europea)",
-      "L'EBA (European Banking Authority)"
+      "Il servizio accessorio di custodia e amministrazione titoli senza alcuna raccomandazione personalizzata.",
+      "La pura esecuzione o ricezione e trasmissione di ordini su iniziativa esclusiva del cliente (Execution Only).",
+      "Il servizio di consulenza in materia di investimenti o il servizio di gestione di portafogli individuali.",
+      "La negoziazione per conto proprio di titoli di Stato su mercati regolamentati all'ingrosso (MTS)."
+    ],
+    "correct": 2,
+    "exp": "L'adeguatezza riguarda esclusivamente la consulenza e le gestioni patrimoniali (valuta obiettivi, patrimonio e conoscenze)."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "La valutazione di appropriatezza (Appropriateness test) si differenzia dall'adeguatezza perché:",
+    "options": [
+      "Impedisce legalmente all'intermediario di eseguire l'operazione in caso di esito negativo del questionario.",
+      "Verifica unicamente se il cliente ha le conoscenze ed esperienze necessarie per comprendere i rischi del prodotto.",
+      "Analizza la situazione patrimoniale, la capacità di sostenere le perdite e gli obiettivi di investimento.",
+      "Si applica esclusivamente ai contratti di gestione patrimoniale e alle polizze assicurative ramo vita."
     ],
     "correct": 1,
-    "exp": "L'ESMA è l'autorità dell'UE incaricata di salvaguardare la stabilità del sistema finanziario e la protezione degli investitori nei mercati mobiliari."
+    "exp": "L'appropriatezza valuta solo conoscenze ed esperienze per servizi esecutivi su strumenti complessi."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Quale informazione NON è strettamente necessaria per la valutazione di APPROPRIATEZZA?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Quale dei seguenti strumenti finanziari può essere classificato come 'non complesso' ai fini MiFID II?",
     "options": [
-      "Il livello di istruzione e la professione del cliente",
-      "La situazione finanziaria complessiva e la capacità di sostenere le perdite del cliente",
-      "La tipologia e frequenza delle operazioni in strumenti finanziari già effettuate",
-      "La conoscenza specifica delle caratteristiche e rischi dello strumento finanziario"
-    ],
-    "correct": 1,
-    "exp": "L'appropriatezza valuta solo conoscenza ed esperienza. La capacità di sostenere perdite e gli obiettivi sono richiesti per l'ADEGUATEZZA."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "In caso di valutazione di NON adeguatezza di una raccomandazione di investimento:",
-    "options": [
-      "L'operazione può essere eseguita solo se convalidata dal direttore generale",
-      "L'intermediario deve astenersi dal prestare la raccomandazione o dal concludere l'operazione in regime di consulenza",
-      "L'intermediario può eseguire comunque l'operazione se fa firmare una liberatoria generica",
-      "L'intermediario deve segnalare il cliente alla Banca d'Italia"
-    ],
-    "correct": 1,
-    "exp": "In regime di consulenza o gestione, se il prodotto non è adeguato l'intermediario ha il divieto assoluto di raccomandarlo (suitability rule)."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "Secondo la MiFID II, i costi e gli oneri associati al servizio di investimento devono essere illustrati:",
-    "options": [
-      "Solo in percentuale e mai in valore monetario assoluto (€)",
-      "Esclusivamente su richiesta scritta inviata tramite PEC dal cliente",
-      "Solo ex-post al termine del quinquennio contrattuale",
-      "Sia in forma ex-ante (preventiva) sia in forma ex-post (annuale consuntiva)"
-    ],
-    "correct": 3,
-    "exp": "La trasparenza sui costi impone una stima ex-ante prima dell'operazione e un rendiconto ex-post periodico dettagliato in euro e %."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "Chi è considerato \"Cliente Professionale di Diritto\" nei mercati finanziari?",
-    "options": [
-      "I dipendenti di aziende quotate in borsa",
-      "Qualsiasi persona fisica con patrimonio superiore a 100.000 euro",
-      "Tutti i laureati in economia e commercio",
-      "Banche, imprese di investimento, assicurazioni, SGR e fondi pensione"
-    ],
-    "correct": 3,
-    "exp": "I soggetti autorizzati e regolamentati dal TUF/MiFID (banche, SIM, SGR, assicurazioni) sono clienti professionali di diritto."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "Cosa stabilisce l'obbligo di \"Product Governance\" introdotto dalla MiFID II?",
-    "options": [
-      "Il divieto assoluto di commercializzare fondi comuni esteri",
-      "I produttori e distributori devono definire per ciascun prodotto un mercato di riferimento (Target Market) positivo e negativo",
-      "L'obbligo per il cliente di acquistare solo pacchetti preconfezionati",
-      "L'obbligo di vendere i prodotti finanziari a prezzo fisso imposto per legge"
-    ],
-    "correct": 1,
-    "exp": "La Product Governance richiede di individuare a monte le categorie di clienti target a cui il prodotto è destinato (Target Market)."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "Nell'ambito dell'antiriciclaggio, chi è il \"Titolare Effettivo\"?",
-    "options": [
-      "Il notaio che ha rogato l'atto costitutivo",
-      "La persona fisica che, in ultima istanza, possiede o controlla l'entità cliente (detiene > 25% del capitale)",
-      "Il legale rappresentante o l'amministratore delegato dell'istituto di credito",
-      "Il cassiere che materialmente esegue il versamento"
-    ],
-    "correct": 1,
-    "exp": "Il titolare effettivo è la persona fisica per conto della quale viene realizzata un'operazione o che controlla oltre il 25% della società."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "La direttiva IDD (Insurance Distribution Directive) impone l'obbligo di consegnare per i prodotti IBIPs:",
-    "options": [
-      "Il KID (Key Information Document) e il DIP Aggiuntivo IBIP",
-      "Il solo certificato di assicurazione obbligatoria RCA",
-      "Il bilancio consolidato triennale dell'assicurazione",
-      "La dichiarazione dei redditi della compagnia"
+      "Un'azione ordinaria quotata su mercato regolamentato priva di derivati incorporati e facilmente liquidabile.",
+      "Un certificato d'investimento a capitale condizionatamente protetto con opzione barriera continua.",
+      "Una quota di fondo comune d'investimento alternativo chiuso riservato a clienti istituzionali.",
+      "Un'obbligazione bancaria subordinata Tier 2 soggetta a potenziale svalutazione in caso di Bail-in."
     ],
     "correct": 0,
-    "exp": "Per i prodotti di investimento assicurativo (IBIPs) sono obbligatori il KID PRIIPs e il Documento Informativo Precontrattuale Aggiuntivo (DIP)."
+    "exp": "Gli strumenti non complessi (azioni ordinarie quotate, bond non strutturati) offrono liquidità e assenza di derivati impliciti."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Qual è la soglia di segnalazione di operazione sospetta (SOS) per l'antiriciclaggio alla UIF?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Quale soggetto rientra tra i 'clienti professionali di diritto' secondo la normativa Consob?",
     "options": [
-      "Esclusivamente per importi in contanti superiori a 1 milione di euro",
-      "Solo per operazioni effettuate da soggetti non residenti",
-      "Per qualsiasi bonifico superiore a 5.000 euro",
-      "Non esiste una soglia quantitativa fissa: la segnalazione scatta per motivi di anomalia e ragionevole sospetto soggettivo"
-    ],
-    "correct": 3,
-    "exp": "La segnalazione SOS all'Unità di Informazione Finanziaria (UIF) si basa su indici di anomalia e valutazione soggettiva del profilo del cliente."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "L'indicatore SRI (Summary Risk Indicator) nel KID varia su una scala da:",
-    "options": [
-      "Da 1 a 10",
-      "Da 1 (minimo rischio) a 7 (massimo rischio)",
-      "Da AAA a D",
-      "Da 0% a 100%"
-    ],
-    "correct": 1,
-    "exp": "L'SRI standard dei prodotti PRIIPs classifica il rischio complessivo (combinando rischio di credito e di mercato) da 1 a 7."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "Cosa disciplina il TUF (Testo Unico della Finanza, D.Lgs. 58/1998)?",
-    "options": [
-      "I tassi di interesse sui conti correnti postali",
-      "L'emissione delle banconote in euro da parte della Banca d'Italia",
-      "La disciplina degli intermediari finanziari, dei mercati, della gestione collettiva e degli emittenti quotati in Italia",
-      "Esclusivamente le aliquote IRPEF sui redditi da lavoro dipendente"
+      "Persone fisiche con un patrimonio mobiliare superiore a trecentomila euro depositato in banca.",
+      "Tutti i possessori di partita IVA attiva da almeno due anni nel settore del commercio al dettaglio.",
+      "Banche, imprese di investimento, compagnie di assicurazione, fondi pensione e governi nazionali.",
+      "Società a responsabilità limitata con fatturato annuo inferiore a un milione di euro e cinque dipendenti."
     ],
     "correct": 2,
-    "exp": "Il TUF è il pilastro normativo italiano che regola i mercati mobiliari, le SIM, le SGR, l'appello al pubblico risparmio e la Consob."
+    "exp": "I clienti professionali di diritto sono gli intermediari vigilati, investitori istituzionali e grandi imprese con precisi requisiti."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "La procedura di \"Whistleblowing\" introdotta nelle banche serve a:",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Per la riclassificazione di un cliente retail a professionale 'su richiesta', quali criteri devono sussistere (almeno 2 su 3)?",
     "options": [
-      "Gestire i reclami dei clienti sull'estratto conto",
-      "Consentire ai dipendenti di segnalare violazioni normative interne garantendo la riservatezza e protezione da ritorsioni",
-      "Eseguire il controllo automatico degli scontrini fiscali",
-      "Pubblicizzare i tassi d'interesse sui mutui alla clientela retail"
+      "Sottoscrizione di una polizza vita Ramo I > 100k€, reddito annuo > 80k€ e assenza di debiti bancari pendenti.",
+      "Patrimonio totale > 1 milione di euro, laurea in giurisprudenza ed esecuzione di almeno 50 operazioni all'anno.",
+      "Frequenza di 5 operazioni al mese, possesso di quote di PMI innovative e superamento di un esame universitario.",
+      "10 operazioni/trimestre significative, portafoglio strumenti/depositi > 500k€, lavoro nel settore finanziario > 1 anno."
+    ],
+    "correct": 3,
+    "exp": "I 3 criteri: 10 operazioni a trimestre significative, portafoglio > 500.000€, esperienza professionale specifica > 1 anno (almeno 2)."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Cosa impone la Product Governance di MiFID II in merito al 'Target Market' negativo?",
+    "options": [
+      "Segnalare alla Consob i singoli clienti che hanno acquistato titoli ad alto rischio nell'ultimo trimestre.",
+      "Vietare la commercializzazione del prodotto a tutti i clienti con età anagrafica superiore a sessantacinque anni.",
+      "Imporre la restituzione integrale del capitale investito qualora il benchmark registri perdite superiori al 5%.",
+      "Identificare chiaramente la tipologia di clientela per la quale il prodotto non è considerato adatto o idoneo."
+    ],
+    "correct": 3,
+    "exp": "Il target market negativo descrive il gruppo di clienti per i quali il prodotto non risponde alle caratteristiche o ai bisogni."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Ai sensi della direttiva IDD, per i prodotti d'investimento assicurativi (IBIPs), il distributore deve:",
+    "options": [
+      "Trattenere commissioni di retrocessione senza dover fornire alcuna informativa trasparente sui costi.",
+      "Agire con equità, onestà e professionalità per il miglior interesse del cliente, valutando l'adeguatezza.",
+      "Escludere la possibilità di recesso contrattuale una volta trascorse le prime ventiquattro ore dalla firma.",
+      "Garantire sempre un rendimento minimo annuale del capitale rivalutato in base all'inflazione Istat."
     ],
     "correct": 1,
-    "exp": "Il Whistleblowing tutela chi segnala all'interno dell'istituto comportamenti illeciti o violazioni di legge e regolamenti."
+    "exp": "L'IDD impone regole di condotta analoghe a MiFID II (adeguatezza, trasparenza e prevenzione dei conflitti d'interesse)."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Qual è la funzione del \"Market Abuse Regulation\" (MAR)?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Il documento sintetico precontrattuale KID (Key Information Document) per i PRIIPs ha una lunghezza massima di:",
     "options": [
-      "Prevenire e sanzionare l'abuso di informazioni privilegiate (Insider Trading) e la manipolazione del mercato",
-      "Regolamentare gli orari di apertura dei mercati all'ingrosso",
-      "Fissare i prezzi massimi di vendita dei titoli azionari",
-      "Imporre l'uso esclusivo di moneta elettronica"
+      "1 pagina riassuntiva redatta liberamente dall'ufficio marketing dell'intermediario senza vincoli di schema.",
+      "10 pagine dettagliate comprensive del bilancio d'esercizio dell'emittente e della relazione di revisione.",
+      "30 pagine con l'elenco analitico di tutti i titoli azionari e obbligazionari contenuti nel patrimonio del fondo.",
+      "3 pagine in formato A4 standardizzato contenente indicatori sintetici di rischio, costi e scenari."
+    ],
+    "correct": 3,
+    "exp": "Il KID dei PRIIPs è un documento standardizzato di massimo 3 facciate A4."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "La rendicontazione ex-post dei costi e oneri prevista da MiFID II deve essere inviata al cliente:",
+    "options": [
+      "Solo su esplicita richiesta scritta del cliente da inviare a mezzo raccomandata con ricevuta di ritorno.",
+      "Almeno una volta all'anno, indicando i costi totali in valore monetario (€) e in percentuale (%).",
+      "Con cadenza trimestrale obbligatoria, indicando esclusivamente le commissioni di performance del gestore.",
+      "Esclusivamente qualora il valore del portafoglio titoli sia diminuito di oltre il dieci per cento nel periodo."
+    ],
+    "correct": 1,
+    "exp": "La rendicontazione ex-post è annuale, personalizzata e deve riportare il totale costi in euro e percentuale."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Nel collocamento fuori sede o a distanza di strumenti finanziari a clienti retail, il diritto di recesso:",
+    "options": [
+      "Può essere esercitato entro 7 giorni dalla sottoscrizione senza spese né corrispettivi per il cliente.",
+      "Non è mai ammesso per i contratti aventi a oggetto quote di OICR aperti armonizzati negoziati su Borsa.",
+      "È valido solo se l'investitore dimostra di aver subito una perdita di valore nei primi quindici giorni di borsa.",
+      "Può essere esercitato entro 30 giorni lavorativi pagando una penale massima pari all'uno per cento del capitale."
     ],
     "correct": 0,
-    "exp": "La normativa sugli abusi di mercato tutela l'integrità dei mercati reprimendo l'insider trading e le false informazioni."
+    "exp": "Art. 30 TUF: il collocamento fuori sede prevede il diritto di recesso entro 7 giorni con sospensione dell'efficacia."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Il regime MiFID di \"Execution Only\" (mera esecuzione) è consentito solo se:",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "In base alla normativa antiriciclaggio (D.Lgs. 231/2007), l'adeguata verifica della clientela va effettuata:",
     "options": [
-      "Il cliente è analfabeta e non ha mai investito in titoli",
-      "L'operazione è richiesta su iniziativa del cliente e riguarda strumenti non complessi (es. azioni quotate o titoli di Stato)",
-      "La banca ha fornito una specifica raccomandazione personalizzata",
-      "Lo strumento finanziario è un derivato esotico altamente strutturato"
-    ],
-    "correct": 1,
-    "exp": "L'Execution Only evita la valutazione di appropriatezza purché l'iniziativa sia del cliente e lo strumento sia \"non complesso\"."
-  },
-  {
-    "category": "EIP • Quadro Normativo",
-    "q": "I contratti quadro relativi alla prestazione dei servizi di investimento devono essere redatti:",
-    "options": [
-      "In qualsiasi forma, anche con semplice scambio di messaggi informali",
-      "Solo con rogito notarile in presenza di due testimoni",
-      "Esclusivamente in forma verbale con registrazione audio opzionale",
-      "Per iscritto (o con firma digitale qualificata) a pena di nullità, con copia consegnata al cliente"
+      "Una volta ogni cinque anni solo per i clienti titolari di cariche politiche e amministrative estere (PEP).",
+      "Soltanto nel caso in cui il cliente effettui prelievi in contanti allo sportello superiori a tremila euro.",
+      "Esclusivamente quando il cliente richiede un prestito chirografario di importo superiore a centomila euro.",
+      "All'instaurazione di un rapporto continuativo, per operazioni occasionali > 15.000€ o in presenza di sospetti."
     ],
     "correct": 3,
-    "exp": "L'art. 23 TUF impone la forma scritta ad substantiam per la validità dei contratti di investimento."
+    "exp": "L'adeguata verifica scatta all'apertura del rapporto, per operazioni sopra soglia (15k€) o se vi sono dubbi/sospetti."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "La separazione patrimoniale (art. 22 TUF) stabilisce che:",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "L'Arbitro per le Controversie Finanziarie (ACF) istituito presso la Consob ha competenza per richieste fino a:",
     "options": [
-      "Il patrimonio dei clienti confluisce nel fondo di riserva legale della SGR",
-      "I patrimoni dei clienti sono distinti a tutti gli effetti dal patrimonio dell'intermediario e non sono aggredibili dai creditori di quest'ultimo",
-      "I titoli dei clienti diventano di proprietà della banca depositaria in caso di default",
-      "La banca può utilizzare liberamente il denaro dei clienti per ripianare le proprie perdite"
+      "100.000 euro esclusivamente per controversie relative alla mancata concessione di mutui fondiari.",
+      "50.000 euro limitatamente a contestazioni sul pagamento di dividendi azionari ordinari di società quotate.",
+      "500.000 euro per violazione degli obblighi di informazione, diligenza, correttezza e trasparenza.",
+      "1.000.000 di euro per qualsiasi tipologia di lite contrattuale o risarcimento del danno biologico."
     ],
-    "correct": 1,
-    "exp": "La segregazione patrimoniale protegge i beni degli investitori dall'insolvenza della banca o dell'intermediario."
+    "correct": 2,
+    "exp": "L'ACF decide controversie tra investitori retail e intermediari fino a un valore massimo di 500.000€."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Chi è l'Arbitro per le Controversie Finanziarie (ACF)?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Chi vigila in Italia sulla trasparenza e correttezza dei comportamenti degli intermediari finanziari?",
     "options": [
-      "L'organismo istituito presso la CONSOB per la risoluzione stragiudiziale rapida e gratuita delle controversie tra investitori e intermediari",
-      "L'ufficio contabile della Banca d'Italia",
-      "Il giudice penale del tribunale di Milano",
-      "L'associazione di categoria dei consulenti autonomi"
+      "La Consob (Commissione Nazionale per le Società e la Borsa).",
+      "L'Antitrust (AGCM) in via esclusiva per ogni contratto di borsa.",
+      "L'IVASS per tutti gli strumenti finanziari quotati a Piazza Affari.",
+      "La Banca d'Italia per i soli requisiti di trasparenza pubblicitaria."
     ],
     "correct": 0,
-    "exp": "L'ACF offre una tutela rapida ed economica (fino a 500.000€) per violazioni di trasparenza e diligenza degli intermediari."
+    "exp": "La Consob vigila su trasparenza e correttezza degli intermediari, mentre Banca d'Italia vigila sulla stabilità patrimoniale."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Nella profilatura del cliente, l'Orizzonte Temporale dell'investimento deve essere coerente con:",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "La disciplina del 'Bail-in' prevista dalla direttiva BRRD stabilisce che in caso di risoluzione bancaria:",
     "options": [
-      "Il giorno di chiusura del trimestre contabile",
-      "L'età anagrafica del consulente finanziario",
-      "La durata dell'anno fiscale in corso",
-      "La scadenza e il periodo di detenzione raccomandato (RHP) degli strumenti finanziari selezionati"
+      "Lo Stato interviene con fondi pubblici a fondo perduto prima di toccare qualsiasi titolo obbligazionario emesso.",
+      "I creditori subordinati sono interamente tutelati dal Fondo Interbancario di Tutela dei Depositi (FITD).",
+      "Tutti i depositi bancari anche sotto i centomila euro sono immediatamente convertiti in azioni ordinarie.",
+      "Le perdite ricadono su azionisti, obbligazionisti subordinati, bond senior e depositi sopra i 100.000€."
     ],
     "correct": 3,
-    "exp": "L'orizzonte temporale del cliente deve collimare con il Recommended Holding Period (RHP) indicato nel KID del prodotto."
+    "exp": "Bail-in: gerarchia di assorbimento perdite (azioni -> bond subordinati -> bond senior -> depositi eccedenti 100k€)."
   },
   {
-    "category": "EIP • Quadro Normativo",
-    "q": "Il Codice Deontologico EFPA richiede al professionista di mantenere la certificazione attraverso:",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Il Fondo Interbancario di Tutela dei Depositi (FITD) garantisce i depositi in conto corrente fino a:",
     "options": [
-      "La formazione continua accreditata (CPD) annuale e il rispetto degli standard etici",
-      "La ripetizione dell'esame di Stato ogni 12 mesi",
-      "Il versamento di una percentuale sui contratti stipulati",
-      "La pubblicazione di articoli scientifici universitari"
+      "50.000 euro per i conti correnti e fino a mezzo milione di euro per i libretti di deposito al portatore.",
+      "200.000 euro complessivi per ogni nucleo familiare indipendentemente dal numero di banche.",
+      "100% dell'importo depositato senza alcun limite massimale per i clienti persone fisiche residenti.",
+      "100.000 euro per depositante e per singolo istituto di credito aderente al fondo."
+    ],
+    "correct": 3,
+    "exp": "La garanzia legale dei depositi bancari (FITD) copre fino a 100.000€ per depositante per istituto."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Cosa si intende per 'Abuso di Informazioni Privilegiate' (Insider Trading)?",
+    "options": [
+      "La compravendita di titoli azionari effettuata da un investitore retail tramite un conto online estero.",
+      "La diffusione di raccomandazioni di investimento basate esclusivamente su modelli di analisi tecnica grafica.",
+      "L'utilizzo o comunicazione di notizie precise, non pubbliche e price-sensitive per compiere operazioni finanziarie.",
+      "La pubblicazione tempestiva del bilancio d'esercizio certificato sul sito istituzionale della società."
+    ],
+    "correct": 2,
+    "exp": "Insider Trading: sfruttare informazioni riservate (precise, non pubbliche, price sensitive) per trarre profitto su strumenti quotati."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Cosa stabilisce l'obbligo di 'Best Execution' per gli intermediari negoziatori?",
+    "options": [
+      "Inoltrare gli ordini solo alle controparti che offrono le maggiori retrocessioni economiche all'intermediario.",
+      "Eseguire gli ordini di acquisto solo ed esclusivamente sul mercato regolamentato principale del paese di residenza.",
+      "Ottenere il miglior risultato possibile per il cliente considerando prezzo, costi, rapidità e probabilità di esecuzione.",
+      "Garantire al cliente il rendimento positivo della transazione al netto di qualsiasi commissione bancaria applicata."
+    ],
+    "correct": 2,
+    "exp": "La Best Execution impone di adottare tutte le misure ragionevoli per ottenere il miglior risultato complessivo (total consideration)."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Un consulente finanziario autonomo (persona fisica) o società di consulenza (SCF):",
+    "options": [
+      "È iscritto nella medesima sezione dell'albo OCF riservata ai consulenti finanziari abilitati all'offerta fuori sede.",
+      "Ha facoltà di commercializzare direttamente quote di fondi comuni percependo commissioni di ingresso.",
+      "Può ricevere e detenere somme di denaro o strumenti finanziari di pertinenza dei propri clienti in custodia.",
+      "Può prestare solo consulenza su base indipendente e non può percepire provvigioni o incentivi da emittenti."
+    ],
+    "correct": 3,
+    "exp": "I consulenti autonomi e SCF sono remunerati solo a parcella dal cliente (fee-only) e non possono detenere fondi altrui."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Nel caso di consulenza non indipendente, l'intermediario può trattenere incentivi (inducements) se:",
+    "options": [
+      "Migliorano la qualità del servizio al cliente, non violano l'obbligo di agire nel suo interesse e sono rendicontati.",
+      "Il cliente ha firmato una clausola generale di rinuncia a qualsiasi forma di risarcimento contrattuale futuro.",
+      "Vengono utilizzati per finanziare le campagne pubblicitarie e gli eventi promozionali dell'intermediario.",
+      "L'importo annuale delle commissioni di retrocessione è inferiore al due per cento del controvalore collocato."
     ],
     "correct": 0,
-    "exp": "Il mantenimento della certificazione EFPA (EIP/EFA/EFP) presuppone il completamento delle ore di formazione continua (CPD)."
+    "exp": "Gli inducements nella consulenza non indipendente sono ammessi solo se aumentano la qualità del servizio e sono trasparenti."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Cosa distingue un'azione ordinaria da un'azione privilegiata?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Quale tra i seguenti costituisce un OICR (Organismo di Investimento Collettivo del Risparmio)?",
     "options": [
-      "L'azione privilegiata garantisce un tasso di interesse fisso annuale",
-      "L'azione ordinaria conferisce pieno diritto di voto in tutte le assemblee; la privilegiata ha priorità nei dividendi ma voto limitato",
-      "L'azione ordinaria ha scadenza fissa a 10 anni",
-      "L'azione ordinaria non partecipa alle perdite societarie"
-    ],
-    "correct": 1,
-    "exp": "Le azioni privilegiate offrono vantaggi patrimoniali (priorità nel riparto utili) a fronte di limitazioni nel diritto di voto."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Un'obbligazione Zero Coupon (ZCB):",
-    "options": [
-      "È convertibile obbligatoriamente in quote societarie",
-      "Ha tasso di interesse pari a zero senza alcun guadagno per l'investitore",
-      "Non distribuisce cedole periodiche: il rendimento è dato dallo scarto tra prezzo di emissione e valore di rimborso",
-      "Distribuisce cedole semestrali indicizzate all'inflazione"
-    ],
-    "correct": 2,
-    "exp": "Nei titoli Zero Coupon (come i BOT) l'interesse è interamente incorporato nello scarto di emissione (Prezzo < 100)."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Cos'è il Dividend Yield di un titolo azionario?",
-    "options": [
-      "La percentuale di utile societario accantonata a riserva",
-      "La variazione del prezzo dell'azione nell'ultimo anno",
-      "Il valore nominale dell'azione diviso per il patrimonio netto",
-      "Il rapporto percentuale tra il dividendo annuo per azione e il prezzo corrente di mercato del titolo"
-    ],
-    "correct": 3,
-    "exp": "Dividend Yield = (Dividendo per azione / Prezzo Azione) * 100: misura il rendimento cedolare immediato dell'investimento azionario."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Nelle obbligazioni indicizzate all'inflazione (es. BTP Italia o BTP€i):",
-    "options": [
-      "Il capitale è decurtato in caso di inflazione positiva",
-      "Le cedole rimangono fisse e solo il capitale è rivalutato",
-      "Il rendimento scende a zero se l'inflazione aumenta",
-      "Sia il capitale rimborsato a scadenza sia le cedole vengono rivalutati in base alla variazione dell'indice dei prezzi"
-    ],
-    "correct": 3,
-    "exp": "I BTP indicizzati all'inflazione proteggono il potere d'acquisto rivalutando cedole e capitale in funzione dell'indice FOI/IAPC."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Cosa sono le obbligazioni Convertible (Convertibili)?",
-    "options": [
-      "Prestiti bancari a tasso variabile garantiti dallo Stato",
-      "Titoli di debito che si annullano automaticamente dopo 3 anni",
-      "Obbligazioni che possono essere convertite solo in valuta estera",
-      "Titoli che offrono al possessore la facoltà di trasformare il credito in azioni della società a condizioni prefissate"
-    ],
-    "correct": 3,
-    "exp": "Le convertibili combinano la natura difensiva dell'obbligazione con l'opzione di partecipare ai rialzi del titolo azionario."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Un certificato a capitale condizionatamente protetto con \"Barriera Continua (Americana)\":",
-    "options": [
-      "Verifica il livello barriera esclusivamente nel giorno della scadenza finale (Barriera Europea)",
-      "Garantisce sempre il 100% del capitale anche se il sottostante azzera il valore",
-      "Paga il doppio del capitale a scadenza indipendentemente dal mercato",
-      "Perde la protezione del capitale se il sottostante tocca o scende sotto la barriera in qualsiasi momento della vita del prodotto"
-    ],
-    "correct": 3,
-    "exp": "La barriera americana (continua) è attiva durante tutta la durata; la barriera europea (discreta) rileva solo alla data di scadenza."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Qual è il rischio principale dei titoli obbligazionari \"High Yield\" (sub-investment grade)?",
-    "options": [
-      "Un elevato rischio di credito/insolvenza dell'emittente (rating da BB+ in giù), compensato da cedole più alte",
-      "Un rischio di tasso nullo poiché hanno durata sempre inferiore a 1 mese",
-      "L'assoluta impossibilità di venderli sul mercato secondario",
-      "La presenza di una garanzia dello Stato emittente"
+      "Fondi comuni di investimento aperti e chiusi, SICAV (Società di Investimento a Capitale Variabile) e SICAF.",
+      "Compagnie di assicurazione che stipulano esclusivamente polizze contro i danni da eventi atmosferici.",
+      "Istituti di credito autorizzati all'emissione di moneta elettronica e alla concessione di fidi bancari.",
+      "Società per azioni quotate sul listino industriale che producono e commercializzano beni di consumo."
     ],
     "correct": 0,
-    "exp": "I bond High Yield (speculativi) hanno rating inferiore a BBB- e comportano un concreto rischio di default."
+    "exp": "Gli OICR sono i fondi comuni, le SICAV e le SICAF con patrimonio autonomo gestito in monte."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Nel contratto FUTURE, cosa rappresenta il meccanismo del \"Marking to Market\"?",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "In una gestione di portafogli su base individuale, l'investitore:",
     "options": [
-      "La cancellazione automatica dell'ordine se il mercato scende",
-      "Il ricalcolo giornaliero della posizione con addebito/accredito delle perdite o dei profitti sul conto di margine",
-      "Il pagamento di una commissione fissa una tantum a scadenza",
-      "La consegna fisica immediata del bene sottostante"
+      "Riceve unicamente pareri non vincolanti senza che l'intermediario possa eseguire autonomamente alcuna operazione.",
+      "Acquista quote di un fondo comune di investimento diventando titolare di una frazione indivisa del patrimonio.",
+      "Affida la gestione del proprio patrimonio a un intermediario autorizzato che opera in base a linee guida vincolanti.",
+      "Deve approvare preventivamente ogni singola operazione di acquisto e vendita prima della trasmissione al mercato."
+    ],
+    "correct": 2,
+    "exp": "La gestione patrimoniale individuale conferisce un mandato discrezionale all'intermediario nei limiti del contratto."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "Cosa si intende per 'Cross-Selling' (vendita abbinata) di prodotti finanziari e assicurativi?",
+    "options": [
+      "La vendita simultanea di titoli azionari quotati su due borse valori internazionali con fusi orari differenti.",
+      "La conversione automatica di un conto corrente bancario in un libretto di risparmio vincolato a cinque anni.",
+      "L'offerta di un servizio finanziario congiuntamente a un altro prodotto o pacchetto, informando sui prezzi separati.",
+      "La cessione di crediti deteriorati (NPL) da una banca commerciale a una società veicolo di cartolarizzazione."
+    ],
+    "correct": 2,
+    "exp": "Il cross-selling è l'offerta combinata di più prodotti/servizi; l'intermediario deve informare se è possibile acquistarli separatamente."
+  },
+  {
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "In caso di perdite pari o superiori al 10% in un portafoglio di gestione individuale o su posizioni a leva:",
+    "options": [
+      "Non è prevista alcuna comunicazione al cliente purché la perdita rientri nel benchmark di settore dichiarato.",
+      "L'intermediario deve informare il cliente entro e non oltre la fine della giornata lavorativa (o successiva).",
+      "Il gestore deve richiedere una cauzione integrativa in contanti pari ad almeno il venti per cento del capitale residuo.",
+      "L'intermediario è obbligato per legge a liquidare immediatamente tutte le posizioni a mercato per stop-loss."
     ],
     "correct": 1,
-    "exp": "Il Marking to Market della Clearing House liquida giornalmente le differenze di prezzo eliminando il rischio controparte."
+    "exp": "Regola del 10% (MiFID II): notifica obbligatoria al cliente entro la fine del giorno lavorativo in cui la soglia è superata."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Chi vende un'opzione CALL allo scoperto (senza possedere il sottostante):",
+    "category": "Modulo 1: Quadro Normativo & MiFID II",
+    "q": "La disciplina sul 'Market Abuse' (Regolamento UE 596/2014 - MAR) punisce:",
     "options": [
-      "Assume un potenziale di perdita illimitato in caso di forte rialzo del prezzo del sottostante",
-      "Gode di una perdita massima limitata al valore del premio incassato",
-      "Non rischia alcuna perdita monetaria",
-      "Ha diritto di pretendere l'acquisto del sottostante a prezzo maggiorato"
+      "La richiesta di rimborso anticipato di quote di fondi comuni prima che siano trascorsi tre anni dall'ingresso.",
+      "L'insider trading, la comunicazione illecita di informazioni privilegiate e la manipolazione del mercato.",
+      "La mancata pubblicazione delle tariffe orarie applicate dai consulenti finanziari abilitati all'offerta fuori sede.",
+      "L'emissione di obbligazioni con tasso di rendimento effettivo a scadenza inferiore al tasso d'inflazione programmato."
+    ],
+    "correct": 1,
+    "exp": "La MAR punisce abusi di informazioni privilegiate, manipolazioni informative e operative dei mercati."
+  },
+  {
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Se i tassi di mercato aumentano dell'1%, un bond con Duration Modificata di 5 anni subirà indicativamente:",
+    "options": [
+      "Un aumento del rendimento cedolare fisso pari a cinque punti.",
+      "Nessun impatto se il titolo ha rating Investment Grade.",
+      "Un incremento del valore di mercato pari a circa il 5%.",
+      "Una variazione negativa del prezzo pari a circa il 5%."
+    ],
+    "correct": 3,
+    "exp": "ΔP/P ≈ - Duration Modificata * Δy. Con DM=5 e Δy=+1%, ΔP/P ≈ -5%."
+  },
+  {
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Quale tra le seguenti obbligazioni presenta la Duration di Macaulay più elevata a parità di scadenza e TRES?",
+    "options": [
+      "Uno Zero Coupon Bond (ZCB) che non stacca cedole fino alla scadenza finale.",
+      "Un'obbligazione a tasso variabile indicizzata trimestralmente all'Euribor 3 mesi.",
+      "Un'obbligazione strutturata step-up con cedole crescenti del 4% annuo.",
+      "Un'obbligazione a tasso fisso con cedola annua dell'8% pagata semestralmente."
     ],
     "correct": 0,
-    "exp": "Il venditore (short) di una Call incassa il premio ma è esposto a perdite potenzialmente infinite se il titolo sale."
+    "exp": "Negli Zero Coupon Bond la Duration coincide esattamente con la vita residua ed è la massima possibile."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "In un contratto Interest Rate Swap (IRS) di tipo \"Plain Vanilla\":",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "L'acquirente di un'opzione Put (Long Put):",
     "options": [
-      "Si trasferisce il debito di un mutuo fondiario ad una terza banca",
-      "Due controparti si scambiano periodicamente flussi di interesse calcolati su un nozionale (uno a tasso fisso e uno a tasso variabile)",
-      "Una parte acquista quote societarie dell'altra controparte",
-      "Le parti si scambiano fisicamente il capitale nozionale alla data di stipula"
-    ],
-    "correct": 1,
-    "exp": "L'IRS scambia flussi di interesse (es. tasso fisso 3% contro Euribor 6 mesi) per gestire o coprire il rischio di tasso."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Cosa misura il Credit Default Swap (CDS)?",
-    "options": [
-      "La commissione di ingresso applicata sui fondi obbligazionari",
-      "Il rendimento percentuale netto dei titoli azionari bancari",
-      "Il costo per assicurarsi contro il rischio di default o fallimento di un emittente obbligazionario",
-      "Il tasso di cambio tra dollaro ed euro nei mercati a termine"
+      "Si impegna incondizionatamente a consegnare titoli fisici al compratore alla data di regolamento.",
+      "Incassa un premio assumendosi l'obbligo di acquistare il sottostante a qualsiasi prezzo di borsa.",
+      "Paga un premio per acquisire il diritto di vendere il sottostante al prezzo strike entro la scadenza.",
+      "Acquisisce il diritto di acquistare il sottostante sperando in un forte rialzo delle quotazioni."
     ],
     "correct": 2,
-    "exp": "Lo spread CDS (espresso in punti base) esprime il premio di rischio per proteggersi dall'insolvenza di uno Stato o azienda."
+    "exp": "Long Put: acquisto della facoltà di vendere a strike price per proteggersi dal ribasso o speculare."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Cosa sono gli ETC (Exchange Traded Commodities)?",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Cosa distingue i contratti Futures dai contratti Forward?",
     "options": [
-      "Titoli azionari di società agricole cooperative",
-      "Strumenti finanziari emessi come titoli di debito senza scadenza che replicano la performance di materie prime o indici di materie prime",
-      "Contratti di fornitura energetica all'ingrosso",
-      "Fondi comuni aperti tradizionali armonizzati UCITS"
-    ],
-    "correct": 1,
-    "exp": "Gli ETC consentono di investire su commodity fisiche (es. oro fisico) o derivate (petrolio, gas) negoziandole in borsa come azioni."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Qual è la differenza tra Fondi Comuni Aperti e Fondi Chiusi?",
-    "options": [
-      "I fondi chiusi non hanno commissioni di gestione",
-      "Nei fondi aperti gli investitori possono sottoscrivere o riscattare quote in qualsiasi momento; nei fondi chiusi il capitale è fisso con finestre prefissate",
-      "I fondi aperti investono solo in oro; i chiusi solo in titoli di Stato",
-      "I fondi aperti non possono essere acquistati dai clienti retail"
-    ],
-    "correct": 1,
-    "exp": "I fondi aperti hanno patrimonio variabile con rimborsi giornalieri (UCITS); i fondi chiusi investono spesso in asset illiquidi (Private Equity/Real Estate)."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Un'opzione finanziaria si definisce \"In The Money\" (ITM) quando:",
-    "options": [
-      "Il prezzo del sottostante coincide con lo strike price (At The Money)",
-      "Il suo valore temporale coincide esattamente con il valore di mercato",
-      "Se esercitata immediatamente, genera un valore intrinseco positivo per il possessore",
-      "Il valore intrinseco è nullo o negativo"
+      "I Forward sono standardizzati e regolati con margine giornaliero di compensazione (Mark-to-Market).",
+      "I Futures sono contratti OTC privati e personalizzati privi di qualsiasi garanzia di adempimento.",
+      "I Futures sono standardizzati, negoziati su mercati regolamentati e garantiti dalla Clearing House.",
+      "I Forward eliminano completamente il rischio di controparte grazie all'intervento della banca centrale."
     ],
     "correct": 2,
-    "exp": "Un'opzione Call è ITM se il prezzo di mercato > Strike; una Put è ITM se il prezzo di mercato < Strike."
+    "exp": "Futures: mercati regolamentati con Clearing House e margini MTM. Forward: contratti bilaterali OTC."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "La strategia con opzioni denominata \"Straddle comprato\" (Long Straddle) consiste in:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Cosa indica una curva dei rendimenti invertita (tassi a breve superiori ai tassi a lungo)?",
     "options": [
-      "Comprare azioni di due società concorrenti",
-      "Scommettere sulla totale stabilità dei prezzi",
-      "Vendere titoli azionari e contemporaneamente comprare BOT",
-      "Acquistare contemporaneamente una Call e una Put con stesso strike e stessa scadenza, scommettendo su un forte aumento di volatilità"
+      "Imminente rialzo dei tassi a lungo termine per compensare la svalutazione della moneta unica.",
+      "Perfetta stabilità dei mercati monetari e assenza di rischi di credito per gli emittenti corporate.",
+      "Aspettative degli operatori di un futuro rallentamento economico, recessione o tagli dei tassi ufficiali.",
+      "Forte accelerazione della crescita economica e aspettative di inflazione elevata e prolungata."
+    ],
+    "correct": 2,
+    "exp": "La curva invertita anticipa storicamente fasi di rallentamento/recessione e allentamento monetario."
+  },
+  {
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "La Convexity (convessità) di un'obbligazione è una misura che:",
+    "options": [
+      "Rappresenta il rapporto tra il valore di liquidazione anticipata e il valore nominale del titolo.",
+      "Calcola il flusso cedolare netto annuale al netto dell'imposta sostitutiva sui titoli di debito.",
+      "Misura la percentuale esatta di obbligazioni che entreranno in insolvenza nei successivi sei mesi.",
+      "Migliora la stima della variazione di prezzo della duration per ampie oscillazioni dei tassi."
     ],
     "correct": 3,
-    "exp": "Il Long Straddle genera profitti se il sottostante si muove violentemente in rialzo o in ribasso superando i premi pagati."
+    "exp": "La Convexity coglie la non-linearità del rapporto prezzo-rendimento dei titoli obbligazionari."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "I titoli di debito \"Senior Non-Preferred\" emessi dalle banche:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Un certificato a capitale condizionatamente protetto con 'Barriera Continua' (Americana):",
     "options": [
-      "Sono garantiti integralmente dal Fondo di Tutela dei Depositi FITD",
-      "Hanno un grado di subordinazione intermedio tra i bond subordinati Tier 2 e i bond Senior Preferred ordinari",
-      "Sono riservati esclusivamente a investitori non residenti",
-      "Non subiscono alcuna perdita in caso di risoluzione bancaria"
+      "Garantisce sempre e comunque la restituzione del valore nominale indipendentemente dal mercato.",
+      "Perde la protezione del capitale se il sottostante tocca la barriera in qualsiasi momento della sua vita.",
+      "Verifica il rispetto della barriera solo ed esclusivamente alla data di valutazione finale a scadenza.",
+      "Rimborsa il doppio del capitale investito qualora l'indice azionario registri una flessione del 20%."
     ],
     "correct": 1,
-    "exp": "I Senior Non-Preferred servono a rispettare i requisiti MREL per assorbire perdite in caso di Bail-in prima dei Senior ordinari."
+    "exp": "Barriera continua (americana): attiva ogni istante di negoziazione (intraday); se toccata, decade la protezione."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Cosa indica il \"Total Expense Ratio\" (TER) di un fondo comune?",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Un Exchange Traded Fund (ETF) a replica sintetica (swap-based) ottiene il rendimento del benchmark:",
     "options": [
-      "L'imposta sostitutiva sulle plusvalenze addebitata dallo Stato",
-      "Il rendimento percentuale netto del fondo",
-      "La percentuale annua totale delle spese operative e di gestione gravanti sul patrimonio del fondo",
-      "La commissione di ingresso massima applicabile al momento del versamento"
+      "Investendo il cento per cento del patrimonio in contratti future su materie prime agricole ed energetiche.",
+      "Acquistando direttamente tutti i singoli titoli fisici che compongono l'indice nelle esatte percentuali.",
+      "Depositando l'intero capitale in conti correnti infruttiferi vincolati presso la Banca Centrale Europea.",
+      "Stipulando un contratto derivato di Total Return Swap con una controparte bancaria finanziaria."
+    ],
+    "correct": 3,
+    "exp": "Replica sintetica: l'ETF usa un contratto Total Return Swap (TRS) con un intermediario garante."
+  },
+  {
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Il venditore di un'opzione Call non coperta (Naked Short Call) è esposto a:",
+    "options": [
+      "Un profitto illimitato in caso di forte rialzo del titolo e una perdita fissa pari al valore strike.",
+      "Una perdita massima esattamente quantificabile e pari alla metà del valore nominale del sottostante.",
+      "Un profitto massimo limitato al premio incassato e una perdita potenziale teoricamente illimitata.",
+      "Nessun rischio di perdita patrimoniale poiché il premio viene accreditato il giorno della stipula."
     ],
     "correct": 2,
-    "exp": "Il TER sintetizza i costi ricorrenti annui (gestione, banca depositaria, revisione) sottratti giornalmente dal NAV."
+    "exp": "Short Call scoperta: guadagno max = premio; perdita potenziale = illimitata se il sottostante sale all'infinito."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Qual è la caratteristica di un titolo obbligazionario \"Floater\" (CCTeu)?",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "In un Interest Rate Swap (IRS) plain vanilla, la controparte 'Fixed Rate Payer':",
     "options": [
-      "Paga cedole fisse decrescenti nel tempo",
-      "Paga cedole variabili indicizzate a un tasso interbancario a breve termine (es. Euribor 6M + spread)",
-      "Ha una duration finanziaria pari a 30 anni",
-      "Non rimborsa mai il capitale a scadenza"
-    ],
-    "correct": 1,
-    "exp": "I floater (come i CCTeu) hanno cedola variabile; di conseguenza presentano una duration molto bassa e scarsa sensibilità ai tassi."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Cosa significa che un fondo UCITS è a gestione \"Armonizzata\"?",
-    "options": [
-      "È conforme alle direttive europee di tutela, diversificazione e liquidità e può essere commercializzato in tutta l'UE con passaporto europeo",
-      "Investe esclusivamente in strumenti musicali o beni da collezione",
-      "Non può subire alcuna oscillazione di prezzo negativa",
-      "È esente da qualsiasi forma di tassazione sui rendimenti"
+      "Paga un tasso di interesse fisso prestabilito e riceve un tasso variabile (es. Euribor) sul nozionale.",
+      "Acquista il diritto di convertire il capitale nozionale in azioni ordinarie al termine di dieci anni.",
+      "Incassa entrambi i tassi di interesse versando una commissione una tantum alla Clearing House.",
+      "Paga un tasso variabile indicizzato all'inflazione e riceve una cedola fissa semestrale esente da tasse."
     ],
     "correct": 0,
-    "exp": "I fondi UCITS (armonizzati) rispettano limiti rigidi di concentrazione e liquidità stabiliti dall'Unione Europea."
+    "exp": "Fixed Rate Payer: paga tasso fisso e riceve tasso variabile (usato per proteggersi dal rialzo dei tassi)."
   },
   {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "In caso di aumento di capitale a pagamento di una società quotata, il \"Diritto di Opzione\":",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Il rendimento effettivo a scadenza (TRES / YTM) di un'obbligazione a tasso fisso presuppone che:",
     "options": [
-      "È riservato esclusivamente ai nuovi investitori esterni",
-      "Permette ai vecchi azionisti di sottoscrivere nuove azioni in proporzione a quelle possedute per evitare la diluizione della quota",
-      "Obbliga la banca a riacquistare tutte le azioni a prezzo raddoppiato",
-      "Consente agli amministratori di azzerare i debiti bancari"
-    ],
-    "correct": 1,
-    "exp": "Il diritto d'opzione (art. 2441 c.c.) tutela il socio contro la diluizione della partecipazione patrimoniale e del diritto di voto."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Cosa rappresenta la \"Frontiera Efficiente\" nel modello di Markowitz?",
-    "options": [
-      "L'elenco dei titoli azionari che hanno registrato le maggiori perdite storiche",
-      "Il confine geografico dei mercati finanziari dell'eurozona",
-      "L'insieme dei portafogli che massimizzano il rendimento atteso per un dato livello di rischio (o minimizzano il rischio per un dato rendimento)",
-      "La linea dei rendimenti privi di rischio emessi dallo Stato"
-    ],
-    "correct": 2,
-    "exp": "La frontiera efficiente individua le combinazioni ottimali di asset che offrono il miglior trade-off rischio/rendimento."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Qual è la formula corretta del Capital Asset Pricing Model (CAPM) per il rendimento atteso E(Ri)?",
-    "options": [
-      "E(Ri) = Rf + Duration * Variazione Tassi",
-      "E(Ri) = Rf * Beta + E(Rm)",
-      "E(Ri) = [ E(Rm) - Rf ] / Volatilità",
-      "E(Ri) = Rf + Beta * [ E(Rm) - Rf ]"
-    ],
-    "correct": 3,
-    "exp": "Il CAPM lega il rendimento atteso al tasso privo di rischio (Rf) più il premio al rischio di mercato ponderato per il Beta del titolo."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "L'Indice di Treynor differisce dall'Indice di Sharpe perché misura l'extra-rendimento in rapporto a:",
-    "options": [
-      "Il numero di titoli presenti nel paniere",
-      "La commissione di performance trattenuta dalla SGR",
-      "La duration modificata del comparto obbligazionario",
-      "Il rischio sistematico misurato dal coefficiente BETA (anziché la volatilità totale)"
-    ],
-    "correct": 3,
-    "exp": "Treynor = (Rend - Rf) / Beta: valuta l'efficienza considerando solo il rischio sistematico non diversificabile."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "L'Indice di Sortino è particolarmente utile rispetto a Sharpe perché considera:",
-    "options": [
-      "I costi fiscali di successione",
-      "Solo le giornate in cui la borsa guadagna oltre il 2%",
-      "Esclusivamente la volatilità dei rendimenti negativi (Downside Risk / semideviazione standard)",
-      "La sola liquidità sul conto corrente"
-    ],
-    "correct": 2,
-    "exp": "Sortino penalizza solo le oscillazioni al ribasso (rischio reale per l'investitore), ignorando la volatilità positiva favorevole."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "La \"Convexity\" (Convessità) di un'obbligazione rappresenta:",
-    "options": [
-      "Il tempo necessario per ottenere il rimborso del capitale",
-      "La variazione della Duration modificata al variare dei tassi (stima di secondo ordine della curvatura del prezzo)",
-      "Il rischio di cambio su valute estere",
-      "La percentuale di dividendo incassata annualmente"
-    ],
-    "correct": 1,
-    "exp": "La convessità migliora la stima della duration: amplifica i guadagni quando i tassi scendono e attenua le perdite quando i tassi salgono."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "L'Information Ratio (IR) di un fondo attivo misura:",
-    "options": [
-      "Il numero di pagine informative presenti nel prospetto",
-      "La velocità di connessione del terminale Bloomberg",
-      "La percentuale di costi trattenuta dal distributore",
-      "Il rapporto tra l'extra-rendimento rispetto al benchmark e il Tracking Error (rischio attivo assunto)"
-    ],
-    "correct": 3,
-    "exp": "Information Ratio = (Rendimento Fondo - Rendimento Benchmark) / TEV: indica la consistenza della sovraperformance attiva del gestore."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Cosa stabilisce l'ipotesi dei mercati efficienti in \"Forma Forte\" (Fama)?",
-    "options": [
-      "I prezzi delle azioni salgono sempre nel lungo periodo",
-      "I grafici dell'analisi tecnica consentono guadagni certi",
-      "I prezzi riflettono istantaneamente tutte le informazioni esistenti, sia pubbliche che private/riservate",
-      "Nessun investitore può subire perdite in borsa"
-    ],
-    "correct": 2,
-    "exp": "Nella forma forte, neanche l'insider trading può generare extra-rendimenti stabili poiché ogni informazione è già scontata nel prezzo."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Cos'è il \"Maximum Drawdown\" di una strategia d'investimento?",
-    "options": [
-      "Il limite massimo di fido concedibile su un conto corrente",
-      "Il costo complessivo di intermediazione",
-      "La massima perdita percentuale registrata dal punto di massimo storico al successivo punto di minimo relativo",
-      "Il massimo guadagno conseguibile in un singolo mese"
-    ],
-    "correct": 2,
-    "exp": "Il Maximum Drawdown misura il peggior calo storico di portafoglio, fondamentale per valutare la tenuta psicologica del cliente."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Se un titolo ha una Duration pari a 6 anni, un aumento immediato dei tassi dell'1,5% provocherà:",
-    "options": [
-      "Nessuna variazione poiché la cedola è garantita",
-      "Un aumento del valore del titolo del 9%",
-      "Una diminuzione approssimativa del prezzo del titolo pari a circa il 9% (6 * 1,5%)",
-      "Una perdita del 100% del capitale"
-    ],
-    "correct": 2,
-    "exp": "Variazione Prezzo % ≈ - Duration * Variazione Tasso = - 6 * 1,5% = - 9%."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "In finanza comportamentale, l'effetto \"Loss Aversion\" (Avversione alle Perdite di Kahneman e Tversky) dimostra che:",
-    "options": [
-      "Gli investitori preferiscono perdere denaro piuttosto che guadagnarlo",
-      "Tutti i risparmiatori hanno una razionalità perfetta e immutabile",
-      "Le decisioni di investimento non sono influenzate dalle emozioni",
-      "Il dolore psicologico di una perdita è circa il doppio rispetto alla gioia provata per un guadagno di pari importo"
-    ],
-    "correct": 3,
-    "exp": "L'avversione alle perdite spiega perché gli investitori tengono troppo a lungo i titoli in perdita e vendono troppo presto quelli in utile."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "La Capital Market Line (CML) unisce:",
-    "options": [
-      "Le banche commerciali con le banche d'affari",
-      "I mercati azionari emergenti con i mercati sviluppati",
-      "I titoli peggiori con i migliori titoli di Stato",
-      "Il tasso privo di rischio (Risk-Free) con il portafoglio di mercato tangente alla frontiera efficiente"
-    ],
-    "correct": 3,
-    "exp": "La CML rappresenta le migliori combinazioni possibili tra asset risk-free e portafoglio di mercato ottimale."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Il rischio di cambio (o valutario) sorge quando si investe in:",
-    "options": [
-      "Titoli di Stato dell'eurozona privi di cedola",
-      "Strumenti finanziari denominati in valuta diversa da quella di riferimento dell'investitore (es. azioni in USD per un investitore in EUR)",
-      "Conti di deposito bancari italiani garantiti dal FITD",
-      "BOT italiani a 12 mesi denominati in euro"
-    ],
-    "correct": 1,
-    "exp": "Se la valuta estera si deprezza rispetto all'euro, il rendimento complessivo dell'investimento per l'investitore europeo diminuisce."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Cos'è il \"Rebalancing\" (Ribilanciamento) periodico del portafoglio?",
-    "options": [
-      "La conversione obbligatoria di tutte le azioni in contanti",
-      "L'operazione di riallineamento delle percentuali degli asset all'asset allocation strategica originaria (vendendo ciò che è salito e comprando ciò che è sceso)",
-      "La chiusura forzata di tutte le posizioni di investimento",
-      "Il passaggio annuale da una banca ad un'altra concorrente"
-    ],
-    "correct": 1,
-    "exp": "Il ribilanciamento ripristina il profilo di rischio desiderato e costringe sistematicamente a vendere sui massimi e comprare sui minimi."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "La teoria della \"Curva dei Rendimenti Invertita\" (Inverted Yield Curve):",
-    "options": [
-      "Si verifica solo quando i mercati azionari salgono al massimo",
-      "Comporta l'azzeramento del debito pubblico dello Stato",
-      "Mostra tassi a breve termine più alti dei tassi a lungo termine ed è storicamente un affidabile segnale predittivo di recessione",
-      "Indica un periodo di straordinaria crescita economica e boom industriale"
-    ],
-    "correct": 2,
-    "exp": "Una curva invertita segnala che il mercato si aspetta futuri tagli dei tassi da parte della banca centrale a causa del rallentamento economico."
-  },
-  {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Cosa misura la \"Duration di Macaulay\"?",
-    "options": [
-      "L'aliquota fiscale sulle rendite finanziarie",
-      "La media ponderata delle scadenze dei flussi di cassa (cedole e capitale) di un'obbligazione espressa in anni",
-      "Il guadagno totale in termini percentuali lordi",
-      "Il rating creditizio assegnato da Fitch"
-    ],
-    "correct": 1,
-    "exp": "La Duration di Macaulay indica il tempo necessario affinché i flussi di cassa dell'obbligazione ripaghino il prezzo pagato."
-  },
-  {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "Qual è la differenza fiscale fondamentale tra \"Redditi di Capitale\" e \"Redditi Diversi\"?",
-    "options": [
-      "I redditi di capitale non pagano alcuna tassa; i redditi diversi pagano l'IVA al 22%",
-      "Non vi è alcuna differenza nella normativa tributaria italiana",
-      "I redditi diversi si applicano solo ai conti correnti bancari",
-      "I redditi di capitale (cedole, dividendi) sono sempre positivi e non compensano minusvalenze; i redditi diversi (plus/minusvalenze da compravendita) permettono la compensazione"
-    ],
-    "correct": 3,
-    "exp": "La normativa italiana separa redditi di capitale (imponibili al lordo) e redditi diversi (dove si possono detrarre le minusvalenze pregresse)."
-  },
-  {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "Cosa accade a una minusvalenza finanziaria se non viene compensata entro il quarto anno solare successivo al realizzo?",
-    "options": [
-      "Cade definitivamente in prescrizione fiscale e non può più essere recuperata",
-      "Si rinnova automaticamente per altri 10 anni",
-      "Viene automaticamente convertita in detrazione per spese mediche",
-      "Viene rimborsata direttamente dall'Agenzia delle Entrate sul conto"
+      "Il titolo sia detenuto fino a scadenza e le cedole siano reinvestite allo stesso tasso del TRES.",
+      "Le cedole periodiche siano sempre depositate su un conto corrente a tasso di interesse pari a zero.",
+      "L'emittente rimborsi il capitale con un premio addizionale del dieci per cento rispetto al nominale.",
+      "Il prezzo di mercato del titolo rimanga perfettamente costante durante l'intera durata del prestito."
     ],
     "correct": 0,
-    "exp": "Il credito d'imposta da minusvalenze ha validità per l'anno in corso più i 4 successivi (es. minus 2026 scade il 31/12/2030)."
+    "exp": "Il TRES assume detenzione a scadenza e reinvestimento delle cedole al tasso interno di rendimento (TIR)."
   },
   {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "I dividendi azionari distribuiti a una persona fisica privata non imprenditore sono soggetti a:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Un'obbligazione callable attribuisce la facoltà di rimborso anticipato a favore di:",
     "options": [
-      "Tassazione ordinaria IRPEF ad aliquota marginale progressiva (fino al 43%)",
-      "Aliquota agevolata del 12,50%",
-      "Ritenuta a titolo d'imposta del 26% trattenuta alla fonte dalla banca o intermediario",
-      "Esenzione totale permanente per legge"
-    ],
-    "correct": 2,
-    "exp": "Dal 2018 tutti i dividendi percepiti da persone fisiche (qualificate e non) sono soggetti a ritenuta secca del 26%."
-  },
-  {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "Qual è l'imposta di bollo proporzionale sul dossier titoli (conto titoli) in Italia?",
-    "options": [
-      "Il 2% del capitale iniziale investito",
-      "L'1% trattenuto solo sulle plusvalenze attive",
-      "Una quota fissa di 10 euro all'anno indipendente dal patrimonio",
-      "Lo 0,20% annuo (2 per mille) calcolato sul controvalore di mercato al termine del periodo di rendicontazione"
-    ],
-    "correct": 3,
-    "exp": "L'imposta di bollo sulle comunicazioni relative ai prodotti finanziari è pari allo 0,20% annuo del valore di mercato."
-  },
-  {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "Nel regime del \"Risparmio Gestito\" (Gestioni Patrimoniali GPF/GPM):",
-    "options": [
-      "Si pagano imposte solo al momento del disinvestimento totale",
-      "Il cliente deve calcolare manualmente le tasse nella dichiarazione dei redditi",
-      "I proventi delle azioni non sono tassati",
-      "L'imposta del 26% viene applicata a fine anno sul risultato complessivo maturato della gestione, consentendo la compensazione interna automatica tra tutti i proventi"
-    ],
-    "correct": 3,
-    "exp": "Nel risparmio gestito la tassazione avviene sul maturato e permette di compensare minusvalenze e redditi di capitale internamente."
-  },
-  {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "Come vengono tassati i proventi dei fondi comuni che investono sia in azioni che in titoli di Stato?",
-    "options": [
-      "Il fondo è esente da qualsiasi ritenuta",
-      "L'intero fondo gode dell'aliquota 12,50%",
-      "Si applica il criterio della \"tassazione mista\": 12,50% per la quota investita in titoli pubblici e 26% per la quota rimanente",
-      "L'intero fondo viene tassato obbligatoriamente al 26%"
-    ],
-    "correct": 2,
-    "exp": "L'intermediario calcola la percentuale di titoli di Stato in portafoglio applicando l'aliquota del 12,5% pro-quota."
-  },
-  {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "I Certificati a capitale protetto o condizionato generano fiscalmente:",
-    "options": [
-      "Redditi Diversi (consentendo la compensazione di eventuali minusvalenze pregresse nello zainetto fiscale)",
-      "Redditi da lavoro autonomo con partita IVA",
-      "Redditi di Capitale non compensabili",
-      "Redditi esenti da imposta sostitutiva"
+      "L'emittente, che la eserciterà tipicamente quando i tassi di mercato scendono per rifinanziarsi a costi minori.",
+      "L'autorità di vigilanza bancaria in caso di mancato superamento degli stress test patrimoniali europei.",
+      "L'investitore, che la eserciterà quando i tassi di mercato salgono per acquistare titoli più redditizi.",
+      "La società di gestione che detiene le quote del fondo per conto dei clienti retail sottoscrittori."
     ],
     "correct": 0,
-    "exp": "I proventi e le cedole dei certificati sono qualificati come redditi diversi e costituiscono lo strumento d'elezione per recuperare minus."
+    "exp": "Callable Bond: opzione a favore dell'emittente (call), esercitata quando i tassi calano."
   },
   {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "La \"Tobin Tax\" italiana (Financial Transaction Tax) si applica principalmente su:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Le azioni di risparmio si differenziano dalle azioni ordinarie principalmente perché:",
     "options": [
-      "Tutti i titoli di Stato italiani BOT e BTP",
-      "I trasferimenti di proprietà di azioni emesse da società italiane con capitalizzazione pari o superiore a 500 milioni di euro",
-      "I fondi pensione aperti italiani",
-      "I conti correnti bancari con giacenza superiore a 5.000 euro"
+      "Garantiscono la restituzione del valore nominale a scadenza come un titolo obbligazionario senior.",
+      "Attribuiscono doppio diritto di voto in assemblea straordinaria ma non possono percepire dividendi.",
+      "Possono essere emesse da qualsiasi società a responsabilità limitata non quotata su mercati regolamentati.",
+      "Sono prive del diritto di voto ma beneficiano di privilegi patrimoniali nella distribuzione degli utili."
+    ],
+    "correct": 3,
+    "exp": "Azioni di risparmio (solo società quotate): niente diritto di voto, privilegi patrimoniali rafforzati."
+  },
+  {
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Il rapporto Prezzo/Utili (Price/Earnings - P/E) di un titolo azionario esprime:",
+    "options": [
+      "La percentuale di utili netti che la società distribuisce sotto forma di dividendo agli azionisti (Payout).",
+      "Quante volte l'utile netto unitario è contenuto nel prezzo di mercato dell'azione.",
+      "Il rapporto tra il patrimonio netto contabile e il valore totale delle passività a lungo termine.",
+      "La variazione percentuale del fatturato registrata rispetto al medesimo trimestre dell'anno precedente."
     ],
     "correct": 1,
-    "exp": "La Tobin Tax (0,10% sui mercati regolamentati) colpisce le azioni di società italiane a media/grande capitalizzazione."
+    "exp": "P/E = Prezzo / Utile per azione (EPS). Misura quante volte il mercato valuta gli utili correnti."
   },
   {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "In caso di successione ereditaria, i titoli di Stato italiani (BOT, BTP, CCT) e i titoli equiparati:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Il Dividend Yield di un titolo azionario si calcola come:",
     "options": [
-      "Possono essere trasferiti solo agli eredi con partita IVA",
-      "Sono soggetti ad aliquota di successione maggiorata del 20%",
-      "Sono totalmente esenti dall'imposta di successione e non concorrono a formare l'attivo ereditario",
-      "Vengono liquidati forzosamente dallo Stato al 50% del valore"
+      "Rapporto tra l'utile netto complessivo dell'esercizio e il numero totale di azioni in circolazione.",
+      "Differenza percentuale tra il prezzo massimo e il prezzo minimo registrati nel corso dell'anno.",
+      "Percentuale di debito finanziario netto rispetto al margine operativo lordo (EBITDA).",
+      "Rapporto tra il dividendo unitario annuo distribuito e il prezzo corrente di mercato dell'azione."
     ],
-    "correct": 2,
-    "exp": "I titoli di Stato godono del fondamentale beneficio dell'esenzione totale dall'imposta sulle successioni e donazioni."
+    "correct": 3,
+    "exp": "Dividend Yield = Dividendo per azione / Prezzo dell'azione. Misura il rendimento cedolare dell'azione."
   },
   {
-    "category": "EIP • Fiscalità Finanziaria",
-    "q": "Nel Regime \"Dichiarativo\":",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Nel mercato dei cambi (Forex), la quotazione 'EUR/USD = 1,10' indica che:",
     "options": [
-      "Si applica un'aliquota forfettaria del 5%",
-      "Il contribuente ha l'onere di calcolare tutte le plusvalenze e minusvalenze e indicarle nel quadro RT del modello Redditi PF",
-      "La banca versa le imposte in forma del tutto anonima",
-      "Non è richiesta alcuna dichiarazione fiscale"
+      "Il dollaro si è apprezzato del dieci per cento rispetto alla moneta unica europea nel periodo.",
+      "Occorrono 1,10 euro per acquistare 1 dollaro statunitense sul mercato dei cambi a pronti.",
+      "Il tasso di interesse della Federal Reserve è superiore dell'1,10% rispetto a quello della BCE.",
+      "Occorrono 1,10 dollari statunitensi per acquistare 1 euro (euro valuta base, dollaro valuta quotata)."
     ],
-    "correct": 1,
-    "exp": "Nel dichiarativo il cliente gestisce in proprio il calcolo fiscale riportando i dati nella dichiarazione annuale."
+    "correct": 3,
+    "exp": "EUR/USD = 1,10: 1 Euro (Base) = 1,10 Dollari (Quotata)."
   },
   {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Cosa prevede la \"Riforma Dini\" (L. 335/1995) nel sistema pensionistico pubblico italiano?",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "In una posizione di 'Covered Call' (acquisto del sottostante e vendita di un'opzione Call out-of-the-money):",
     "options": [
-      "L'obbligo per tutti i cittadini di investire in criptovalute",
-      "Il passaggio dal sistema retributivo al sistema contributivo (la pensione dipende dai contributi effettivamente versati e capitalizzati)",
-      "La cancellazione di tutti i fondi pensione integrativi",
-      "Il calcolo della pensione basato solo sull'ultimo stipendio percepito"
-    ],
-    "correct": 1,
-    "exp": "Il sistema contributivo collega l'assegno pensionistico al montante contributivo accumulato rivalutato al PIL e moltiplicato per i coefficienti di trasformazione."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "La R.I.T.A. (Rendita Integrativa Temporanea Anticipata) consente al lavoratore di:",
-    "options": [
-      "Ricevere un prestito a fondo perduto dallo Stato",
-      "Riscattare il fondo pensione solo dopo il compimento degli 85 anni",
-      "Erogare in anticipo il capitale accumulato nel fondo pensione per accompagnarlo al pensionamento fino a 5 o 10 anni prima dei requisiti di vecchiaia",
-      "Pagare un mutuo ipotecario senza interessi bancari"
-    ],
-    "correct": 2,
-    "exp": "La RITA è un anticipo previdenziale a tassazione agevolata per chi cessa l'attività lavorativa in prossimità della pensione."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Nei fondi pensione, l'anticipazione per \"Acquisto della prima casa di abitazione per sé o per i figli\" è consentita:",
-    "options": [
-      "Fino al 75% della posizione maturata dopo almeno 8 anni di iscrizione al fondo (con ritenuta del 23%)",
-      "Esclusivamente per acquisto di immobili commerciali all'estero",
-      "Solo fino al 10% dell'importo versato",
-      "Fin dal primo giorno di iscrizione senza alcun limite"
+      "L'investitore incassa il premio riducendo il prezzo di carico ma rinuncia a rialzi oltre lo strike.",
+      "Si assume una posizione ribassista pura che trae profitto solo da violenti crolli delle quotazioni.",
+      "L'investitore elimina totalmente qualsiasi rischio di perdita in caso di crollo a zero del sottostante.",
+      "La posizione genera un rendimento infinito qualora il prezzo del titolo azionario salga del 100%."
     ],
     "correct": 0,
-    "exp": "Dopo 8 anni di anzianità nel sistema previdenziale è possibile richiedere fino al 75% per acquisto o ristrutturazione prima casa."
+    "exp": "Covered Call: Long Stock + Short Call. Incassa il premio (yield enhancement), ma cappa il guadagno a strike."
   },
   {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Il TFR (Trattamento di Fine Rapporto) destinato alla previdenza complementare:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Cosa rappresenta il 'Delta' (Δ) di un'opzione finanziaria?",
     "options": [
-      "Subisce un prelievo forzoso immediato del 50%",
-      "Non può mai essere trasferito in un fondo pensione aperto",
-      "Non è soggetto alla tassazione ordinaria al momento del versamento e beneficia della tassazione agevolata (15% - 9%) all'erogazione finale",
-      "Viene accreditato solo a favore del datore di lavoro"
-    ],
-    "correct": 2,
-    "exp": "Conferire il TFR al fondo pensione evita la tassazione separata IRPEF e garantisce le aliquote ridotte finali."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Nelle polizze vita Ramo I (Gestioni Separate), la garanzia di impignorabilità e insequestrabilità (art. 1923 c.c.):",
-    "options": [
-      "Non esiste nell'ordinamento giuridico italiano",
-      "Protegge le somme dovute dall'assicuratore al beneficiario dalle azioni esecutive dei creditori del contraente (salvi casi di dolo o revocatoria fallimentare)",
-      "Vale solo per polizze con premi superiori a 10 milioni di euro",
-      "Si applica solo alle auto aziendali"
+      "La perdita di valore temporale che l'opzione subisce con il passare di ogni singolo giorno (Theta).",
+      "La variazione attesa del prezzo dell'opzione a fronte di una variazione unitaria del prezzo del sottostante.",
+      "La sensibilità del prezzo dell'opzione rispetto alle variazioni della volatilità implicita (Vega).",
+      "Il tasso di variazione del rendimento cedolare distribuito dal titolo azionario sottostante."
     ],
     "correct": 1,
-    "exp": "L'art. 1923 c.c. stabilisce la protezione delle polizze vita caso morte da pignoramenti e sequestri a tutela del risparmio previdenziale."
+    "exp": "Delta = d(Prezzo Opzione) / d(Prezzo Sottostante). Varia da 0 a 1 per Call, da -1 a 0 per Put."
   },
   {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Le polizze \"Multiramo\" combinano all'interno di un unico contratto:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Un'obbligazione 'Subordinata Tier 1' (Additional Tier 1 - AT1 / CoCo Bond):",
     "options": [
-      "Un conto corrente postale e un fondo speculativo estero",
-      "Solo investimenti in valute virtuali non regolamentate",
-      "Una componente di Ramo I (Gestione Separata difensiva) e una componente di Ramo III (Fondi Unit-Linked per cogliere opportunità di mercato)",
-      "Una polizza RCA per veicoli e un mutuo a tasso fisso"
+      "È garantita dal Fondo Interbancario di Tutela dei Depositi per qualsiasi perdita di capitale nominale.",
+      "Non può mai subire perdite di valore nominale in quanto classificata come debito senior non garantito.",
+      "Può prevedere la cancellazione delle cedole o la conversione in azioni al verificarsi di trigger patrimoniali.",
+      "Ha priorità assoluta di rimborso rispetto a tutti i depositi e a tutti i titoli di Stato in portafoglio."
     ],
     "correct": 2,
-    "exp": "Le multiramo offrono flessibilità unendo la stabilità del Ramo I alle potenzialità di rendimento dei fondi Unit-Linked di Ramo III."
+    "exp": "I CoCo Bond (AT1) sono strumenti ibridi di capitale: assorbono perdite con svalutazione o conversione in equity."
   },
   {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Nel Regolamento europeo sulla Tassonomia (Reg. UE 2020/852), un'attività economica è definita ecosostenibile se:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Il 'Corso Secco' (Clean Price) di un'obbligazione corrisponde a:",
     "options": [
-      "Contribuisce in modo sostanziale ad almeno uno dei 6 obiettivi ambientali senza arrecare danno significativo agli altri (principio DNSH)",
-      "Utilizza esclusivamente materiale cartaceo in ufficio",
-      "Garantisce un utile operativo superiore al 30% all'anno",
-      "Non assume dipendenti con contratti a termine"
+      "Il prezzo del titolo calcolato al netto del rateo di interesse maturato dall'ultima cedola.",
+      "Il valore nominale di rimborso a scadenza maggiorato dell'imposta sostitutiva sulle plusvalenze.",
+      "Il prezzo di emissione sul mercato primario decurtato delle commissioni di collocamento bancarie.",
+      "Il prezzo complessivo effettivamente pagato dall'acquirente comprensivo del rateo cedolare (Tel Quel)."
     ],
     "correct": 0,
-    "exp": "La Tassonomia UE si basa sul principio DNSH (\"Do No Significant Harm\") a salvaguardia di clima, biodiversità e risorse idriche."
+    "exp": "Corso Secco = Prezzo quotato senza rateo. Prezzo Tel Quel (Dirty Price) = Corso Secco + Rateo maturato."
   },
   {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Cosa indica il fenomeno del \"Greenwashing\" nella finanza?",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "La vendita allo scoperto (Short Selling) di azioni consente di ottenere un profitto quando:",
     "options": [
-      "La stampa dei prospetti informativi con inchiostro vegetale",
-      "La pratica ingannevole di presentare come ecologici e sostenibili prodotti o strategie che in realtà non rispettano autentici criteri ambientali",
-      "L'obbligo di acquistare solo titoli di Stato verdi",
-      "La pulizia periodica degli impianti fotovoltaici"
-    ],
-    "correct": 1,
-    "exp": "Il Greenwashing è la falsa dichiarazione di sostenibilità per attrarre investitori sensibili ai fattori ambientali."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "I PAI (Principal Adverse Impacts) previsti dalla normativa SFDR rappresentano:",
-    "options": [
-      "Le commissioni massime applicate dai gestori patrimoniali",
-      "I principali impatti negativi che le decisioni di investimento producono sui fattori di sostenibilità ambientale e sociale",
-      "I tassi di interesse minimi garantiti dai conti deposito",
-      "Le perdite economiche subite dagli investitori nelle giornate di borsa negativa"
-    ],
-    "correct": 1,
-    "exp": "Gli intermediari devono monitorare e dichiarare come considerano i PAI (emissioni gas serra, rifiuti pericolosi, diritti umani)."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Qual è la caratteristica di un fondo sostenibile \"Articolo 9 SFDR\" (Dark Green)?",
-    "options": [
-      "È escluso dall'applicazione di qualsiasi normativa europea di trasparenza",
-      "Non può essere venduto ai risparmiatori residenti in Italia",
-      "Ha come obiettivo vincolante e prioritario un investimento specificamente sostenibile e misurabile (es. riduzione emissioni carboniche)",
-      "Investe solo in aziende che operano nel settore del tabacco o armi"
+      "La società emittente delibera un aumento di capitale a titolo gratuito con emissione di warrant.",
+      "Il prezzo dell'azione registra un forte rialzo superando i massimi storici dei precedenti cinque anni.",
+      "Il prezzo del titolo azionario diminuisce sul mercato rispetto al prezzo di vendita iniziale.",
+      "I tassi ufficiali di sconto della Banca Centrale Europea vengono aumentati di cinquanta punti base."
     ],
     "correct": 2,
-    "exp": "I fondi Art. 9 sono il livello più elevato di sostenibilità, con obiettivi d'impatto ESG rigorosamente quantificati."
+    "exp": "Short selling: vendere a pronti titoli presi a prestito per riacquistarli a prezzo inferiore (profitto sul ribasso)."
   },
   {
-    "category": "EIP • Previdenza & ESG",
-    "q": "In tema di pianificazione successoria, il capitale liquidato ai beneficiari designati di una polizza vita caso morte:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Nel mercato monetario, il tasso 'Euribor' (Euro Interbank Offered Rate) rappresenta:",
     "options": [
-      "Può essere liquidato solo dopo 10 anni dalla data del decesso",
-      "Viene ripartito obbligatoriamente solo tra i creditori del defunto",
-      "Non rientra nell'asse ereditario ed è totalmente esente dalle imposte sulle successioni e sui redditi IRPEF",
-      "È soggetto a una tassa di successione fissa del 30%"
-    ],
-    "correct": 2,
-    "exp": "L'indennizzo caso morte è iure proprio del beneficiario: è esente da imposte di successione ed escluso dall'asse ereditario."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "La \"Designazione del Beneficiario\" in una polizza vita:",
-    "options": [
-      "Deve essere obbligatoriamente un parente entro il primo grado",
-      "È valida solo se approvata dal tribunale dei minori",
-      "È irrevocabile e non può mai essere modificata dopo la firma",
-      "Può essere effettuata nel contratto o con testamento ed è sempre revocabile o modificabile dal contraente fino al momento del decesso"
-    ],
-    "correct": 3,
-    "exp": "Il contraente può cambiare o revocare il beneficiario in qualsiasi momento per iscritto o per via testamentaria (art. 1921 c.c.)."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Il \"Gap Previdenziale\" (tasso di sostituzione) esprime:",
-    "options": [
-      "Il tempo di attesa per l'apertura di un conto titoli",
-      "Il costo annuo di tenuta conto della banca",
-      "La distanza in chilometri dalla sede INPS più vicina",
-      "La differenza percentuale tra l'ultimo reddito da lavoro percepito e il primo assegno di pensione pubblica erogato"
-    ],
-    "correct": 3,
-    "exp": "Il tasso di sostituzione indica quale percentuale dell'ultimo stipendio sarà coperta dalla pensione INPS; il gap misura il dislivello."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Nel questionario MiFID II aggiornato, la valutazione delle \"Preferenze di Sostenibilità\" (ESG) serve a:",
-    "options": [
-      "Escludere i clienti over 60 dagli investimenti finanziari",
-      "Verificare se e in quale misura il cliente desidera che i propri investimenti integrino criteri di sostenibilità ambientale o sociale",
-      "Obbligare il cliente a donare parte dei rendimenti a enti benefici",
-      "Imporre l'acquisto di sole auto elettriche aziendali"
-    ],
-    "correct": 1,
-    "exp": "Dall'agosto 2022 la MiFID II impone di raccogliere obbligatoriamente le preferenze ESG dei clienti nella profilatura."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "I \"Green Bond\" (Obbligazioni Verdi) sono titoli di debito i cui proventi sono vincolati a:",
-    "options": [
-      "Coprire i debiti tributari scaduti dell'azienda",
-      "Finanziare o rifinanziare esclusivamente progetti con benefici ambientali certificati (es. energie rinnovabili, efficienza idrica)",
-      "Pagare i dividendi agli azionisti di maggioranza",
-      "Finanziare l'acquisto di combustibili da centrali a carbone"
-    ],
-    "correct": 1,
-    "exp": "I Green Bond rispettano i Green Bond Principles (ICMA) e destinano il 100% dei fondi raccolti a progetti ecologici certificati."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Cosa prevede la \"Clausola di Esclusione\" (Negative Screening) nelle strategie di investimento etico?",
-    "options": [
-      "L'esclusione dei clienti che hanno meno di 10.000 euro di patrimonio",
-      "L'esclusione preventiva dall'universo investibile di società o settori controversi (es. armi, tabacco, pornografia, gioco d'azzardo)",
-      "L'obbligo di acquistare solo azioni quotate a Wall Street",
-      "Il divieto di vendere titoli obbligazionari durante i mesi estivi"
-    ],
-    "correct": 1,
-    "exp": "Il Negative Screening (o filtro di esclusione) elimina a monte i settori contrari ai principi etici o alle convenzioni internazionali."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "La strategia ESG \"Best in Class\" consiste nel:",
-    "options": [
-      "Investire unicamente in aziende nate da meno di 1 anno",
-      "Premiare solo le banche con il maggior numero di sportelli fisici",
-      "Comprare solo ed esclusivamente le azioni più costose del listino",
-      "Selezionare all'interno di ogni singolo settore economico le aziende con i punteggi e le pratiche ESG più virtuosi"
-    ],
-    "correct": 3,
-    "exp": "L'approccio Best in Class premia i leader di sostenibilità in ogni settore industriale incentivando il miglioramento complessivo."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "I PIP (Piani Individuali Pensionistici) sono forme di previdenza complementare attuate mediante:",
-    "options": [
-      "Contratti di locazione immobiliare commerciale",
-      "Contratti di assicurazione sulla vita di ramo I o di ramo III istituiti da compagnie di assicurazione",
-      "Fondi comuni speculativi riservati ad hedge fund",
-      "Semplici libretti di risparmio bancari al portatore"
-    ],
-    "correct": 1,
-    "exp": "I PIP sono fondi pensione individuali istituiti da compagnie assicurative vigilati dalla COVIP."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Qual è l'autorità pubblica italiana che vigila sul corretto funzionamento dei Fondi Pensione?",
-    "options": [
-      "La CONSOB",
-      "L'Agenzia delle Dogane e dei Monopoli",
-      "L'ISTAT",
-      "La COVIP (Commissione di vigilanza sui fondi pensione)"
-    ],
-    "correct": 3,
-    "exp": "La COVIP garantisce la trasparenza, correttezza e sana gestione delle forme pensionistiche complementari in Italia."
-  },
-  {
-    "category": "EIP • Previdenza & ESG",
-    "q": "Il principio di \"Good Governance\" nei fattori ESG valuta:",
-    "options": [
-      "Il tasso di cambio tra valute estere",
-      "La quantità di plastica utilizzata per gli imballaggi",
-      "Solo le condizioni meteorologiche nei paesi in cui opera la società",
-      "La trasparenza del CdA, l'indipendenza degli amministratori, la remunerazione dei manager e i diritti dei soci di minoranza"
-    ],
-    "correct": 3,
-    "exp": "La \"G\" di Governance verifica la correttezza della governance societaria, la lotta alla corruzione e la tutela di tutti gli azionisti."
-  },
-  {
-    "category": "EIP • Analisi Finanziaria",
-    "q": "Cosa esprime il multiplo P/E (Price to Earnings) di un'azione quotata?",
-    "options": [
-      "Il rapporto tra i debiti bancari totali e il patrimonio netto",
-      "Il rapporto tra il prezzo di mercato dell'azione e l'utile netto per azione conseguito dalla società",
-      "Il tasso di interesse fisso nominale",
-      "La percentuale di dividendo incassata mensilmente"
-    ],
-    "correct": 1,
-    "exp": "Il P/E indica quante volte l'utile annuo l'investitore è disposto a pagare per acquistare l'azione (multiplo di valutazione fondamentale)."
-  },
-  {
-    "category": "EIP • Analisi Finanziaria",
-    "q": "In analisi tecnica, cosa indica un livello di \"Supporto\"?",
-    "options": [
-      "La commissione minima trattenuta dalla banca per l'ordine",
-      "Un livello di prezzo in corrispondenza del quale la domanda di acquisto è storicamente abbastanza forte da arrestare un trend ribassista",
-      "Il tasso di inflazione medio registrato nell'eurozona",
-      "Il prezzo massimo storico oltre il quale il titolo crolla sempre"
-    ],
-    "correct": 1,
-    "exp": "Il supporto è una soglia di prezzo in cui la concentrazione di ordini in acquisto blocca la discesa dei prezzi (al contrario della resistenza)."
-  },
-  {
-    "category": "EIP • Analisi Finanziaria",
-    "q": "In analisi tecnica, cosa indica una \"Media Mobile Semplice (SMA)\" a 200 giorni?",
-    "options": [
-      "Il volume totale delle transazioni effettuate a Piazza Affari",
-      "La percentuale di azioni possedute dagli amministratori",
-      "La media aritmetica dei prezzi di chiusura degli ultimi 200 giorni, utile per individuare la direzione del trend primario di lungo termine",
-      "Il rendimento percentuale netto esente da tasse"
-    ],
-    "correct": 2,
-    "exp": "La media mobile a 200 giorni smussa le oscillazioni giornaliere e definisce il trend di lungo periodo di un asset."
-  },
-  {
-    "category": "EIP • Banche & Politica Monetaria",
-    "q": "Qual è il \"Tasso sui Depositi presso la Banca Centrale\" (DFR - Deposit Facility Rate)?",
-    "options": [
-      "L'imposta sul conto corrente bancario per somme sopra i 100.000€",
-      "Il rendimento cedolare fisso dei titoli azionari bancari",
-      "Il tasso applicato sui mutui prima casa per giovani under 36",
-      "Il tasso di interesse che le banche commerciali ricevono per depositare la loro liquidità in eccesso overnight presso la BCE"
-    ],
-    "correct": 3,
-    "exp": "Il tasso sui depositi (DFR) è il principale tasso guida della politica monetaria della BCE per orientare i tassi interbancari di mercato a breve."
-  },
-  {
-    "category": "EIP • Banche & Politica Monetaria",
-    "q": "Cosa si intende per \"Forward Guidance\" della Banca Centrale Europea?",
-    "options": [
-      "La vendita forzata delle riserve auree dello Stato",
-      "L'obbligo per le banche di erogare prestiti a fondo perduto",
-      "La svalutazione obbligatoria delle banconote in circolazione",
-      "La comunicazione preventiva e trasparente sulle future intenzioni di politica monetaria e traiettoria dei tassi di interesse"
-    ],
-    "correct": 3,
-    "exp": "La Forward Guidance orienta le aspettative dei mercati finanziari comunicando in anticipo la futura direzione dei tassi."
-  },
-  {
-    "category": "EIP • Strumenti Monetari",
-    "q": "Cosa caratterizza un'operazione di \"Pronti contro Termine\" (PCT) con la banca?",
-    "options": [
-      "Un acquisto di azioni speculative ad altissima leva finanziaria",
-      "Un bonifico bancario istantaneo privo di commissioni",
-      "Un contratto con cui un cliente acquista a pronti dei titoli e la banca si impegna a riacquistarli a termine a un prezzo prefissato maggiorato degli interessi",
-      "Un finanziamento a fondo perduto per acquisto prima casa"
-    ],
-    "correct": 2,
-    "exp": "Il PCT è un impiego di liquidità a breve termine (1-6 mesi) a basso rischio garantito da un sottostante obbligazionario."
-  },
-  {
-    "category": "EIP • Strumenti Monetari",
-    "q": "I Certificati di Deposito (CD) bancari sono:",
-    "options": [
-      "Polizze assicurative sanitarie integrative",
-      "Fatture commerciali emesse tra imprese fornitrici",
-      "Titoli di credito a breve o medio termine emessi da una banca che vincolano una somma a un tasso fisso o variabile per una durata prestabilita",
-      "Quote di fondi speculativi esteri non armonizzati"
-    ],
-    "correct": 2,
-    "exp": "I CD sono strumenti di raccolta bancaria nominativi con scadenza da pochi mesi a qualche anno con rendimento certo."
-  },
-  {
-    "category": "EIP • Forex & Valute",
-    "q": "In un contratto di compravendita valute a termine (Forex Forward):",
-    "options": [
-      "La valuta estera viene eliminata dal mercato monetario",
-      "Il cambio avviene istantaneamente entro 2 giorni lavorativi (Tasso Spot)",
-      "Le parti non pagano alcuna commissione bancaria",
-      "Le parti si impegnano a scambiarsi due valute a una data futura a un tasso di cambio prefissato oggi, bloccando il rischio di oscillazione valutaria"
-    ],
-    "correct": 3,
-    "exp": "I contratti Forward Forex consentono alle aziende e agli investitori di coprirsi integralmente contro il rischio di cambio futuro."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Un'obbligazione con clausola \"Callable\" attribuisce:",
-    "options": [
-      "All'investitore il diritto di pretendere il rimborso anticipato a suo piacimento (Puttable)",
-      "All'emittente la facoltà di rimborsare anticipatamente il prestito prima della scadenza naturale (tipicamente quando i tassi di mercato scendono)",
-      "Agli azionisti il raddoppio automatico del dividendo",
-      "Alla banca la proprietà gratuita delle quote aziendali"
-    ],
-    "correct": 1,
-    "exp": "L'emittente richiama (call) l'obbligazione se i tassi scendono per rifinanziarsi a costi inferiori: per questo offre un rendimento iniziale più alto."
-  },
-  {
-    "category": "EIP • Strumenti Finanziari",
-    "q": "Un'obbligazione con clausola \"Puttable\" attribuisce:",
-    "options": [
-      "All'investitore il diritto di richiedere all'emittente il rimborso anticipato del capitale a date prestabilite",
-      "Alla banca la facoltà di trasformare il titolo in carta prepagata",
-      "Al cliente l'obbligo di versare somme aggiuntive ogni anno",
-      "All'emittente la facoltà di cancellare il debito senza pagare"
+      "Il tasso medio a cui primari istituti bancari europei si scambiano depositi interbancari non garantiti.",
+      "Il rendimento minimo garantito sui conti di deposito postali e sui buoni fruttiferi dello Stato.",
+      "Il tasso di cambio ufficiale tra la moneta unica europea e il paniere delle principali valute mondiali.",
+      "Il tasso ufficiale al quale la Banca Centrale Europea finanzia le imprese industriali private a lungo termine."
     ],
     "correct": 0,
-    "exp": "Le obbligazioni Puttable tutelano l'investitore contro il rialzo dei tassi consentendogli di uscire anticipatamente alla pari."
+    "exp": "Euribor: tasso interbancario lettera non garantito per scadenze da 1 settimana a 12 mesi nell'area Euro."
   },
   {
-    "category": "EIP • Portafoglio & Strategia",
-    "q": "Qual è la differenza fondamentale tra Asset Allocation Strategica (SAA) e Asset Allocation Tattica (TAA)?",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Il tasso '€STR' (Euro Short-Term Rate) calcolato dalla BCE misura:",
     "options": [
-      "La strategica riguarda solo i titoli di Stato; la tattica solo i conti deposito",
-      "Non vi è alcuna differenza operativa tra i due concetti",
-      "L'asset allocation strategica definisce i pesi ottimali di lungo periodo coerenti con il profilo; la tattica introduce scostamenti temporanei di breve termine per sfruttare opportunità",
-      "La tattica non consente mai di investire in azioni quotate"
-    ],
-    "correct": 2,
-    "exp": "La SAA è la rotta di lungo termine (es. 60% azionario, 40% obbligazionario); la TAA attua piccoli scostamenti tattici di breve."
-  },
-  {
-    "category": "EIP • Finanza Comportamentale",
-    "q": "Il bias cognitivo dell'\"Overconfidence\" (Eccesso di Fiducia) induce l'investitore a:",
-    "options": [
-      "Acquistare solo titoli garantiti dal debito sovrano",
-      "Sopravvalutare le proprie capacità e conoscenze finanziarie, sottostimando i rischi e aumentando eccessivamente la frequenza delle operazioni (overtrading)",
-      "Rifiutarsi categoricamente di investire in qualsiasi strumento finanziario",
-      "Accettare passivamente i consigli di qualsiasi conoscente"
+      "Il rendimento annuo dei Titoli di Stato a scadenza trentennale emessi dalla Repubblica Federale Tedesca.",
+      "Il costo del denaro sui prestiti a brevissimo termine (overnight) non garantiti tra banche nell'Eurozona.",
+      "Il tasso di inflazione medio armonizzato per i beni alimentari ed energetici registrato dall'Eurostat.",
+      "Il tasso fisso applicato sui contratti di mutuo ipotecario residenziale stipulati da giovani under 36."
     ],
     "correct": 1,
-    "exp": "L'overconfidence porta a credere di poter prevedere il mercato (\"timing the market\"), causando costi elevati e perdite."
+    "exp": "€STR: tasso overnight calcolato dalla BCE su transazioni effettive wholesale non garantite (sostituto di EONIA)."
   },
   {
-    "category": "EIP • Finanza Comportamentale",
-    "q": "L'effetto gregge (Herding Behavior) nei mercati finanziari consiste nel:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "Un certificato d'investimento 'Benchmark' (a replica lineare 1:1 privo di leva):",
     "options": [
-      "Diversificare il portafoglio su oltre 1.000 titoli azionari globali",
-      "Investire esclusivamente in aziende del settore dell'allevamento ovino",
-      "Seguire acriticamente le scelte e le masse di altri investitori (comprando sui massimi e vendendo sui minimi in preda al panico)",
-      "Compilare con regolarità il questionario di adeguatezza MiFID"
+      "Replica linearmente l'andamento del sottostante senza protezione del capitale né barriere protettive.",
+      "Garantisce sempre un rendimento minimo del 5% annuo anche in caso di crollo del mercato azionario.",
+      "Rimborsa il capitale solo se tutte le azioni del paniere rimangono sopra lo strike iniziale a scadenza.",
+      "Moltiplica per tre la performance giornaliera dell'indice sottostante applicando una leva dinamica."
     ],
-    "correct": 2,
-    "exp": "L'herding behavior alimenta bolle speculative (FOMO - Fear of Missing Out) e vendite irrazionali dettate dal panico collettivo."
+    "correct": 0,
+    "exp": "Certificati Benchmark (Classe A ACEPI): strumenti a replica lineare 1:1 dell'attività sottostante senza cap né floor."
   },
   {
-    "category": "EIP • Finanza Comportamentale",
-    "q": "L'effetto \"Anchoring\" (Ancoraggio mentale) si manifesta quando l'investitore:",
+    "category": "Modulo 2: Strumenti Finanziari & Derivati",
+    "q": "In caso di liquidazione di una società emittente, la gerarchia di rimborso (Seniority) prevede che:",
     "options": [
-      "Investe solo in titoli del settore marittimo o nautico",
-      "Pretende rendimenti certi al 100% senza alcuna oscillazione",
-      "Blocca il proprio denaro in una cassetta di sicurezza bancaria",
-      "Resta eccessivamente ancorato al prezzo di acquisto iniziale di un titolo, rifiutandosi di venderlo in perdita per motivi psicologici"
+      "Gli azionisti ordinari abbiano priorità assoluta rispetto a tutti i titolari di obbligazioni bancarie.",
+      "I creditori privilegiati e obbligazionisti senior siano rimborsati prima dei subordinati e degli azionisti.",
+      "Tutti i creditori ricevano la medesima percentuale indipendentemente dalla natura del contratto firmato.",
+      "I titolari di obbligazioni subordinate siano rimborsati prima dei titolari di conti correnti operativi."
+    ],
+    "correct": 1,
+    "exp": "Gerarchia: Crediti senior/privilegiati -> Subordinati (Tier 2, Tier 1) -> Azioni di risparmio/privilegiate -> Azioni ordinarie."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "La diversificazione secondo Markowitz riduce la varianza complessiva del portafoglio al massimo quando:",
+    "options": [
+      "Il coefficiente di correlazione (ρ) tra i titoli è pari a -1 (correlazione negativa perfetta).",
+      "I titoli appartengono al medesimo settore industriale e presentano identico valore di capitalizzazione.",
+      "Tutti gli strumenti hanno un coefficiente Beta superiore a 2 rispetto all'indice azionario globale.",
+      "Il coefficiente di correlazione tra tutte le attività finanziarie è esattamente pari a +1."
+    ],
+    "correct": 0,
+    "exp": "Con rho = -1 la riduzione della varianza è massima (è possibile annullare il rischio a parità di rendimento)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "La diversificazione internazionale e settoriale di un portafoglio azionario consente di:",
+    "options": [
+      "Azzerare completamente il rischio sistematico di mercato eliminando qualsiasi fluttuazione dei prezzi.",
+      "Eliminare il rischio di cambio sulle valute estere senza necessità di stipulare contratti di copertura.",
+      "Garantire un rendimento composto positivo annuale indipendente dall'andamento dell'economia mondiale.",
+      "Eliminare quasi totalmente il rischio specifico (non sistematico) lasciando solo il rischio di mercato."
     ],
     "correct": 3,
-    "exp": "L'ancoraggio al prezzo di carico impedisce scelte razionali di ribilanciamento o di stop-loss quando i fondamentali cambiano."
+    "exp": "La diversificazione riduce il rischio specifico (idiosincratico), ma non può cancellare il rischio sistematico (Beta)."
   },
   {
-    "category": "EIP • Portafoglio & Rischio",
-    "q": "Cosa stabilisce la \"Regola del 72\" nella matematica finanziaria?",
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "L'indice di Sharpe (Sharpe Ratio) misura l'efficienza di un portafoglio calcolando:",
     "options": [
-      "L'aliquota fiscale applicata sulle polizze vita estere",
-      "Il numero minimo di titoli azionari da inserire in un fondo comune",
-      "Una regola rapida per stimare gli anni necessari a raddoppiare un capitale: Anni ≈ 72 / Tasso di interesse percentuale annuo",
-      "L'età massima per poter sottoscrivere un prestito chirografario"
+      "L'extra-rendimento rispetto al tasso privo di rischio rapportato alla deviazione standard totale.",
+      "La percentuale di operazioni chiuse in profitto dal gestore rispetto al totale delle transazioni.",
+      "La differenza tra il rendimento del fondo comune e il rendimento medio del settore immobiliare.",
+      "Il rendimento assoluto diviso per il coefficiente Beta calcolato rispetto al mercato di riferimento."
+    ],
+    "correct": 0,
+    "exp": "Sharpe Ratio = (Rp - Rf) / sigma_p (rapporta l'extra-rendimento al rischio totale/volatilità)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "L'indice di Treynor (Treynor Ratio) si differenzia dallo Sharpe Ratio perché:",
+    "options": [
+      "Non tiene conto del tasso privo di rischio nella determinazione del premio di rendimento conseguito.",
+      "Utilizza come misura di rischio la semivarianza dei soli rendimenti negativi registrati (Downside Risk).",
+      "Rapporta l'extra-rendimento al rischio sistematico misurato dal Beta anziché alla volatilità totale.",
+      "È applicabile esclusivamente ai titoli obbligazionari a tasso fisso con scadenza inferiore a due anni."
     ],
     "correct": 2,
-    "exp": "Es. con un rendimento del 6% annuo composto, il capitale raddoppia in circa 72 / 6 = 12 anni."
+    "exp": "Treynor Ratio = (Rp - Rf) / Beta_p (rapporta l'extra-rendimento al solo rischio sistematico)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Un titolo azionario con Beta (β) pari a 0,70 si qualifica come:",
+    "options": [
+      "Un titolo perfettamente decorrelato che si muove sempre in direzione contraria all'indice di borsa.",
+      "Un titolo difensivo, meno volatile del mercato (se il mercato varia dell'1%, il titolo varia dello 0,70%).",
+      "Un titolo speculativo ad altissimo rischio che amplifica del settanta per cento i ribassi di borsa.",
+      "Un titolo che garantisce una rivalutazione monetaria costante del settanta per cento in cinque anni."
+    ],
+    "correct": 1,
+    "exp": "Beta < 1: titolo difensivo (meno reattivo delle oscillazioni dell'indice di mercato)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "L'Alpha di Jensen (Jensen's Alpha) positivo indica che il gestore:",
+    "options": [
+      "Ha ottenuto un rendimento inferiore a quello di un investimento privo di rischio a breve termine.",
+      "Ha generato un extra-rendimento superiore a quello teorico previsto dal CAPM dato il rischio assunto.",
+      "Ha aumentato il turnover di portafoglio generando commissioni di negoziazione per la banca.",
+      "Ha replicato passivamente il benchmark di riferimento senza commettere errori di campionamento."
+    ],
+    "correct": 1,
+    "exp": "Alpha > 0 indica che il gestore attivo ha sovraperformato il rendimento atteso dal modello CAPM."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "La Security Market Line (SML) nel Capital Asset Pricing Model (CAPM) esprime la relazione tra:",
+    "options": [
+      "Il tasso di inflazione programmato e il livello dei tassi a lungo termine stabiliti dalla banca centrale.",
+      "Il rendimento atteso di un singolo titolo o portafoglio e il suo rischio sistematico misurato dal Beta.",
+      "La volatilità totale di un portafoglio efficiente e il suo orizzonte temporale di detenzione medio.",
+      "Il dividendo distribuito dalle società quotate e il valore del patrimonio netto contabile aziendale."
+    ],
+    "correct": 1,
+    "exp": "SML: E(Ri) = Rf + Beta * [E(Rm) - Rf]. Lega rendimento atteso e rischio sistematico (Beta)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "L'Information Ratio di un fondo a gestione attiva misura:",
+    "options": [
+      "Il rendimento lordo realizzato diviso per il tasso di inflazione ufficiale calcolato dall'Istat.",
+      "Il rapporto tra l'extra-rendimento rispetto al benchmark e la Tracking Error Volatility (TEV).",
+      "Il costo totale annuo trattenuto dalla società di gestione rispetto alla media dei fondi concorrenti.",
+      "Il numero di report finanziari inviati ai clienti rispetto alle richieste di chiarimento pervenute."
+    ],
+    "correct": 1,
+    "exp": "Information Ratio = (R_fondo - R_bench) / TEV. Misura l'efficienza della gestione attiva per unità di rischio attivo."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Il Maximum Drawdown di un fondo comune quantifica:",
+    "options": [
+      "Il guadagno percentuale massimo ottenuto dal miglior titolo presente nel portafoglio di gestione.",
+      "Il numero massimo di giorni lavorativi necessari per eseguire il riscatto totale delle quote del fondo.",
+      "La massima perdita percentuale registrata tra un picco massimo storico e il successivo punto di minimo.",
+      "La commissione massima di incentivo che la società di gestione può prelevare nell'anno solare."
+    ],
+    "correct": 2,
+    "exp": "Maximum Drawdown: misura la peggiore perdita cumulata subita dal portafoglio dal picco al fondo della discesa."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Nella Teoria di Portafoglio, l'introduzione di un'attività priva di rischio (Risk-Free Asset):",
+    "options": [
+      "Trasforma la frontiera efficiente curva in una retta tangente detta Capital Allocation Line (CAL).",
+      "Aumenta la volatilità di tutti i portafogli azionari a causa dell'effetto leva finanziaria implicito.",
+      "Rende impossibile qualsiasi combinazione di investimento per clienti con elevata propensione al rischio.",
+      "Costringe l'investitore a detenere esclusivamente titoli di debito sovrani a brevissima scadenza."
+    ],
+    "correct": 0,
+    "exp": "Con l'attività priva di rischio, la frontiera diventa la Capital Allocation Line (CAL), retta tangente al portafoglio di mercato."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Il fenomeno del 'Rebalancing' (ribilanciamento periodico) di portafoglio consiste in:",
+    "options": [
+      "Sostituire la totalità degli strumenti azionari con obbligazioni societarie ad alto rendimento (High Yield).",
+      "Ripristinare i pesi percentuali originari delle asset class alterati dalle diverse performance di mercato.",
+      "Vendere tutti i titoli in perdita alla fine dell'anno per azzerare l'imposta di bollo sugli estratti conto.",
+      "Aumentare costantemente la quota di liquidità fino a raggiungere il cento per cento del patrimonio totale."
+    ],
+    "correct": 1,
+    "exp": "Il ribilanciamento riporta il portafoglio ai pesi target definiti nell'Asset Allocation Strategica."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "In finanza comportamentale, l'effetto 'Avversione alle Perdite' (Loss Aversion) descritto da Kahneman e Tversky indica che:",
+    "options": [
+      "Il dolore psicologico di una perdita è circa doppio rispetto al piacere provato per un guadagno equivalente.",
+      "Gli investitori preferiscono vendere immediatamente i titoli in perdita conservando quelli in forte guadagno.",
+      "La decisione di investire è guidata unicamente dal calcolo razionale e oggettivo delle probabilità matematiche.",
+      "I risparmiatori anziani accettano livelli di rischio finanziario superiori rispetto ai giovani investitori."
+    ],
+    "correct": 0,
+    "exp": "Loss Aversion: la disutilità di una perdita è psicologicamente pari a circa 2-2.5 volte l'utilità di un pari guadagno."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Il 'Disposition Effect' (effetto disposizione) induce gli investitori a:",
+    "options": [
+      "Investire l'intero patrimonio mobiliare esclusivamente in titoli azionari del proprio paese di residenza.",
+      "Diversificare eccessivamente il portafoglio acquistando quote di centinaia di fondi comuni identici.",
+      "Vendere troppo presto i titoli in guadagno e mantenere troppo a lungo i titoli in perdita sperando nel recupero.",
+      "Delegare interamente le scelte di investimento a consulenti finanziari senza leggere i prospetti informativi."
+    ],
+    "correct": 2,
+    "exp": "Disposition Effect: propensione a liquidare i titoli vincenti (ride the winners) e trattenere quelli perdenti (hold losers)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "La distorsione comportamentale dell''Home Bias' consiste nella tendenza a:",
+    "options": [
+      "Ritenere che i tassi di interesse futuri saranno sempre identici alla media registrata negli ultimi dieci anni.",
+      "Custodire il proprio denaro contante presso la propria abitazione senza depositarlo in banca.",
+      "Sovrappesare sistematicamente gli investimenti in titoli del proprio paese domestico rispetto a quelli esteri.",
+      "Acquistare esclusivamente immobili residenziali rifiutando qualsiasi forma di investimento mobiliare."
+    ],
+    "correct": 2,
+    "exp": "Home Bias: preferenza distorta per titoli nazionali considerati erroneamente più familiari e meno rischiosi."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Il Time-Weighted Rate of Return (TWRR) è il metodo corretto per misurare:",
+    "options": [
+      "Il rendimento personale dell'investitore tenendo conto dell'esatto momento in cui ha versato denaro (MWRR).",
+      "L'abilità del gestore neutralizzando l'effetto distorsivo dei flussi di liquidità in entrata e uscita del cliente.",
+      "Il costo percentuale totale delle imposte fiscali pagate sulle plusvalenze realizzate nel corso dell'anno.",
+      "La velocità media con cui la banca depositaria esegue il regolamento delle compravendite azionarie."
+    ],
+    "correct": 1,
+    "exp": "Il TWRR scompone i sottoperiodi escludendo l'impatto dei versamenti/riscatti (usato per valutare il gestore)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Il Money-Weighted Rate of Return (MWRR / TIR) misura:",
+    "options": [
+      "Il rendimento effettivo conseguito dal cliente tenendo conto dell'importo e del timing dei flussi finanziari.",
+      "Il tasso medio di inflazione registrato nei singoli paesi in cui il fondo comune ha investito il capitale.",
+      "La performance pura della strategia del gestore prescindendo dai versamenti o riscatti effettuati dal cliente.",
+      "Il rapporto tra le commissioni di gestione annue e il patrimonio totale amministrato dall'intermediario."
+    ],
+    "correct": 0,
+    "exp": "Il MWRR è il TIR (Tasso Interno di Rendimento) del portafoglio: riflette le decisioni di timing e importi del cliente."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Cosa si intende per 'Smart Beta' o Factor Investing nelle strategie di gestione?",
+    "options": [
+      "Strategie basate su indici ponderati per fattori sistematici (es. Value, Momentum, Quality, Low Volatility).",
+      "La compravendita ad altissima frequenza (HFT) eseguita da algoritmi su valute non regolamentate.",
+      "L'utilizzo esclusivo di consulenti finanziari dotati di certificazioni professionali internazionali EFPA.",
+      "L'investimento in obbligazioni bancarie a tasso variabile con floor garantito e cap prefissato."
+    ],
+    "correct": 0,
+    "exp": "Smart Beta: combina gestione attiva e passiva ponderando i titoli per fattori noti (Value, Size, Momentum, Quality)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Nel modello di Black-Litterman per l'asset allocation, i rendimenti di equilibrio di mercato vengono integrati con:",
+    "options": [
+      "L'elenco dei dividendi distribuiti da tutte le società quotate nell'indice S&P 500 americano.",
+      "I dati storici sui tassi di cambio delle valute emergenti registrati negli ultimi cinquant'anni.",
+      "Il valore contabile di bilancio delle riserve auree custodite presso le banche centrali nazionali.",
+      "Le viste soggettive (views) dell'investitore o analista ponderate per il rispettivo livello di confidenza."
+    ],
+    "correct": 3,
+    "exp": "Black-Litterman combina i rendimenti di equilibrio di mercato (CAPM inverso) con le views dell'analista."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "La 'Duration Gap Analysis' utilizzata dagli istituti bancari serve a valutare:",
+    "options": [
+      "La quota di mercato detenuta dalla banca nel collocamento di polizze vita rispetto ai concorrenti.",
+      "La differenza percentuale tra il tasso di inflazione programmato e il tasso di rendimento dei depositi.",
+      "La sensibilità del valore economico del patrimonio netto bancario al variare dei tassi di interesse.",
+      "Il numero medio di giorni lavorativi necessari per erogare un mutuo ipotecario a una famiglia retail."
+    ],
+    "correct": 2,
+    "exp": "Duration Gap: misura il disallineamento temporale tra attivo e passivo bancario e l'esposizione al rischio tasso."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Il Sortino Ratio differisce dallo Sharpe Ratio poiché alla base del calcolo del rischio:",
+    "options": [
+      "Considera esclusivamente la volatilità dei rendimenti negativi (Downside Deviation / semivarianza).",
+      "Utilizza il Beta di mercato come unica variabile esplicativa della rischiosità dell'investimento.",
+      "Elimina il tasso privo di rischio e divide il rendimento per il coefficiente di correlazione settoriale.",
+      "Rapporta il guadagno totale alle commissioni di overperformance pagate dall'investitore al gestore."
+    ],
+    "correct": 0,
+    "exp": "Sortino Ratio = (Rp - Target) / Downside Deviation (penalizza solo la volatilità negativa/dannosa)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Un portafoglio composto da 2 titoli perfettamente decorrelati (ρ = 0) con pesi uguali e stessa volatilità (σ):",
+    "options": [
+      "Raddoppia la propria volatilità complessiva rispetto a quella dei singoli titoli che lo compongono.",
+      "Presenta una volatilità complessiva pari a σ diviso radice di 2 (circa il 30% in meno della singola volatilità).",
+      "Presenta una volatilità esattamente pari a zero azzerando completamente qualsiasi rischio di oscillazione.",
+      "Mantiene inalterata la volatilità che resta identica a quella di ciascuno dei due titoli presi singolarmente."
+    ],
+    "correct": 1,
+    "exp": "Con rho = 0 e pesi uguali: sigma_p = sigma / sqrt(2) ≈ 0,707 * sigma (riduzione del 29,3% del rischio)."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "L'analisi dello 'Stile di Gestione' (Style Analysis di William Sharpe) determina:",
+    "options": [
+      "La correttezza formale della documentazione legale depositata presso il registro delle imprese.",
+      "L'impatto dei costi pubblicitari sul valore della quota unitaria del fondo comune di investimento.",
+      "L'esposizione effettiva del fondo a diverse classi di attivo mediante regressione dei rendimenti storici.",
+      "Il livello di gradimento commerciale espresso dai clienti attraverso questionari di soddisfazione periodici."
+    ],
+    "correct": 2,
+    "exp": "La Returns-Based Style Analysis di Sharpe identifica la composizione effettiva del portafoglio tramite regressione su indici."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "In un piano di accumulo del capitale (PAC), l'investimento periodico costante di somme uguali (Dollar Cost Averaging):",
+    "options": [
+      "Consente di ottenere l'esenzione totale e permanente dall'imposta sostitutiva sulle plusvalenze del 26%.",
+      "Garantisce l'azzeramento del rischio di credito dell'emittente per l'intero periodo di versamento.",
+      "Impedisce al patrimonio di subire qualsiasi fluttuazione negativa durante le fasi ribassiste di mercato.",
+      "Permette di acquistare più quote quando i prezzi scendono e meno quote quando salgono, mediando il prezzo."
+    ],
+    "correct": 3,
+    "exp": "Il PAC sfrutta il Dollar Cost Averaging: acquista più quote a prezzi bassi e meno a prezzi alti, mediando il carico."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "La diversificazione è definita da Harry Markowitz come 'l'unico pasto gratis in finanza' perché:",
+    "options": [
+      "Consente di abbattere il rischio complessivo di portafoglio senza sacrificare il rendimento atteso atteso.",
+      "Permette di non pagare alcuna commissione di gestione agli intermediari e alle società prodotto.",
+      "Elimina la necessità di monitorare l'evoluzione dei mercati finanziari e le scelte dei gestori.",
+      "Assicura la rivalutazione automatica del capitale al tasso di inflazione reale per legge."
+    ],
+    "correct": 0,
+    "exp": "La diversificazione riduce la varianza (rischio) a parità di rendimento atteso ponderato."
+  },
+  {
+    "category": "Modulo 3: Gestione di Portafoglio & Valutazione",
+    "q": "Il 'Tracking Error' di un fondo indicizzato misura:",
+    "options": [
+      "L'importo delle commissioni di custodia applicate dalla banca depositaria per la tenuta del conto.",
+      "Il tempo necessario per eseguire la riconciliazione contabile delle operazioni di compravendita.",
+      "La differenza puntuale tra il rendimento registrato dal fondo e quello registrato dal benchmark.",
+      "La quota di titoli obbligazionari societari convertiti forzosamente in azioni dell'emittente."
+    ],
+    "correct": 2,
+    "exp": "Tracking Error = R_fondo - R_benchmark. La deviazione standard di tale differenza è la Tracking Error Volatility (TEV)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "L'aliquota di imposta sostitutiva applicata sugli interessi e plusvalenze dei Titoli di Stato italiani è:",
+    "options": [
+      "12,50%, applicata anche ai titoli governativi di paesi inclusi nella cosiddetta White List.",
+      "26,00%, identica all'aliquota ordinaria che colpisce azioni societarie, dividendi e derivati.",
+      "0,00%, essendo i titoli di debito pubblico totalmente esenti da qualsiasi imposizione fiscale.",
+      "20,00%, con possibilità di detrarre interamente le spese bancarie sostenute per la custodia."
+    ],
+    "correct": 0,
+    "exp": "I Titoli di Stato ed equiparati (White List) sono tassati con l'aliquota agevolata del 12,50% (anziché 26%)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Le minusvalenze da capital gain possono essere compensate fiscalmente:",
+    "options": [
+      "Senza alcun limite temporale di scadenza fino a totale esaurimento del credito di imposta maturato.",
+      "Con qualsiasi reddito da capitale, inclusi dividendi azionari e cedole di obbligazioni ordinarie.",
+      "Direttamente dall'imposta IRPEF dovuta sui redditi da lavoro dipendente o pensione di vecchiaia.",
+      "Esclusivamente con plusvalenze qualificate come 'Redditi Diversi' entro i successivi 4 anni solari."
+    ],
+    "correct": 3,
+    "exp": "Minusvalenze (Redditi Diversi) si compensano solo con plusvalenze (Redditi Diversi) entro i 4 anni successivi."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "I contributi versati a forme di previdenza complementare sono deducibili dal reddito IRPEF fino a:",
+    "options": [
+      "5.164,57 euro annui (compresi i contributi del datore di lavoro, con esclusione del TFR).",
+      "Un importo illimitato senza alcun tetto massimo prefissato dalla normativa tributaria vigente.",
+      "3.000,00 euro annui calcolati al lordo delle commissioni di caricamento e delle spese di iscrizione.",
+      "10.000,00 euro annui per i dipendenti del settore privato e fino a ventimila euro per i commercianti."
+    ],
+    "correct": 0,
+    "exp": "Plafond di deducibilità annuale per la previdenza complementare: 5.164,57€ (il TFR non concorre)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "La prestazione pensionistica complementare (rendita o capitale) è soggetta a ritenuta fiscale con aliquota:",
+    "options": [
+      "Ordinaria ad aliquota progressiva IRPEF applicata sullo scaglione di reddito più elevato del cliente.",
+      "Del 15%, riducibile dello 0,30% per ogni anno di iscrizione oltre il 15° fino a un minimo del 9%.",
+      "Fissa del ventisei per cento su tutto l'importo lordo liquidato comprensivo del capitale conferito.",
+      "Pari a zero per cento se la prestazione viene richiesta interamente sotto forma di rendita vitalizia."
+    ],
+    "correct": 1,
+    "exp": "Tassazione finale agevolata del 15%, che scende fino al 9% dopo 35 anni di anzianità (0,30% all'anno dal 16°)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Nel Regolamento europeo SFDR (2019/2088), i fondi d'investimento 'Articolo 9' (Dark Green):",
+    "options": [
+      "Promuovono caratteristiche ambientali e sociali generiche senza avere un target sostenibile dedicato (Art. 8).",
+      "Non integrano alcun tipo di fattore ESG nel processo di selezione dei titoli in portafoglio (Art. 6).",
+      "Investono esclusivamente in titoli di Stato di paesi emergenti con rating creditizio High Yield.",
+      "Hanno come obiettivo vincolante e principale investimenti sostenibili misurabili e verificabili."
+    ],
+    "correct": 3,
+    "exp": "Art. 9 (Dark Green): fondi che hanno come obiettivo esplicito investimenti sostenibili."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Il principio DNSH (Do No Significant Harm) nella Tassonomia Europea delle attività sostenibili impone che:",
+    "options": [
+      "Tutti i titoli presenti nel portafoglio di gestione debbano distribuire dividendi crescenti ogni anno.",
+      "L'attività che contribuisce a un obiettivo ambientale non deve arrecare danno significativo agli altri 5.",
+      "I prodotti finanziari sostenibili debbano essere commercializzati solo a investitori professionali.",
+      "Le aziende emittenti debbano ridurre i propri costi operativi di almeno il cinquanta per cento in tre anni."
+    ],
+    "correct": 1,
+    "exp": "DNSH (Do No Significant Harm): nessun danno significativo a nessuno degli altri 5 obiettivi ambientali UE."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "I Piani Individuali di Risparmio (PIR) ordinari prevedono l'esenzione da imposte di capital gain se:",
+    "options": [
+      "Il patrimonio è investito al cento per cento in azioni di multinazionali statunitensi ad alta tecnologia.",
+      "I titoli sono detenuti per almeno 5 anni e rispettano i vincoli di investimento nelle imprese italiane.",
+      "L'investimento è rimborsato entro sei mesi reinvestendo il capitale in contratti di swap sui cambi.",
+      "Il sottoscrittore versa almeno centomila euro all'anno su un conto vincolato a tasso variabile."
+    ],
+    "correct": 1,
+    "exp": "PIR Ordinari: detenzione min. 5 anni, max 40k€/anno (200k€ totali), 70% in aziende italiane/UE con stabile organizzazione in Italia."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "L'iscritto a una forma pensionistica complementare può richiedere un'anticipazione fino al 75%:",
+    "options": [
+      "Esclusivamente dopo dieci anni di iscrizione per acquistare un'autovettura nuova di classe ecologica.",
+      "In qualsiasi momento per spese sanitarie straordinarie a seguito di gravissime situazioni per sé e familiari.",
+      "In qualsiasi momento e senza alcuna motivazione documentata fino a un importo massimo di ventimila euro.",
+      "Solo dopo il compimento dei sessantacinque anni di età qualora sia ancora assunto con contratto part-time."
+    ],
+    "correct": 1,
+    "exp": "Spese sanitarie gravissime: anticipazione fino al 75% in qualsiasi momento (tassata al 15%-9%)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "La Rendita Integrativa Temporanea Anticipata (R.I.T.A.) può essere richiesta dal lavoratore che:",
+    "options": [
+      "Sia ancora regolarmente occupato e desideri raddoppiare la retribuzione netta mensile percepita.",
+      "Abbia subito un declassamento professionale all'interno dell'organigramma aziendale del datore.",
+      "Cessi l'attività lavorativa e maturi l'età per la pensione di vecchiaia entro i successivi 5 anni (o 10 se inoccupato).",
+      "Abbia maturato almeno due anni di contribuzione e decida di trasferire la residenza fiscale all'estero."
+    ],
+    "correct": 2,
+    "exp": "RITA: anticipo della pensione complementare fino a 5 anni (o 10 se inoccupato da oltre 24 mesi) prima della vecchiaia."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "L'imposta di bollo sui prodotti e strumenti finanziari (quadro patrimoniale) in Italia è pari a:",
+    "options": [
+      "0,50% semestrale applicato unicamente sui conti correnti bancari con giacenza superiore a cinquemila euro.",
+      "1,00% annuo calcolato esclusivamente sulle plusvalenze nette realizzate nell'anno solare precedente.",
+      "0,20% annuo (2 per mille) calcolato sul valore di mercato complessivo degli strumenti detenuti a fine periodo.",
+      "Un importo fisso pari a 34,20 euro indipendentemente dall'ammontare del patrimonio investito in titoli."
+    ],
+    "correct": 2,
+    "exp": "L'imposta di bollo sulle attività finanziarie è dello 0,20% annuo sul controvalore di mercato."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Quale regime fiscale consente la compensazione immediata tra minusvalenze e plusvalenze nel periodo?",
+    "options": [
+      "Il Regime del Risparmio Gestito (imposta applicata sul risultato complessivo maturato della gestione).",
+      "Nessun regime fiscale italiano consente la compensazione tra diverse posizioni in strumenti finanziari.",
+      "Il Regime del Risparmio Amministrato applicato su conti correnti monointestati di banche estere.",
+      "Il Regime della Dichiarazione (Quadro RT del Modello Redditi) senza dover conservare documentazione."
+    ],
+    "correct": 0,
+    "exp": "Nel Risparmio Gestito (gestioni patrimoniali) la tassazione è sul maturato e compensa redditi di capitale e diversi."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Nel Regime del Risparmio Amministrato, l'intermediario finanziario:",
+    "options": [
+      "Calcola le imposte sul risultato complessivo maturato a fine anno anziché su quello effettivamente realizzato.",
+      "Trattiene le imposte solo al momento della chiusura definitiva del rapporto di conto corrente bancario.",
+      "Obbliga il cliente a compilare personalmente il Quadro RT della dichiarazione annuale dei redditi.",
+      "Agisce come sostituto d'imposta, calcolando e versando le ritenute fiscali dovute per conto del cliente."
+    ],
+    "correct": 3,
+    "exp": "Risparmio Amministrato: l'intermediario fa da sostituto d'imposta su ogni plusvalenza realizzata (anonimato fiscale)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "I proventi derivanti dalla partecipazione a Fondi Comuni d'investimento e ETF aperti armonizzati sono considerati:",
+    "options": [
+      "Completamente esenti da tassazione qualora il fondo comune sia denominato in valuta straniera.",
+      "'Redditi Diversi' e pertanto possono essere liberamente utilizzati per recuperare pregresse minusvalenze.",
+      "'Redditi da Lavoro Assimilato' soggetti alle aliquote progressive IRPEF e alle addizionali regionali.",
+      "'Redditi di Capitale' (tassati al 26% o 12,5% per la quota White List) e non possono compensare minusvalenze."
+    ],
+    "correct": 3,
+    "exp": "I guadagni da fondi ed ETF sono Redditi di Capitale (non compensano minusvalenze pregresse, che sono Redditi Diversi)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Le polizze assicurative vita di Ramo I (rivalutabili collegate a Gestioni Separate):",
+    "options": [
+      "Offrono la garanzia del capitale investito e la tassazione dei rendimenti differita al momento del riscatto.",
+      "Hanno rendimenti calcolati esclusivamente sull'andamento delle azioni tecnologiche del mercato Nasdaq.",
+      "Sono soggette a un'imposta di successione del dieci per cento senza alcuna franchigia di legge.",
+      "Espongono il sottoscrittore al rischio totale di perdita del capitale investito in fondi speculativi."
+    ],
+    "correct": 0,
+    "exp": "Ramo I: gestione separata a costo storico, garanzia di capitale, esenzione da imposta di successione e differimento fiscale."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Le polizze assicurative vita di Ramo III (Unit Linked):",
+    "options": [
+      "Non possono mai essere riscattate prima che siano trascorsi almeno venti anni dalla sottoscrizione.",
+      "Sono coperte integralmente dal Fondo Interbancario di Tutela dei Depositi fino a centomila euro.",
+      "Garantiscono sempre un tasso di interesse fisso minimo del 4% annuo rivalutato al costo della vita.",
+      "Hanno prestazioni direttamente collegate al valore di quote di OICR o indici, con rischio a carico dell'assicurato."
+    ],
+    "correct": 3,
+    "exp": "Unit-Linked (Ramo III): il rischio finanziario di mercato è a carico del contraente/assicurato."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Il capitale liquidato ai beneficiari di una polizza vita in caso di morte dell'assicurato è:",
+    "options": [
+      "Tassato con le aliquote ordinarie IRPEF progressive come reddito percepito dagli eredi legittimi.",
+      "Soggetto a una ritenuta straordinaria del venti per cento da versare entro trenta giorni dall'evento.",
+      "Inserito obbligatoriamente nell'attivo ereditario e decurtato delle franchigie di successione.",
+      "Completamente esente dall'imposta sulle successioni ed esente da IRPEF per la quota demografica di rischio."
+    ],
+    "correct": 3,
+    "exp": "Le polizze vita non rientrano nell'asse ereditario: esenti da imposta di successione ed esenti IRPEF per la componente caso morte."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "I 'Green Bond' (obbligazioni verdi) sono titoli di debito emessi per:",
+    "options": [
+      "Consentire all'emittente di non rimborsare il capitale qualora l'indice azionario di settore scenda.",
+      "Finanziare l'acquisto di quote azionarie di società operanti nell'estrazione di combustibili fossili.",
+      "Garantire la distribuzione di cedole fisse raddoppiate rispetto ai titoli di debito convenzionali.",
+      "Finanziare o rifinanziare esclusivamente progetti con un impatto ambientale positivo certificato."
+    ],
+    "correct": 3,
+    "exp": "Green Bond: i proventi (use of proceeds) sono vincolati al finanziamento di progetti ambientali certificati (Green Bond Principles)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "L'integrazione delle preferenze di sostenibilità (ESG) nel questionario di profilatura MiFID II impone di raccogliere:",
+    "options": [
+      "Se il cliente desidera investire in prodotti conformi a Tassonomia, SFDR (Art. 8/9) o che considerano i PAI.",
+      "La copia delle ricevute di pagamento delle donazioni benefiche effettuate dal cliente negli ultimi tre anni.",
+      "L'impegno scritto del cliente a non utilizzare automobili con motore endotermico per la durata del contratto.",
+      "Il consenso a convertire automaticamente tutti i risparmi in titoli azionari di società del settore solare."
+    ],
+    "correct": 0,
+    "exp": "Aggiornamento MiFID II (2022): obbligo di indagare le preferenze ESG (Tassonomia, SFDR art. 8/9, PAI - Principali Impatti Negativi)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Cosa si intende per PAI (Principal Adverse Impacts) nella rendicontazione di sostenibilità europea?",
+    "options": [
+      "I principali impatti negativi che le decisioni di investimento producono sui fattori di sostenibilità ESG.",
+      "I costi commissionali addizionali richiesti per la custodia di titoli azionari a basso impatto carbonico.",
+      "Le sanzioni pecuniarie applicate dalla Consob alle società che non pubblicano il rendiconto trimestrale.",
+      "Le perdite patrimoniali massime che un fondo sostenibile può registrare durante una crisi bancaria."
+    ],
+    "correct": 0,
+    "exp": "PAI: gli effetti negativi rilevanti delle decisioni di investimento su ambiente, diritti umani, lotta alla corruzione e società."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "La strategia d'investimento sostenibile di tipo 'Best-in-Class' consiste nel:",
+    "options": [
+      "Investire esclusivamente nella società con la più alta capitalizzazione di borsa del mercato statunitense.",
+      "Selezionare le aziende leader nella gestione delle tematiche ESG all'interno di ciascun settore economico.",
+      "Escludere a priori la totalità delle aziende appartenenti al comparto industriale e manifatturiero.",
+      "Acquistare quote di fondi che applicano le commissioni di gestione più basse rispetto alla concorrenza."
+    ],
+    "correct": 1,
+    "exp": "Best-in-Class: seleziona i migliori emittenti sotto il profilo ESG all'interno di ogni singolo settore di appartenenza."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "La strategia di 'Esclusione' (Negative Screening) negli investimenti sostenibili prevede di:",
+    "options": [
+      "Rifiutare l'apertura di rapporti di conto corrente a clienti che non possiedono certificazioni ecologiche.",
+      "Escludere emittenti coinvolti in settori controversi quali armi controverse, tabacco, pornografia o carbone.",
+      "Vendere tempestivamente qualsiasi titolo azionario che registri una flessione temporanea dei dividendi.",
+      "Escludere tutti i titoli obbligazionari sovrani emessi da paesi membri dell'Unione Europea."
+    ],
+    "correct": 1,
+    "exp": "Esclusione: filtro negativo su settori o comportamenti non etici/dannosi (armi, armi di distruzione di massa, tabacco, carbone)."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "Nel sistema pensionistico pubblico italiano, il metodo di calcolo 'Contributivo' determina la pensione in base a:",
+    "options": [
+      "Un importo fisso stabilito annualmente dal parlamento uguale per tutti i cittadini residenti in Italia.",
+      "La media degli stipendi percepiti negli ultimi cinque anni di servizio prima del collocamento a riposo.",
+      "Il valore di mercato delle riserve auree e degli immobili di proprietà dell'istituto nazionale di previdenza.",
+      "I contributi effettivamente versati nell'intera vita lavorativa moltiplicati per il coefficiente di trasformazione."
+    ],
+    "correct": 3,
+    "exp": "Metodo contributivo (Riforma Dini/Fornero): montante contributivo rivalutato al PIL * coefficiente di trasformazione per età."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "In caso di premorienza dell'iscritto a un Fondo Pensione prima del pensionamento:",
+    "options": [
+      "La posizione viene trasferita obbligatoriamente all'INPS per finanziare le pensioni sociali minime.",
+      "L'intera posizione individuale accumulata viene riscattata dagli eredi legittimi o dai beneficiari designati.",
+      "Il capitale maturato viene integralmente incamerato dallo Stato senza alcun rimborso per i familiari.",
+      "I beneficiari ricevono esclusivamente una rendita temporanea pari al dieci per cento del valore maturato."
+    ],
+    "correct": 1,
+    "exp": "Premorienza prima della pensione: riscatto del 100% del montante accumulato a favore dei beneficiari designati o eredi."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "I Fondi Pensione Negoziali (o Chiusi) sono istituiti mediante:",
+    "options": [
+      "Contratti o accordi collettivi di lavoro tra le organizzazioni sindacali dei lavoratori e dei datori di lavoro.",
+      "Iniziativa esclusiva di una singola compagnia assicurativa senza alcun vincolo di categoria contrattuale.",
+      "Decreto del Ministero dell'Economia e delle Finanze emanato all'inizio di ogni legislatura.",
+      "Delibera straordinaria del comitato esecutivo dell'Associazione Bancaria Italiana (ABI)."
+    ],
+    "correct": 0,
+    "exp": "Fondi Negoziali: derivano dalla contrattazione collettiva e sono riservati ai lavoratori di specifici settori/aziende."
+  },
+  {
+    "category": "Modulo 4: Fiscalità, Previdenza & ESG",
+    "q": "I Piani Pensionistici Individuali (PIP) sono forme pensionistiche complementari attuate mediante:",
+    "options": [
+      "Contratti collettivi aziendali sottoscritti esclusivamente dai dipendenti di imprese multinazionali.",
+      "Società di intermediazione mobiliare autorizzate unicamente alla negoziazione di derivati esotici.",
+      "Polizze assicurative sulla vita di Ramo I o Ramo III istituite da compagnie di assicurazione.",
+      "Istituti di pagamento esteri che emettono carte di credito prepagate ricaricabili in criptovalute."
+    ],
+    "correct": 2,
+    "exp": "I PIP (Piani Individuali Pensionistici) sono forme pensionistiche complementari realizzate tramite polizze vita (Ramo I/III)."
   }
 ];
