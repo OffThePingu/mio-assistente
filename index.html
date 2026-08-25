@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=3200">
+  <link rel="stylesheet" href="style.css?v=3400">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -58,7 +58,7 @@
             </div>
             <div id="pinError" class="pin-error-msg">PIN non corretto. Riprova.</div>
 
-            <!-- Menu a tendina Altri Metodi di Accesso (Passkey) -->
+            <!-- Menu a tendina Altri Metodi di Accesso (Passkey e Codice) -->
             <div class="alt-auth-dropdown-wrapper">
               <button class="alt-auth-toggle-btn" onclick="toggleAltAuthMenu()" type="button">
                 <span>Altri metodi di accesso</span>
@@ -73,6 +73,14 @@
                   <div class="alt-option-text">
                     <div class="alt-option-title">Accedi con Passkey</div>
                     <div class="alt-option-subtitle">Impronta digitale o riconoscimento facciale</div>
+                  </div>
+                </button>
+
+                <button class="alt-auth-option-btn" onclick="mostraStepCodice()" type="button" style="border-top:1px solid #f1f3f4; margin-top:4px; padding-top:8px;">
+                  <span class="alt-option-icon">🏷️</span>
+                  <div class="alt-option-text">
+                    <div class="alt-option-title">Ho un codice</div>
+                    <div class="alt-option-subtitle">Accedi a una cartella dedicata (es. 004)</div>
                   </div>
                 </button>
               </div>
@@ -104,6 +112,32 @@
             </div>
             <div id="totpError" class="pin-error-msg">Codice Authenticator errato o scaduto.</div>
             <button class="back-link-btn" onclick="tornaAStep1()">← Cambia PIN</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Accesso con Codice Condiviso (es. 004) -->
+        <div id="authStepCode" class="auth-step-container" style="display:none;">
+          <div class="greeting-box">
+            <h1 class="greeting-headline">
+              <strong>Accesso con Codice</strong><br>
+              Inserisci il codice a 3 cifre condiviso.
+            </h1>
+          </div>
+
+          <div class="pin-form-container">
+            <div class="pin-caramel-box" style="max-width:280px;">
+              <input 
+                type="text" 
+                id="guestCodeInput" 
+                maxlength="6" 
+                placeholder="Codice (es. 004)" 
+                inputmode="numeric" 
+                autocomplete="off"
+              >
+              <button class="pin-submit-arrow" onclick="inviaStepGuestCode()" aria-label="Accedi">➔</button>
+            </div>
+            <div id="guestCodeError" class="pin-error-msg">Codice non valido o cartella non trovata.</div>
+            <button class="back-link-btn" onclick="tornaAStep1()">← Torna al PIN</button>
           </div>
         </div>
 
@@ -151,11 +185,12 @@
     <!-- Sottomenu Barra Blu -->
     <nav class="nav-pills-blue">
       <div class="nav-inner">
-        <button class="nav-pill active" data-tab="chat">💬 Chat</button>
-        <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
-        <button class="nav-pill" data-tab="viaweb">📁 File VIA-WEB</button>
-        <button class="nav-pill" data-tab="quiz">🎯 Esame EFPA EIP (100)</button>
-        <button class="nav-pill" data-tab="info">ℹ️ Info</button>
+        <button class="nav-pill" id="pill-guestfolder" data-tab="guestfolder" style="display:none;">📁 Cartella 004</button>
+        <button class="nav-pill active" id="pill-chat" data-tab="chat">💬 Chat</button>
+        <button class="nav-pill" id="pill-email" data-tab="email">📬 Gmail Live</button>
+        <button class="nav-pill" id="pill-viaweb" data-tab="viaweb">📁 File VIA-WEB</button>
+        <button class="nav-pill" id="pill-quiz" data-tab="quiz">🎯 Esame EFPA EIP (100)</button>
+        <button class="nav-pill" id="pill-info" data-tab="info">ℹ️ Info</button>
       </div>
     </nav>
 
@@ -262,7 +297,24 @@
       </div>
     </section>
 
-    <!-- Scheda 5: Info & Sicurezza Passkey -->
+    <!-- Scheda 5: File Cartella Ospite Dedicata (es. 004) -->
+    <section id="tab-guestfolder" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3 id="guestFolderTitle">📁 File Condivisi (Cartella 004)</h3>
+            <p class="section-desc">Documenti riservati accessibili esclusivamente tramite il tuo codice dedicato.</p>
+          </div>
+          <button class="icon-refresh-btn" onclick="caricaFileGuestCode(true)" title="Aggiorna lista file">🔄</button>
+        </div>
+        
+        <div id="guestFolderContainer" class="doc-list">
+          <div class="loading-spinner">Caricamento documenti dedicati in corso...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheda 6: Info & Sicurezza Passkey -->
     <section id="tab-info" class="tab-content">
       <div class="section-card">
         <div class="section-header-row">
@@ -272,23 +324,31 @@
           </div>
         </div>
 
-        <!-- Sezione Gestione Passkey -->
-        <div class="info-card-box">
-          <div class="info-card-header">
-            <div class="info-icon">🔑</div>
-            <div>
-              <h4 style="margin:0; font-size:1rem; color:#fff;">Accesso Rapido con Passkey (Impronta / Volto)</h4>
-              <p style="margin:4px 0 0 0; font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
-                Collega il sensore d'impronte del telefono o Windows Hello su questo dispositivo per sbloccare l'app all'istante senza inserire il PIN.
-              </p>
+        <!-- Sezione Gestione Passkey (Blurrata per chi accede con codice guest) -->
+        <div id="passkeyRestrictedWrapper" class="passkey-restricted-box">
+          <div class="restricted-overlay-badge">
+            <div class="restricted-badge-content">
+              <span>🔒 Non sei autorizzato/a a utilizzare questa risorsa.</span>
             </div>
           </div>
 
-          <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
-            <button class="action-btn" onclick="creaPasskey()" style="background:linear-gradient(135deg, #4285F4, #34A853); max-width:320px; font-weight:600;">
-              🔑 Registra / Aggiungi Passkey 👆
-            </button>
-            <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#8ab4f8; margin-top:2px;"></div>
+          <div class="info-card-box">
+            <div class="info-card-header">
+              <div class="info-icon">🔑</div>
+              <div>
+                <h4 style="margin:0; font-size:1rem; color:#fff;">Accesso Rapido con Passkey (Impronta / Volto)</h4>
+                <p style="margin:4px 0 0 0; font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
+                  Collega il sensore d'impronte del telefono o Windows Hello su questo dispositivo per sbloccare l'app all'istante senza inserire il PIN.
+                </p>
+              </div>
+            </div>
+
+            <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+              <button class="action-btn" onclick="creaPasskey()" style="background:linear-gradient(135deg, #4285F4, #34A853); max-width:320px; font-weight:600;">
+                🔑 Registra / Aggiungi Passkey 👆
+              </button>
+              <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#8ab4f8; margin-top:2px;"></div>
+            </div>
           </div>
         </div>
 
@@ -322,7 +382,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=3200"></script>
-  <script src="app.js?v=3200"></script>
+  <script src="quiz_data.js?v=3400"></script>
+  <script src="app.js?v=3400"></script>
 </body>
 </html>

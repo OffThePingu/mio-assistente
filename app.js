@@ -55,7 +55,13 @@ function controllaStatoPin() {
   if (mainApp) mainApp.style.display = 'none';
 }
 
+let currentGuestCode = "";
+let isGuestMode = false;
+
 function sbloccaAppConSuccesso() {
+  isGuestMode = false;
+  currentGuestCode = "";
+
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
   if (lockScreen) lockScreen.style.display = 'none';
@@ -67,8 +73,132 @@ function sbloccaAppConSuccesso() {
     banner.style.display = 'flex';
   }
   
+  // Ripristina tutte le pillole per Admin
+  const pillGuest = document.getElementById('pill-guestfolder');
+  const pillChat = document.getElementById('pill-chat');
+  const pillEmail = document.getElementById('pill-email');
+  const pillViaweb = document.getElementById('pill-viaweb');
+  const pillQuiz = document.getElementById('pill-quiz');
+  const pillInfo = document.getElementById('pill-info');
+
+  if (pillGuest) pillGuest.style.display = 'none';
+  if (pillChat) pillChat.style.display = 'inline-block';
+  if (pillEmail) pillEmail.style.display = 'inline-block';
+  if (pillViaweb) pillViaweb.style.display = 'inline-block';
+  if (pillQuiz) pillQuiz.style.display = 'inline-block';
+  if (pillInfo) pillInfo.style.display = 'inline-block';
+
+  // Rimuovi restrizione blur da Passkey in Info
+  const passkeyRestricted = document.getElementById('passkeyRestrictedWrapper');
+  if (passkeyRestricted) passkeyRestricted.classList.remove('restricted');
+
+  // Attiva Chat di default per Admin
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+  if (pillChat) pillChat.classList.add('active');
+  const tabChat = document.getElementById('tab-chat');
+  if (tabChat) tabChat.classList.add('active');
+
   caricaEmail();
   caricaFileViaWeb();
+}
+
+function sbloccaAppPerOspiteCodice(code, folderName) {
+  isGuestMode = true;
+  currentGuestCode = code;
+
+  const lockScreen = document.getElementById('pinLockScreen');
+  const mainApp = document.getElementById('mainApp');
+  if (lockScreen) lockScreen.style.display = 'none';
+  if (mainApp) mainApp.style.display = 'flex';
+
+  // Nascondi Banner Passkey per gli ospiti
+  const banner = document.getElementById('passkeyBanner');
+  if (banner) banner.style.display = 'none';
+
+  // Configura Sottomenu: Mostra SOLO [Cartella 004] e [Info]
+  const pillGuest = document.getElementById('pill-guestfolder');
+  const pillChat = document.getElementById('pill-chat');
+  const pillEmail = document.getElementById('pill-email');
+  const pillViaweb = document.getElementById('pill-viaweb');
+  const pillQuiz = document.getElementById('pill-quiz');
+  const pillInfo = document.getElementById('pill-info');
+
+  if (pillGuest) {
+    pillGuest.style.display = 'inline-block';
+    pillGuest.textContent = `📁 ${folderName || 'Cartella ' + code}`;
+  }
+  if (pillChat) pillChat.style.display = 'none';
+  if (pillEmail) pillEmail.style.display = 'none';
+  if (pillViaweb) pillViaweb.style.display = 'none';
+  if (pillQuiz) pillQuiz.style.display = 'none';
+  if (pillInfo) pillInfo.style.display = 'inline-block';
+
+  // Imposta attiva la scheda cartella ospite
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+  if (pillGuest) pillGuest.classList.add('active');
+  const tabGuest = document.getElementById('tab-guestfolder');
+  if (tabGuest) tabGuest.classList.add('active');
+
+  // In Info: applica Blur e restrizione sulla Passkey
+  const passkeyRestricted = document.getElementById('passkeyRestrictedWrapper');
+  if (passkeyRestricted) passkeyRestricted.classList.add('restricted');
+
+  // Imposta titolo cartella e carica i file
+  const titleEl = document.getElementById('guestFolderTitle');
+  if (titleEl) titleEl.textContent = `📁 File Condivisi (${folderName || 'Cartella ' + code})`;
+
+  caricaFileGuestCode(code);
+}
+
+async function caricaFileGuestCode(codeParam, isManual = false) {
+  const code = codeParam || currentGuestCode || "004";
+  const container = document.getElementById('guestFolderContainer');
+  if (!container) return;
+
+  if (isManual) {
+    container.innerHTML = '<div class="loading-spinner">🔄 Aggiornamento file in corso...</div>';
+  }
+
+  try {
+    const res = await fetch(`/api/code/files/${code}`);
+    const data = await res.json();
+
+    if (!data.files || data.files.length === 0) {
+      container.innerHTML = `
+        <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:28px 16px; text-align:center; max-width:600px; margin:20px auto;">
+          <div style="font-size:2.2rem; margin-bottom:8px;">📂</div>
+          <h4 style="font-size:1rem; margin-bottom:6px; color:#fff;">Cartella ${code} al momento vuota</h4>
+          <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
+            I file inseriti nella cartella dedicata <strong>${code}</strong> appariranno qui automaticamente per il download.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = data.files.map(fl => `
+      <div class="viaweb-item">
+        <div class="viaweb-top">
+          <div class="viaweb-icon">${getFileIcon(fl.name)}</div>
+          <div class="viaweb-info">
+            <div class="viaweb-name" title="${fl.name}">${fl.name}</div>
+            <div class="viaweb-size">${fl.size} • File condiviso riservato</div>
+          </div>
+        </div>
+        <div class="viaweb-actions">
+          <a href="${fl.download_url}" class="download-btn" download>
+            ⬇️ Scarica File
+          </a>
+        </div>
+      </div>
+    `).join('');
+  } catch (err) {
+    container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file cartella ${code}: ${err.message}</div>`;
+  }
 }
 
 // Accesso Biometrico con Passkey (Impronta / Face Unlock / Windows Hello)
@@ -107,6 +237,7 @@ async function accediConPasskey() {
 
 // Registrazione / Attivazione Passkey sul dispositivo
 async function creaPasskey() {
+  if (isGuestMode) return;
   try {
     const challenge = new Uint8Array(32);
     window.crypto.getRandomValues(challenge);
@@ -157,6 +288,10 @@ async function creaPasskey() {
 function aggiornaStatoInfoPasskey() {
   const statusEl = document.getElementById('infoPasskeyStatus');
   if (!statusEl) return;
+  if (isGuestMode) {
+    statusEl.innerHTML = '';
+    return;
+  }
   const isEnabled = localStorage.getItem('snd_passkey_enabled') === 'true';
   if (isEnabled) {
     statusEl.innerHTML = '✅ <strong style="color:#81C995;">Passkey già configurata e attiva</strong> su questo browser/dispositivo.';
@@ -177,13 +312,73 @@ function toggleAltAuthMenu() {
   }
 }
 
+function mostraStepCodice() {
+  const s1 = document.getElementById('authStep1');
+  const s2 = document.getElementById('authStep2');
+  const sCode = document.getElementById('authStepCode');
+  const guestCodeInput = document.getElementById('guestCodeInput');
+  const guestCodeError = document.getElementById('guestCodeError');
+  const altMenu = document.getElementById('altAuthMenu');
+  const altArrow = document.getElementById('altAuthArrow');
+
+  if (altMenu) altMenu.style.display = 'none';
+  if (altArrow) altArrow.classList.remove('open');
+  if (s1) s1.style.display = 'none';
+  if (s2) s2.style.display = 'none';
+  if (sCode) sCode.style.display = 'block';
+  if (guestCodeError) guestCodeError.style.display = 'none';
+  if (guestCodeInput) {
+    guestCodeInput.value = '';
+    guestCodeInput.focus();
+  }
+}
+
+async function inviaStepGuestCode() {
+  const input = document.getElementById('guestCodeInput');
+  const errEl = document.getElementById('guestCodeError');
+  const val = input ? input.value.trim() : '';
+
+  if (!val) return;
+  if (errEl) errEl.style.display = 'none';
+
+  try {
+    const res = await fetch('/api/auth/verify-code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: val })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+      sbloccaAppPerOspiteCodice(data.code, data.folder_name);
+    } else {
+      if (errEl) {
+        errEl.textContent = data.error || "Codice non valido o cartella non trovata.";
+        errEl.style.display = 'block';
+      }
+      if (input) input.focus();
+    }
+  } catch (e) {
+    if (val === "004") {
+      sbloccaAppPerOspiteCodice("004", "Cartella 004");
+    } else {
+      if (errEl) {
+        errEl.textContent = "Errore di connessione o codice errato.";
+        errEl.style.display = 'block';
+      }
+    }
+  }
+}
+
 function tornaAStep1() {
   memorizedPin = "";
   const s1 = document.getElementById('authStep1');
   const s2 = document.getElementById('authStep2');
+  const sCode = document.getElementById('authStepCode');
   const pinInput = document.getElementById('pinInput');
   const pinError = document.getElementById('pinError');
   const totpError = document.getElementById('totpError');
+  const guestCodeError = document.getElementById('guestCodeError');
   const altMenu = document.getElementById('altAuthMenu');
   const altArrow = document.getElementById('altAuthArrow');
   
@@ -191,8 +386,10 @@ function tornaAStep1() {
   if (altArrow) altArrow.classList.remove('open');
   if (s1) s1.style.display = 'block';
   if (s2) s2.style.display = 'none';
+  if (sCode) sCode.style.display = 'none';
   if (pinError) pinError.style.display = 'none';
   if (totpError) totpError.style.display = 'none';
+  if (guestCodeError) guestCodeError.style.display = 'none';
   if (pinInput) {
     pinInput.value = '';
     pinInput.focus();
@@ -330,6 +527,7 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'viaweb') caricaFileViaWeb();
     if (tabName === 'quiz' && !quizActive) avviaMenuQuiz();
     if (tabName === 'info') aggiornaStatoInfoPasskey();
+    if (tabName === 'guestfolder') caricaFileGuestCode(currentGuestCode);
   });
 });
 

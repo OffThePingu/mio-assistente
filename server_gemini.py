@@ -414,6 +414,110 @@ def api_drive_download(file_id, filename):
         return send_from_directory(VIA_WEB_DIR, filename, as_attachment=True)
     return jsonify({'error': 'Impossibile scaricare il file da Google Drive'}), 404
 
+@app.route('/api/auth/verify-code', methods=['POST'])
+def api_auth_verify_code():
+    try:
+        data = request.get_json(force=True) or {}
+        code = str(data.get('code', '')).strip()
+        
+        # Supporta codici a 3 cifre (es. '004') o cartelle esistenti
+        if not code or len(code) < 3:
+            return jsonify({'success': False, 'error': 'Inserisci un codice valido a 3 cifre'}), 400
+            
+        local_code_dir = os.path.join(BASE_DIR, code)
+        drive_service = get_drive_service()
+        has_drive_folder = False
+        
+        if drive_service:
+            try:
+                res = drive_service.files().list(
+                    q=f"name = '{code}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+                    fields="files(id, name)"
+                ).execute()
+                if res.get('files'):
+                    has_drive_folder = True
+            except Exception as e:
+                print(f"Errore ricerca cartella Drive {code}:", e)
+                
+        if code == "004" or os.path.exists(local_code_dir) or has_drive_folder:
+            return jsonify({
+                'success': True,
+                'code': code,
+                'folder_name': f'Cartella {code}'
+            })
+            
+        return jsonify({'success': False, 'error': f'Codice {code} non valido o cartella non trovata'}), 401
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/code/files/<code_id>')
+def api_code_files(code_id):
+    try:
+        code = str(code_id).strip()
+        files_list = []
+        drive_service = get_drive_service()
+        
+        # 1. Prova da Google Drive API nella cartella dedicata al codice
+        if drive_service:
+            try:
+                res = drive_service.files().list(
+                    q=f"name = '{code}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+                    fields="files(id, name)"
+                ).execute()
+                folders = res.get('files', [])
+                
+                for folder in folders:
+                    items_res = drive_service.files().list(
+                        q=f"'{folder['id']}' in parents and trashed = false",
+                        fields="files(id, name, size, mimeType, webViewLink)"
+                    ).execute()
+                    
+                    for fl in items_res.get('files', []):
+                        size_bytes = int(fl.get('size', 0))
+                        if size_bytes < 1024 * 1024:
+                            size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes > 0 else "File Drive"
+                        else:
+                            size_str = f"{round(size_bytes / (1024 * 1024), 2)} MB"
+                            
+                        files_list.append({
+                            'id': fl['id'],
+                            'name': fl['name'],
+                            'size': size_str,
+                            'mimeType': fl.get('mimeType', ''),
+                            'download_url': f"/api/drive/download/{fl['id']}/{fl['name']}",
+                            'view_url': fl.get('webViewLink', '')
+                        })
+            except Exception as e:
+                print(f"Errore lettura Drive per codice {code}:", e)
+                
+        # 2. Fallback su cartella locale G:\Il mio Drive\MioAssistente\App-Mobile\<code_id>
+        local_code_dir = os.path.join(BASE_DIR, code)
+        if os.path.exists(local_code_dir):
+            for f in os.listdir(local_code_dir):
+                full_path = os.path.join(local_code_dir, f)
+                if os.path.isfile(full_path):
+                    size_bytes = os.path.getsize(full_path)
+                    size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes < 1024 * 1024 else f"{round(size_bytes / (1024 * 1024), 2)} MB"
+                    # Evita duplicati se già trovato su Drive
+                    if not any(item['name'] == f for item in files_list):
+                        files_list.append({
+                            'id': f,
+                            'name': f,
+                            'size': size_str,
+                            'download_url': f'/api/code/download/{code}/{f}'
+                        })
+                        
+        return jsonify({'success': True, 'code': code, 'files': files_list})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/code/download/<code_id>/<path:filename>')
+def api_code_download_file(code_id, filename):
+    local_code_dir = os.path.join(BASE_DIR, str(code_id).strip())
+    if os.path.exists(os.path.join(local_code_dir, filename)):
+        return send_from_directory(local_code_dir, filename, as_attachment=True)
+    return jsonify({'error': 'File non trovato'}), 404
+
 @app.route('/api/download/<path:filename>')
 def api_download(filename):
     local_path = os.path.join(VIA_WEB_DIR, filename)
