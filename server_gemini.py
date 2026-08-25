@@ -117,37 +117,40 @@ def leggi_chiave():
     return ''
 
 def get_google_creds():
-    """Restituisce le credenziali OAuth unificate con refresh automatico (Gmail + Drive)"""
+    """Restituisce le credenziali OAuth unificate con refresh automatico (Gmail + Drive + Calendar)"""
     creds = None
     
-    # 1. Prova da variabile Base64 GMAIL_TOKEN_B64
-    b64_token = os.environ.get('GMAIL_TOKEN_B64')
-    if b64_token:
+    # 1. Prova da file token.json locale / committato nel repo (metodo più sicuro e infallibile)
+    if os.path.exists(TOKEN_PATH):
         try:
-            decoded = base64.b64decode(b64_token).decode('utf-8')
-            token_info = json.loads(decoded)
-            creds = Credentials.from_authorized_user_info(token_info)
+            creds = Credentials.from_authorized_user_file(TOKEN_PATH)
         except Exception as e:
-            print("Errore parsing GMAIL_TOKEN_B64:", e)
+            print("Errore caricamento token.json:", e)
 
-    # 2. Prova da variabile JSON classica GMAIL_TOKEN_JSON
+    # 2. Prova da variabile Base64 GMAIL_TOKEN_B64
     if not creds:
-        env_token = os.environ.get('GMAIL_TOKEN_JSON')
+        b64_token = os.environ.get('GMAIL_TOKEN_B64', '').strip()
+        if b64_token:
+            try:
+                if b64_token.startswith('"') and b64_token.endswith('"'):
+                    b64_token = b64_token[1:-1].strip()
+                decoded = base64.b64decode(b64_token).decode('utf-8')
+                token_info = json.loads(decoded)
+                creds = Credentials.from_authorized_user_info(token_info)
+            except Exception as e:
+                print("Errore parsing GMAIL_TOKEN_B64:", e)
+
+    # 3. Prova da variabile JSON classica GMAIL_TOKEN_JSON
+    if not creds:
+        env_token = os.environ.get('GMAIL_TOKEN_JSON', '').strip()
         if env_token:
             try:
                 token_info = json.loads(env_token)
                 creds = Credentials.from_authorized_user_info(token_info)
             except Exception as e:
                 print("Errore parsing GMAIL_TOKEN_JSON:", e)
-            
-    # 3. Prova da file locale token.json su disco
-    if not creds and os.path.exists(TOKEN_PATH):
-        try:
-            creds = Credentials.from_authorized_user_file(TOKEN_PATH)
-        except Exception as e:
-            print("Errore caricamento token.json locale:", e)
 
-    # Refresh automatico se scaduto
+    # Refresh automatico con nuovo access_token se scaduto
     if creds:
         try:
             if creds.expired and creds.refresh_token:
@@ -155,6 +158,7 @@ def get_google_creds():
             return creds
         except Exception as e:
             print("Errore refresh credenziali Google:", e)
+            return creds # Ritorna comunque creds per provare ad utilizzarle
 
     return None
 
