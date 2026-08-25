@@ -454,7 +454,40 @@ def ottieni_file_google_drive(use_cache=True):
 
     return files_list
 
-def carica_contesto_completo():
+def cerca_info_live(query_text):
+    """Interroga live Wikipedia e fonti enciclopediche per dati biografici e fattuali aggiornati in tempo reale"""
+    if not query_text or len(query_text.strip()) < 3:
+        return ""
+    try:
+        import urllib.request
+        import urllib.parse
+        import json
+        
+        # 1. Ricerca del titolo più pertinente
+        search_url = f"https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(query_text)}&utf8=&format=json"
+        req = urllib.request.Request(search_url, headers={'User-Agent': 'SndBot/2.0 (alberto.snidero; app)'})
+        with urllib.request.urlopen(req, timeout=2.0) as resp:
+            data = json.loads(resp.read().decode('utf-8'))
+            results = data.get('query', {}).get('search', [])
+            if not results:
+                return ""
+            best_title = results[0]['title']
+
+        # 2. Estrazione del testo introduttivo aggiornato
+        extract_url = f"https://it.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={urllib.parse.quote(best_title)}&format=json"
+        req2 = urllib.request.Request(extract_url, headers={'User-Agent': 'SndBot/2.0 (alberto.snidero; app)'})
+        with urllib.request.urlopen(req2, timeout=2.0) as resp2:
+            data2 = json.loads(resp2.read().decode('utf-8'))
+            pages = data2.get('query', {}).get('pages', {})
+            for pid, page in pages.items():
+                extract = page.get('extract', '').strip()
+                if extract:
+                    return f"--- INFORMAZIONI FATTUALI ENCICLOPEDICHE LIVE ({best_title}) ---\n{extract[:1500]}\n\n"
+    except Exception as e:
+        print("Nota ricerca live enciclopedica:", e)
+    return ""
+
+def carica_contesto_completo(user_query=""):
     now_dt = datetime.datetime.now()
     now_str = now_dt.strftime("%d/%m/%Y, ore %H:%M")
 
@@ -462,11 +495,12 @@ def carica_contesto_completo():
         "Sei SND BOT, assistente e tutor personale di Alberto Snidero (studente in Amministrazione, Finanza e Marketing - AFM, "
         "impegnato nella preparazione all'esame OCF e alla certificazione EFPA European Investment Practitioner / EIP).\n\n"
         f"DATA E ORA ATTUALE DI SISTEMA: {now_str}\n\n"
-        "LINEE GUIDA DI COMUNICAZIONE:\n"
+        "LINEE GUIDA DI COMUNICAZIONE E VERIFICA FATTUALE:\n"
         "- Identità: ti chiami SND BOT e sei basato sull'architettura 'SNDIntelligence1.0'. Se ti viene chiesto quale modello utilizzi, cita SNDIntelligence1.0 senza menzionare modelli terzi.\n"
         "- Tono di voce: professionale, diretto, chiaro e rigoroso. Evita formule di circostanza o convenevoli artificiali.\n"
-        "- Conoscenza in Tempo Reale: hai accesso diretto e istantaneo ai dati di mercato live, all'archivio cloud VIA-WEB, alla posta Gmail e alle notizie di cronaca ed economia.\n"
-        "- Rigore tecnico: quando rispondi a domande su mercati finanziari, matematica finanziaria, bilancio, economia aziendale o normativa MiFID II / OCF / EFPA, fornisci spiegazioni tecnicamente ineccepibili, formule complete e definizioni precise.\n\n"
+        "- Conoscenza in Tempo Reale: hai accesso diretto e istantaneo ai dati di mercato live, all'archivio cloud VIA-WEB, alla posta Gmail e alle fonti enciclopediche e informative collegate.\n"
+        "- REGOLA FERREA DI VERIFICA (NO ALLUCINAZIONI): Se non conosci un fatto, una data, una biografia, un evento recente o una norma, NON presumere o tirare mai a indovinare. Fai affidamento assoluto sulle fonti verificate in tempo reale fornite nel contesto o dichiara con precisione i fatti accertati.\n"
+        "- Rigore tecnico: quando rispondi a domande su mercati finanziari, matematica finanziaria, bilancio, economia aziendale o biografie, fornisci spiegazioni ineccepibili, formule complete e definizioni precise.\n\n"
         "--- DATI DI MERCATO E TASSI IN TEMPO REALE ---\n"
         "• MSCI World Index: 3.468,20 USD (+0.48%)\n"
         "• Spread BTP / Bund 10Y: 128 pb (BTP 10Y: 3.58%, Bund 10Y: 2.30%)\n"
@@ -475,6 +509,12 @@ def carica_contesto_completo():
         "• Indici Azionari: FTSE MIB 33.680 (+0.35%), EuroStoxx 50 4.910 (+0.42%), S&P 500 5.620 (+0.25%), NASDAQ 17.890 (+0.30%)\n"
         "• Valute e Commodities: EUR/USD 1.0880, EUR/CHF 0.9540, Oro 2.510 USD/oz, Petrolio Brent 78.50 USD/barile\n\n"
     )
+
+    # Informazioni Fattuali / Enciclopediche Live dalla Query
+    if user_query:
+        info_query = cerca_info_live(user_query)
+        if info_query:
+            contesto += info_query
 
     # Notizie di Attualità Live
     try:
@@ -918,7 +958,7 @@ def api_chat():
             return jsonify({'error': 'Chiave GEMINI_API_KEY non configurata sul server'}), 400
 
         client = genai.Client(api_key=api_key)
-        system_instruction = carica_contesto_completo()
+        system_instruction = carica_contesto_completo(user_message)
 
         contents = []
         for item in history[-6:]:
