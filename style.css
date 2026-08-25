@@ -66,6 +66,22 @@ html, body {
   flex-shrink: 0;
 }
 
+.lockscreen-left-brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lockscreen-x-img {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
 .header-brand-box {
   display: inline-flex;
   flex-direction: column;
