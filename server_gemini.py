@@ -931,10 +931,24 @@ def index_file():
 
 @app.route('/<path:file_name>')
 def static_files(file_name):
-    if os.path.exists(os.path.join(BASE_DIR, file_name)):
-        res = send_from_directory(BASE_DIR, file_name)
-        res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    target_path = os.path.join(BASE_DIR, file_name)
+    if os.path.exists(target_path) and os.path.isfile(target_path):
+        mime = get_mimetype(file_name)
+        res = send_file(target_path, mimetype=mime)
+        res.headers['Cache-Control'] = 'public, max-age=3600' if file_name.endswith(('.png', '.jpg', '.ico', '.gif')) else 'no-cache, no-store, must-revalidate'
         return res
+        
+    # Se un'icona manca sul server, genera al volo dal logo presente
+    if file_name in ('icon-192.png', 'icon-512.png', 'icon-1024.png'):
+        logo_fallback = os.path.join(BASE_DIR, 'logo_x.png')
+        if not os.path.exists(logo_fallback):
+            logo_fallback = os.path.join(BASE_DIR, 'aaa_future_logo.png')
+        if os.path.exists(logo_fallback):
+            return send_file(logo_fallback, mimetype='image/png')
+
+    if file_name.endswith(('.png', '.jpg', '.jpeg', '.gif', '.ico', '.svg', '.json', '.js', '.css', '.pdf')):
+        return jsonify({'error': f'File {file_name} non trovato'}), 404
+        
     return send_from_directory(BASE_DIR, 'index.html')
 
 if __name__ == '__main__':
