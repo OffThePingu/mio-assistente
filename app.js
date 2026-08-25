@@ -546,6 +546,7 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     const target = document.getElementById('tab-' + tabName);
     if (target) target.classList.add('active');
     
+    if (tabName === 'home') inizializzaHomeDashboard();
     if (tabName === 'email') caricaEmail();
     if (tabName === 'calendar') caricaCalendario();
     if (tabName === 'viaweb') caricaFileViaWeb();
@@ -555,8 +556,14 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'flashcards') inizializzaFlashcards();
     if (tabName === 'voice') inizializzaVoiceHub();
     if (tabName === 'report') aggiornaAnteprimaReport();
-    if (tabName === 'info') aggiornaStatoInfoPasskey();
+    if (tabName === 'info') {
+      aggiornaStatoInfoPasskey();
+      inizializzaInfoWidgetSelects();
+    }
     if (tabName === 'guestfolder') caricaFileGuestCode(currentGuestCode);
+    
+    // Sincronizza lo stato attivo della bottom bar
+    aggiornaStatoBottomBar(tabName);
   });
 });
 
@@ -2246,9 +2253,270 @@ function stampaReportPdf() {
   window.print();
 }
 
+// =======================================================
+// SCHEDA 0: HOME DASHBOARD, WIDGET ENGINE & NEWS LIVE
+// =======================================================
+
+const DEFAULT_HOME_WIDGETS = ['mercati', 'email', 'quiz', 'calcolatori'];
+
+function inizializzaHomeDashboard() {
+  inizializzaHomeWidgets();
+  caricaNewsLive();
+}
+
+async function caricaNewsLive() {
+  const track = document.getElementById('newsTickerTrack');
+  if (!track) return;
+
+  try {
+    const res = await fetch('/api/news');
+    if (res.ok) {
+      const data = await res.json();
+      if (data.news && data.news.length > 0) {
+        const newsHtml = data.news.map(item => {
+          const safeTitle = item.title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+          const safeSource = item.source.replace(/'/g, "\\'");
+          return `<span class="news-ticker-item" onclick="apriNotiziaOPoniDomanda('${encodeURIComponent(item.title)}', '${encodeURIComponent(item.source)}')"><strong>[${item.source}]</strong> ${item.title}</span>`;
+        }).join(' &nbsp;•&nbsp; ');
+
+        // Raddoppia per scroll continuo senza salti visivi
+        track.innerHTML = newsHtml + ' &nbsp;•&nbsp; ' + newsHtml;
+        return;
+      }
+    }
+  } catch (err) {
+    console.error("Errore caricamento news live:", err);
+  }
+
+  // Fallback con notizie di attualità
+  track.innerHTML = `
+    <span class="news-ticker-item"><strong>[ANSA]</strong> Spread BTP/Bund a 128 punti base, rendimento governativo stabile</span> &nbsp;•&nbsp; 
+    <span class="news-ticker-item"><strong>[Il Sole 24 Ore]</strong> Piazza Affari e i principali indici europei in territorio positivo</span> &nbsp;•&nbsp; 
+    <span class="news-ticker-item"><strong>[BCE]</strong> Monitoraggio su inflazione e prospettive sui tassi d'interesse</span>
+  `;
+}
+
+function apriNotiziaOPoniDomanda(encodedTitle, encodedSource) {
+  const title = decodeURIComponent(encodedTitle);
+  const source = decodeURIComponent(encodedSource);
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+  const prompt = `Fornisci un commento e un'analisi approfondita sulla seguente notizia di attualità (${source}):\n\n"${title}"\n\nQuali sono i principali risvolti economici, finanziari o normativi?`;
+  setTimeout(() => {
+    handleUserSend(prompt);
+  }, 150);
+}
+
+function getHomeWidgetsConfig() {
+  try {
+    const saved = localStorage.getItem('snd_home_widgets');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length === 4) return parsed;
+    }
+  } catch (e) {}
+  return [...DEFAULT_HOME_WIDGETS];
+}
+
+function inizializzaHomeWidgets() {
+  const widgets = getHomeWidgetsConfig();
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById('homeWidgetSlot' + i);
+    if (slot) {
+      slot.innerHTML = renderWidgetContent(i, widgets[i]);
+    }
+  }
+}
+
+function renderWidgetContent(slotIndex, type) {
+  switch (type) {
+    case 'mercati':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">📈 Mercati & Tassi</span>
+            <span class="widget-icon-mini">🟢</span>
+          </div>
+          <div class="widget-main-text">Spread 128 pb</div>
+          <div class="widget-sub-text">BTP 10Y: 3.58% • Euribor 3M: 3.48%</div>
+        </div>
+      `;
+    case 'email':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">📧 Posta Gmail</span>
+            <span class="widget-icon-mini">📬</span>
+          </div>
+          <div class="widget-main-text">Posta in Arrivo</div>
+          <div class="widget-sub-text">Sincronizzazione Live con Google Gmail</div>
+        </div>
+      `;
+    case 'calendar':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">📅 Agenda Google</span>
+            <span class="widget-icon-mini">🗓️</span>
+          </div>
+          <div class="widget-main-text">Prossimi Eventi</div>
+          <div class="widget-sub-text">Consulta gli appuntamenti e le scadenze</div>
+        </div>
+      `;
+    case 'quiz':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">🎓 Esame EFPA EIP</span>
+            <span class="widget-icon-mini">⚡</span>
+          </div>
+          <div class="widget-main-text">Simulatore 100 Q</div>
+          <div class="widget-sub-text">Avvia test rapido d'esame in 10 quesiti</div>
+        </div>
+      `;
+    case 'calcolatori':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">🧮 Calcolatori</span>
+            <span class="widget-icon-mini">📊</span>
+          </div>
+          <div class="widget-main-text">Duration & Mutui</div>
+          <div class="widget-sub-text">Simulatore Ammortamento e Indici AFM</div>
+        </div>
+      `;
+    case 'flashcards':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">🃏 Flashcard 3D</span>
+            <span class="widget-icon-mini">💡</span>
+          </div>
+          <div class="widget-main-text">Schemi di Ripasso</div>
+          <div class="widget-sub-text">MiFID II, Derivati, Previdenza ed ESG</div>
+        </div>
+      `;
+    case 'viaweb':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">📁 Archivio Cloud</span>
+            <span class="widget-icon-mini">☁️</span>
+          </div>
+          <div class="widget-main-text">Documenti Drive</div>
+          <div class="widget-sub-text">Accedi all'archivio cloud sicuro</div>
+        </div>
+      `;
+    case 'report':
+      return `
+        <div class="widget-content-wrap">
+          <div class="widget-header-row">
+            <span class="widget-tag-label">📄 Report PDF</span>
+            <span class="widget-icon-mini">🖨️</span>
+          </div>
+          <div class="widget-main-text">Generatore A4</div>
+          <div class="widget-sub-text">Crea sintesi formattate e stampa in PDF</div>
+        </div>
+      `;
+    default:
+      return `
+        <div class="widget-empty-card">
+          <div style="font-size:1.5rem;">➕</div>
+          <div>AGGIUNGI WIDGET</div>
+        </div>
+      `;
+  }
+}
+
+function cliccaWidgetSlot(slotIndex) {
+  const widgets = getHomeWidgetsConfig();
+  const targetType = widgets[slotIndex];
+  if (targetType) {
+    const pill = document.querySelector(`.nav-pill[data-tab="${targetType}"]`);
+    if (pill) {
+      pill.click();
+      return;
+    }
+  }
+  vaiAInfo();
+}
+
+function vaiAChatConRicerca(customText) {
+  const pillChat = document.querySelector('.nav-pill[data-tab="chat"]');
+  if (pillChat) pillChat.click();
+
+  setTimeout(() => {
+    const input = document.getElementById('userInput');
+    if (input) {
+      if (customText) input.value = customText;
+      input.focus();
+    }
+  }, 120);
+}
+
+function vaiAHome() {
+  const pillHome = document.querySelector('.nav-pill[data-tab="home"]');
+  if (pillHome) pillHome.click();
+}
+
+function vaiAInfo() {
+  const pillInfo = document.querySelector('.nav-pill[data-tab="info"]');
+  if (pillInfo) pillInfo.click();
+}
+
+function apriMenuDrawer() {
+  const drawer = document.getElementById('fullMenuDrawer');
+  if (drawer) drawer.style.display = 'flex';
+}
+
+function chiudiMenuDrawer() {
+  const drawer = document.getElementById('fullMenuDrawer');
+  if (drawer) drawer.style.display = 'none';
+}
+
+function selezionaTabDaMenu(tabName) {
+  chiudiMenuDrawer();
+  const pill = document.querySelector(`.nav-pill[data-tab="${tabName}"]`);
+  if (pill) {
+    pill.click();
+  }
+}
+
+function aggiornaStatoBottomBar(tabName) {
+  const btnMenu = document.getElementById('btnBottomMenu');
+  const btnHome = document.getElementById('btnBottomHome');
+  const btnInfo = document.getElementById('btnBottomInfo');
+
+  if (btnHome) btnHome.classList.toggle('active', tabName === 'home');
+  if (btnInfo) btnInfo.classList.toggle('active', tabName === 'info');
+  if (btnMenu) btnMenu.classList.toggle('active', tabName !== 'home' && tabName !== 'info');
+}
+
+function inizializzaInfoWidgetSelects() {
+  const widgets = getHomeWidgetsConfig();
+  for (let i = 0; i < 4; i++) {
+    const sel = document.getElementById('wSlotSel' + i);
+    if (sel && widgets[i]) {
+      sel.value = widgets[i];
+    }
+  }
+}
+
+function salvaConfigurazioneWidgets() {
+  const w0 = document.getElementById('wSlotSel0')?.value || 'mercati';
+  const w1 = document.getElementById('wSlotSel1')?.value || 'email';
+  const w2 = document.getElementById('wSlotSel2')?.value || 'quiz';
+  const w3 = document.getElementById('wSlotSel3')?.value || 'calcolatori';
+
+  const newConfig = [w0, w1, w2, w3];
+  localStorage.setItem('snd_home_widgets', JSON.stringify(newConfig));
+  inizializzaHomeWidgets();
+  mostraNotificaTemporanea("Personalizzazione Widget salvata con successo!");
+}
+
 function mostraNotificaTemporanea(msg) {
   const toast = document.createElement('div');
-  toast.style.cssText = 'position:fixed; bottom:24px; right:24px; background:#2563eb; color:#fff; padding:12px 20px; border-radius:12px; font-size:0.86rem; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,0.3); z-index:99999; animation:fadeIn 0.2s ease;';
+  toast.style.cssText = 'position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:#2563eb; color:#fff; padding:12px 22px; border-radius:14px; font-size:0.88rem; font-weight:600; box-shadow:0 6px 24px rgba(0,0,0,0.45); z-index:99999; animation:fadeIn 0.2s ease; text-align:center; white-space:nowrap;';
   toast.textContent = msg;
   document.body.appendChild(toast);
   setTimeout(() => {
@@ -2259,3 +2527,5 @@ function mostraNotificaTemporanea(msg) {
 // Avvio applicazione
 controllaStatoPin();
 avviaMenuQuiz();
+inizializzaHomeDashboard();
+

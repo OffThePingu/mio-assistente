@@ -920,6 +920,59 @@ def api_chat():
         print("Errore globale in api_chat:", e)
         return jsonify({'error': str(e)}), 500
 
+# --- ENDPOINT NOTIZIE DI ATTUALITA' LIVE ---
+
+@app.route('/api/news', methods=['GET'])
+def api_live_news():
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    
+    news_items = []
+    feeds = [
+        ("https://www.ansa.it/sito/ansait_rss.xml", "ANSA"),
+        ("https://www.ilsole24ore.com/rss/economia.xml", "Il Sole 24 Ore"),
+        ("https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it", "Google News")
+    ]
+    
+    for url, source in feeds:
+        try:
+            req = urllib.request.Request(
+                url, 
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
+            )
+            with urllib.request.urlopen(req, timeout=3.5) as response:
+                xml_data = response.read()
+                root = ET.fromstring(xml_data)
+                for item in root.findall('.//item')[:6]:
+                    title_el = item.find('title')
+                    link_el = item.find('link')
+                    pub_date_el = item.find('pubDate')
+                    if title_el is not None and title_el.text:
+                        clean_title = title_el.text.strip()
+                        if clean_title:
+                            news_items.append({
+                                'title': clean_title,
+                                'source': source,
+                                'link': link_el.text.strip() if link_el is not None and link_el.text else '#',
+                                'date': pub_date_el.text.strip() if pub_date_el is not None and pub_date_el.text else ''
+                            })
+            if len(news_items) >= 10:
+                break
+        except Exception as e:
+            print(f"Nota: recupero feed {source} non riuscito: {e}")
+            continue
+
+    if not news_items:
+        news_items = [
+            {'title': 'BCE: monitoraggio su inflazione e prospettive sui tassi d\'interesse nell\'Eurozona', 'source': 'Economia', 'link': '#'},
+            {'title': 'Mercati Finanziari: Spread BTP/Bund a 128 punti base, rendimento decennale stabile', 'source': 'Mercati', 'link': '#'},
+            {'title': 'Certificazione EFPA EIP e MiFID II: aggiornamenti normativi per la consulenza finanziaria', 'source': 'EIP', 'link': '#'},
+            {'title': 'Piazza Affari e Borse Europee: scambi positivi sui comparti industriali e bancari', 'source': 'Finanza', 'link': '#'},
+            {'title': 'Fisco & Previdenza: massimale di deducibilità a €5.164,57 per i fondi pensione', 'source': 'Fisco', 'link': '#'}
+        ]
+
+    return jsonify({'news': news_items})
+
 # --- FILE STATICI ---
 
 @app.route('/')

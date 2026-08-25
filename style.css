@@ -682,6 +682,7 @@ html, body {
   width: 100%;
   background: #080c14;
   -webkit-overflow-scrolling: touch;
+  padding-bottom: 74px;
 }
 
 .tab-content.active {
@@ -2845,6 +2846,399 @@ html, body {
   justify-content: space-between;
   font-size: 0.7rem;
   color: #94a3b8;
+}
+
+/* =======================================================
+   DASHBOARD HOME & WIDGET ENGINE (VISTA PRINCIPALE)
+   ======================================================= */
+
+.home-dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 16px 85px 16px;
+  width: 100%;
+}
+
+.home-widgets-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.home-widget-box {
+  background: #0047ba;
+  background: linear-gradient(145deg, #024ebb 0%, #00368c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 18px;
+  min-height: 140px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+.home-widget-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(2, 78, 187, 0.45);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.widget-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  gap: 6px;
+}
+
+.widget-content-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  gap: 6px;
+}
+
+.widget-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.widget-tag-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #93c5fd;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.widget-icon-mini {
+  font-size: 1.1rem;
+}
+
+.widget-main-text {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.25;
+  margin: auto 0;
+}
+
+.widget-sub-text {
+  font-size: 0.76rem;
+  color: #bfdbfe;
+  line-height: 1.35;
+}
+
+/* Barra di Ricerca Dimostrativa Centrale */
+.home-search-container {
+  margin: 4px 0;
+  cursor: pointer;
+}
+
+.home-search-bar {
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 6px 8px 6px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 3px solid #000000;
+  box-shadow: 0 6px 0px #d946ef, 0 8px 16px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.home-search-bar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0px #d946ef, 0 12px 22px rgba(0, 0, 0, 0.4);
+}
+
+.home-search-text {
+  color: #475569;
+  font-size: 0.95rem;
+  font-weight: 500;
+  user-select: none;
+}
+
+.home-search-btn-icon {
+  background: #ffffff;
+  border-left: 2px solid #000000;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #000000;
+}
+
+/* Banner Verde con Notizie di Attualità Live (Ticker) */
+.news-ticker-green {
+  background-color: #a3e635;
+  background: linear-gradient(90deg, #a3e635 0%, #84cc16 100%);
+  border: 2px solid #000000;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.news-ticker-badge {
+  background: #000000;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  flex-shrink: 0;
+}
+
+.news-ticker-viewport {
+  overflow: hidden;
+  white-space: nowrap;
+  flex: 1;
+  position: relative;
+}
+
+.news-ticker-track {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marqueeNews 35s linear infinite;
+  color: #000000;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.news-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+.news-ticker-item {
+  display: inline-block;
+  margin-right: 32px;
+  cursor: pointer;
+}
+
+.news-ticker-item:hover {
+  text-decoration: underline;
+}
+
+@keyframes marqueeNews {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* =======================================================
+   BARRA DI NAVIGAZIONE INFERIORE FISSA CIANO (BOTTOM BAR)
+   ======================================================= */
+
+.app-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #00b4d8;
+  background: linear-gradient(90deg, #00b4d8 0%, #0096c7 100%);
+  border-top: 2px solid #000000;
+  height: 66px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
+  max-width: 1200px;
+  margin: 0 auto;
+  border-radius: 18px 18px 0 0;
+}
+
+.bottom-nav-btn {
+  background: transparent;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 6px 24px;
+  border-radius: 12px;
+  transition: all 0.2s ease;
+  color: #000000;
+}
+
+.bottom-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+.bottom-nav-btn.active {
+  color: #000000;
+}
+
+.bottom-nav-btn.active .bottom-nav-icon {
+  background: #000000;
+  color: #ffffff;
+  border-radius: 50%;
+  padding: 4px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottom-nav-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bottom-nav-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #000000;
+}
+
+/* =======================================================
+   DRAWER MENU COMPLETO (MODAL POPUP)
+   ======================================================= */
+
+.menu-drawer-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(6px);
+  z-index: 2000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.menu-drawer-sheet {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 24px 24px 0 0;
+  max-width: 760px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 20px 40px 20px;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  animation: slideUpDrawer 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideUpDrawer {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.menu-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+.menu-drawer-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.menu-drawer-close {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #cbd5e1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.menu-drawer-close:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.menu-tiles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.menu-tile {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-tile:hover {
+  background: #2563eb;
+  border-color: #3b82f6;
+  transform: translateY(-2px);
+}
+
+.menu-tile-icon {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+}
+
+.menu-tile-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.menu-tile-desc {
+  font-size: 0.74rem;
+  color: #94a3b8;
+  line-height: 1.3;
+}
+
+.menu-tile:hover .menu-tile-desc {
+  color: #e2e8f0;
 }
 
 /* Regole per la Stampa PDF Esatta */

@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=5700">
+  <link rel="stylesheet" href="style.css?v=5800">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -196,7 +196,8 @@
 
         <div class="nav-inner" id="navInnerPills">
           <button class="nav-pill" id="pill-guestfolder" data-tab="guestfolder" style="display:none;">Documenti Condivisi</button>
-          <button class="nav-pill active" id="pill-chat" data-tab="chat">Chat & Assistente</button>
+          <button class="nav-pill active" id="pill-home" data-tab="home">🏠 Home Dashboard</button>
+          <button class="nav-pill" id="pill-chat" data-tab="chat">Chat & Assistente</button>
           <button class="nav-pill" id="pill-email" data-tab="email">Posta Gmail</button>
           <button class="nav-pill" id="pill-calendar" data-tab="calendar">Agenda Google</button>
           <button class="nav-pill" id="pill-viaweb" data-tab="viaweb">Archivio VIA-WEB</button>
@@ -245,8 +246,58 @@
       <button class="passkey-banner-btn" onclick="creaPasskey()">Configura ora</button>
     </div>
 
+    <!-- Scheda 0: HOME Dashboard a Widget (Vista Principale) -->
+    <section id="tab-home" class="tab-content active">
+      <div class="home-dashboard-layout">
+        
+        <!-- Riga Widget Superiori (Slot 1 e Slot 2) -->
+        <div class="home-widgets-row">
+          <div class="home-widget-box" id="homeWidgetSlot0" onclick="cliccaWidgetSlot(0)">
+            <div class="widget-loading">Caricamento widget...</div>
+          </div>
+          <div class="home-widget-box" id="homeWidgetSlot1" onclick="cliccaWidgetSlot(1)">
+            <div class="widget-loading">Caricamento widget...</div>
+          </div>
+        </div>
+
+        <!-- Barra di Ricerca Dimostrativa Centrale AI -->
+        <div class="home-search-container" onclick="vaiAChatConRicerca()" title="Clicca per chattare con l'Assistente AI">
+          <div class="home-search-bar">
+            <span class="home-search-text">Chiedi qualsiasi cosa a SND BOT...</span>
+            <div class="home-search-btn-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Riga Widget Inferiori (Slot 3 e Slot 4) -->
+        <div class="home-widgets-row">
+          <div class="home-widget-box" id="homeWidgetSlot2" onclick="cliccaWidgetSlot(2)">
+            <div class="widget-loading">Caricamento widget...</div>
+          </div>
+          <div class="home-widget-box" id="homeWidgetSlot3" onclick="cliccaWidgetSlot(3)">
+            <div class="widget-loading">Caricamento widget...</div>
+          </div>
+        </div>
+
+        <!-- Banner Verde con Notizie di Attualità Live (Ticker) -->
+        <div class="news-ticker-green">
+          <div class="news-ticker-badge">NOTIZIE DI ATTUALITÀ</div>
+          <div class="news-ticker-viewport">
+            <div class="news-ticker-track" id="newsTickerTrack">
+              <span class="news-ticker-item">Caricamento ultime notizie di cronaca ed economia...</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
     <!-- Scheda 1: Chat -->
-    <main id="tab-chat" class="tab-content active">
+    <main id="tab-chat" class="tab-content">
       <div class="chat-messages" id="chatMessages">
         <div class="message assistant">
           <div class="msg-avatar">
@@ -703,6 +754,85 @@
           </div>
         </div>
 
+        <!-- Sezione Gestione Widget Home -->
+        <div class="info-card-box" style="margin-top:16px;">
+          <div class="info-card-header">
+            <div class="info-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+            </div>
+            <div>
+              <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Personalizzazione Widget Home</h4>
+              <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                Scegli quali 4 widget mostrare nella schermata Home. Le tue preferenze restano salvate sul dispositivo.
+              </p>
+            </div>
+          </div>
+
+          <div class="calc-form-grid" style="margin-top:16px;">
+            <div class="calc-input-group">
+              <label>Widget 1 (In alto a sinistra):</label>
+              <select id="wSlotSel0" class="calc-input">
+                <option value="mercati">📈 Spread & Tassi Live</option>
+                <option value="email">📧 Posta Gmail Recente</option>
+                <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                <option value="quiz">🎓 Simulatore EFPA EIP</option>
+                <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
+                <option value="flashcards">🃏 Flashcard del Giorno</option>
+                <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                <option value="report">📄 Generatore Report PDF</option>
+              </select>
+            </div>
+            <div class="calc-input-group">
+              <label>Widget 2 (In alto a destra):</label>
+              <select id="wSlotSel1" class="calc-input">
+                <option value="mercati">📈 Spread & Tassi Live</option>
+                <option value="email" selected>📧 Posta Gmail Recente</option>
+                <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                <option value="quiz">🎓 Simulatore EFPA EIP</option>
+                <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
+                <option value="flashcards">🃏 Flashcard del Giorno</option>
+                <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                <option value="report">📄 Generatore Report PDF</option>
+              </select>
+            </div>
+            <div class="calc-input-group">
+              <label>Widget 3 (In basso a sinistra):</label>
+              <select id="wSlotSel2" class="calc-input">
+                <option value="mercati">📈 Spread & Tassi Live</option>
+                <option value="email">📧 Posta Gmail Recente</option>
+                <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                <option value="quiz" selected>🎓 Simulatore EFPA EIP</option>
+                <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
+                <option value="flashcards">🃏 Flashcard del Giorno</option>
+                <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                <option value="report">📄 Generatore Report PDF</option>
+              </select>
+            </div>
+            <div class="calc-input-group">
+              <label>Widget 4 (In basso a destra):</label>
+              <select id="wSlotSel3" class="calc-input">
+                <option value="mercati">📈 Spread & Tassi Live</option>
+                <option value="email">📧 Posta Gmail Recente</option>
+                <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                <option value="quiz">🎓 Simulatore EFPA EIP</option>
+                <option value="calcolatori" selected>🧮 Calcolatore Duration/Mutui</option>
+                <option value="flashcards">🃏 Flashcard del Giorno</option>
+                <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                <option value="report">📄 Generatore Report PDF</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="action-btn" onclick="salvaConfigurazioneWidgets()" style="margin-top:14px; max-width:240px;">
+            💾 Salva Widget Home
+          </button>
+        </div>
+
         <!-- Scheda Dettagli Ecosistema -->
         <div class="info-card-box" style="margin-top:16px;">
           <h4 style="margin-top:0; margin-bottom:14px; font-size:0.95rem; color:#f8fafc; font-weight:600;">Parametri applicativi</h4>
@@ -731,6 +861,113 @@
         </div>
       </div>
     </section>
+
+    <!-- Barra di Navigazione Inferiore Fissa Ciano (MENU, HOME, INFO) -->
+    <nav class="app-bottom-bar">
+      <button class="bottom-nav-btn" id="btnBottomMenu" onclick="apriMenuDrawer()" title="Apri Menu Completo">
+        <div class="bottom-nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </div>
+        <span class="bottom-nav-label">MENU</span>
+      </button>
+
+      <button class="bottom-nav-btn active" id="btnBottomHome" onclick="vaiAHome()" title="Torna alla Home Dashboard">
+        <div class="bottom-nav-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+        </div>
+        <span class="bottom-nav-label">HOME</span>
+      </button>
+
+      <button class="bottom-nav-btn" id="btnBottomInfo" onclick="vaiAInfo()" title="Impostazioni e Gestione Widget">
+        <div class="bottom-nav-icon">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+        </div>
+        <span class="bottom-nav-label">INFO</span>
+      </button>
+    </nav>
+
+    <!-- Modal Drawer Menu Completo -->
+    <div id="fullMenuDrawer" class="menu-drawer-overlay" style="display:none;" onclick="chiudiMenuDrawer(event)">
+      <div class="menu-drawer-sheet" onclick="event.stopPropagation()">
+        <div class="menu-drawer-header">
+          <div class="menu-drawer-title">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3b82f6" stroke-width="2.5">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Tutte le Funzionalità</span>
+          </div>
+          <button class="menu-drawer-close" onclick="chiudiMenuDrawer()">✕</button>
+        </div>
+
+        <div class="menu-tiles-grid">
+          <div class="menu-tile" onclick="selezionaTabDaMenu('home')">
+            <div class="menu-tile-icon">🏠</div>
+            <div class="menu-tile-name">Home Dashboard</div>
+            <div class="menu-tile-desc">Widget e Notizie di Attualità</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('chat')">
+            <div class="menu-tile-icon">🤖</div>
+            <div class="menu-tile-name">Chat & Assistente</div>
+            <div class="menu-tile-desc">Interroga SND BOT con memoria</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('email')">
+            <div class="menu-tile-icon">📧</div>
+            <div class="menu-tile-name">Posta Gmail</div>
+            <div class="menu-tile-desc">Email in arrivo e notifiche</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('calendar')">
+            <div class="menu-tile-icon">📅</div>
+            <div class="menu-tile-name">Agenda Google</div>
+            <div class="menu-tile-desc">Appuntamenti e scadenze</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('viaweb')">
+            <div class="menu-tile-icon">📁</div>
+            <div class="menu-tile-name">Archivio VIA-WEB</div>
+            <div class="menu-tile-desc">Documenti Cloud e file Drive</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('quiz')">
+            <div class="menu-tile-icon">🎓</div>
+            <div class="menu-tile-name">Simulatore EFPA EIP</div>
+            <div class="menu-tile-desc">100 quesiti d'esame modulari</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('mercati')">
+            <div class="menu-tile-icon">📈</div>
+            <div class="menu-tile-name">Mercati & Tassi</div>
+            <div class="menu-tile-desc">Spread, Euribor, indici live</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('calcolatori')">
+            <div class="menu-tile-icon">🧮</div>
+            <div class="menu-tile-name">Calcolatori Finanziari</div>
+            <div class="menu-tile-desc">Duration, Mutui, Bilanci, PAC</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('flashcards')">
+            <div class="menu-tile-icon">🃏</div>
+            <div class="menu-tile-name">Flashcard & Schemi</div>
+            <div class="menu-tile-desc">Ripasso rapido 3D MiFID/AFM</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('voice')">
+            <div class="menu-tile-icon">🎙️</div>
+            <div class="menu-tile-name">Note Vocali & Voice AI</div>
+            <div class="menu-tile-desc">In Lavorazione</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('report')">
+            <div class="menu-tile-icon">📄</div>
+            <div class="menu-tile-name">Generatore Report PDF</div>
+            <div class="menu-tile-desc">Impaginazione A4 e stampa</div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Modal Popup Download File da Cloud -->
@@ -763,7 +1000,7 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=5700"></script>
-  <script src="app.js?v=5700"></script>
+  <script src="quiz_data.js?v=5800"></script>
+  <script src="app.js?v=5800"></script>
 </body>
 </html>
