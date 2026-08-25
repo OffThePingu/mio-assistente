@@ -6,12 +6,14 @@ import hmac
 import hashlib
 import time
 import struct
-from flask import Flask, request, jsonify, send_from_directory, make_response
+import io
+from flask import Flask, request, jsonify, send_from_directory, send_file
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build as build_google_service
+from googleapiclient.http import MediaIoBaseDownload
 
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -45,9 +47,9 @@ MODELS_TO_TRY = [
     'gemini-flash-latest'
 ]
 
-# Cache in memoria per email e file (evita blocchi di rete su ogni messaggio di chat)
+# Cache in memoria per email e Google Drive (aggiornamento dinamico)
 _CACHE_GMAIL = {'timestamp': 0, 'data': []}
-_CACHE_FILES = {'timestamp': 0, 'data': []}
+_CACHE_DRIVE = {'timestamp': 0, 'data': []}
 
 def verify_totp_code(secret, code, window=1):
     """Verifica crittografica standard RFC 6238 per Google/Microsoft Authenticator"""
@@ -77,41 +79,64 @@ def leggi_chiave():
             return f.read().strip()
     return ''
 
-def get_gmail_service():
+def get_google_creds():
+    """Restituisce le credenziali OAuth unificate con refresh automatico (Gmail + Drive)"""
     creds = None
     
+    # 1. Prova da variabile Base64 GMAIL_TOKEN_B64
     b64_token = os.environ.get('GMAIL_TOKEN_B64')
     if b64_token:
         try:
             decoded = base64.b64decode(b64_token).decode('utf-8')
             token_info = json.loads(decoded)
-            creds = Credentials.from_authorized_user_info(token_info, ['https://www.googleapis.com/auth/gmail.readonly'])
+            creds = Credentials.from_authorized_user_info(token_info)
         except Exception as e:
             print("Errore parsing GMAIL_TOKEN_B64:", e)
 
+    # 2. Prova da variabile JSON classica GMAIL_TOKEN_JSON
     if not creds:
         env_token = os.environ.get('GMAIL_TOKEN_JSON')
         if env_token:
             try:
                 token_info = json.loads(env_token)
-                creds = Credentials.from_authorized_user_info(token_info, ['https://www.googleapis.com/auth/gmail.readonly'])
+                creds = Credentials.from_authorized_user_info(token_info)
             except Exception as e:
                 print("Errore parsing GMAIL_TOKEN_JSON:", e)
             
+    # 3. Prova da file locale token.json su disco
     if not creds and os.path.exists(TOKEN_PATH):
         try:
-            creds = Credentials.from_authorized_user_file(TOKEN_PATH, ['https://www.googleapis.com/auth/gmail.readonly'])
+            creds = Credentials.from_authorized_user_file(TOKEN_PATH)
         except Exception as e:
             print("Errore caricamento token.json locale:", e)
 
+    # Refresh automatico se scaduto
     if creds:
         try:
             if creds.expired and creds.refresh_token:
                 creds.refresh(Request())
+            return creds
+        except Exception as e:
+            print("Errore refresh credenziali Google:", e)
+
+    return None
+
+def get_gmail_service():
+    creds = get_google_creds()
+    if creds:
+        try:
             return build_google_service('gmail', 'v1', credentials=creds)
         except Exception as e:
-            print("Errore refresh credenziali Gmail:", e)
+            print("Errore build service Gmail:", e)
+    return None
 
+def get_drive_service():
+    creds = get_google_creds()
+    if creds:
+        try:
+            return build_google_service('drive', 'v3', credentials=creds)
+        except Exception as e:
+            print("Errore build service Drive:", e)
     return None
 
 def ottieni_email_live(max_results=6, use_cache=True):
@@ -177,8 +202,64 @@ def ottieni_corpo_email(msg_id):
     except Exception as e:
         return f"Errore: {e}"
 
-def elenca_file_via_web():
+# =======================================================
+# GESTIONE GOOGLE DRIVE API IN CLOUD (VIA-WEB REALE)
+# =======================================================
+
+def ottieni_file_google_drive(use_cache=True):
+    """Cerca e scarica l'elenco dei file direttamente dalla cartella VIA-WEB su Google Drive Cloud"""
+    now = time.time()
+    if use_cache and _CACHE_DRIVE['data'] and (now - _CACHE_DRIVE['timestamp'] < 45):
+        return _CACHE_DRIVE['data']
+        
+    drive_service = get_drive_service()
     files_list = []
+    
+    if drive_service:
+        try:
+            # Trova la cartella VIA-WEB su Google Drive
+            res = drive_service.files().list(
+                q="name = 'VIA-WEB' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
+                fields="files(id, name)"
+            ).execute()
+            folders = res.get('files', [])
+            
+            seen_ids = set()
+            for folder in folders:
+                folder_id = folder['id']
+                items_res = drive_service.files().list(
+                    q=f"'{folder_id}' in parents and trashed = false",
+                    fields="files(id, name, size, mimeType, webViewLink, webContentLink)"
+                ).execute()
+                
+                for fl in items_res.get('files', []):
+                    if fl['id'] in seen_ids:
+                        continue
+                    seen_ids.add(fl['id'])
+                    
+                    size_bytes = int(fl.get('size', 0))
+                    if size_bytes < 1024 * 1024:
+                        size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes > 0 else "File Drive"
+                    else:
+                        size_str = f"{round(size_bytes / (1024 * 1024), 2)} MB"
+                        
+                    files_list.append({
+                        'id': fl['id'],
+                        'name': fl['name'],
+                        'size': size_str,
+                        'mimeType': fl.get('mimeType', ''),
+                        'download_url': f"/api/drive/download/{fl['id']}/{fl['name']}",
+                        'view_url': fl.get('webViewLink', '')
+                    })
+                    
+            if files_list:
+                _CACHE_DRIVE['data'] = files_list
+                _CACHE_DRIVE['timestamp'] = now
+                return files_list
+        except Exception as e:
+            print("Errore lettura Google Drive API:", e)
+
+    # Fallback su cartella locale se Drive API non disponibile
     if os.path.exists(VIA_WEB_DIR):
         for f in os.listdir(VIA_WEB_DIR):
             full_path = os.path.join(VIA_WEB_DIR, f)
@@ -189,10 +270,14 @@ def elenca_file_via_web():
                 else:
                     size_str = f"{round(size_bytes / (1024 * 1024), 2)} MB"
                 files_list.append({
+                    'id': f,
                     'name': f,
                     'size': size_str,
                     'download_url': f'/api/download/{f}'
                 })
+                
+    _CACHE_DRIVE['data'] = files_list
+    _CACHE_DRIVE['timestamp'] = now
     return files_list
 
 def carica_contesto_completo():
@@ -209,16 +294,16 @@ def carica_contesto_completo():
         for idx, em in enumerate(emails, 1):
             contesto += f"{idx}. Mittente: {em['sender']}\n   Oggetto: {em['subject']}\n   Data: {em['date']}\n   Anteprima: {em['snippet']}\n\n"
 
-    files = elenca_file_via_web()
+    files = ottieni_file_google_drive(use_cache=True)
     if files:
-        contesto += "--- FILE DISPONIBILI NELLA CARTELLA VIA-WEB ---\n"
+        contesto += "--- DOCUMENTI DISPONIBILI SU GOOGLE DRIVE (CARTELLA VIA-WEB) ---\n"
         for fl in files:
-            contesto += f"• File scaricabile: {fl['name']} ({fl['size']})\n"
+            contesto += f"• File presente su Google Drive: {fl['name']} ({fl['size']})\n"
         contesto += "\n"
 
     return contesto
 
-# --- GESTORI DI ERRORE GLOBALI FLASK (GARANTISCONO SEMPRE RISPOSTE JSON) ---
+# --- GESTORI DI ERRORE GLOBALI FLASK ---
 
 @app.errorhandler(404)
 def handle_404(e):
@@ -238,7 +323,6 @@ def handle_general_exception(e):
 
 @app.route('/api/auth/verify-step1', methods=['POST'])
 def api_verify_step1():
-    """Verifica il PIN personale"""
     try:
         data = request.get_json(force=True) or {}
         pin = str(data.get('pin', '')).strip()
@@ -250,7 +334,6 @@ def api_verify_step1():
 
 @app.route('/api/auth/verify-step2', methods=['POST'])
 def api_verify_step2():
-    """Verifica il codice 2FA da Google Authenticator"""
     try:
         data = request.get_json(force=True) or {}
         pin = str(data.get('pin', '')).strip()
@@ -288,17 +371,51 @@ def api_email_detail(msg_id):
 @app.route('/api/files')
 def api_files():
     try:
-        files = elenca_file_via_web()
-        return jsonify({'files': files, 'dir': 'VIA-WEB'})
+        force = request.args.get('force') == 'true'
+        files = ottieni_file_google_drive(use_cache=not force)
+        has_drive = get_drive_service() is not None
+        return jsonify({
+            'files': files,
+            'source': 'Google Drive Cloud' if has_drive else 'Locale',
+            'connected': has_drive
+        })
     except Exception as e:
         return jsonify({'files': [], 'error': str(e)}), 500
 
+@app.route('/api/drive/download/<file_id>/<path:filename>')
+def api_drive_download(file_id, filename):
+    """Streaming e download diretto da Google Drive API"""
+    drive_service = get_drive_service()
+    if drive_service:
+        try:
+            req = drive_service.files().get_media(fileId=file_id)
+            fh = io.BytesIO()
+            downloader = MediaIoBaseDownload(fh, req)
+            done = False
+            while not done:
+                status, done = downloader.next_chunk()
+            fh.seek(0)
+            return send_file(
+                fh,
+                as_attachment=True,
+                download_name=filename,
+                mimetype='application/octet-stream'
+            )
+        except Exception as e:
+            print(f"Errore download file Drive {file_id}: {e}")
+
+    # Fallback su file locale se presente
+    local_path = os.path.join(VIA_WEB_DIR, filename)
+    if os.path.exists(local_path):
+        return send_from_directory(VIA_WEB_DIR, filename, as_attachment=True)
+    return jsonify({'error': 'Impossibile scaricare il file da Google Drive'}), 404
+
 @app.route('/api/download/<path:filename>')
 def api_download(filename):
-    try:
+    local_path = os.path.join(VIA_WEB_DIR, filename)
+    if os.path.exists(local_path):
         return send_from_directory(VIA_WEB_DIR, filename, as_attachment=True)
-    except Exception as e:
-        return jsonify({'error': f"File non trovato: {e}"}), 404
+    return jsonify({'error': 'File non trovato'}), 404
 
 @app.route('/api/chat', methods=['POST'])
 def api_chat():
@@ -376,5 +493,5 @@ def static_files(file_name):
     return send_from_directory(BASE_DIR, 'index.html')
 
 if __name__ == '__main__':
-    print(f"Mio Assistente in ascolto sulla porta {PORT} con 2FA TOTP attiva...")
+    print(f"Mio Assistente in ascolto sulla porta {PORT} con Google Drive API e 2FA TOTP...")
     app.run(host='0.0.0.0', port=PORT, debug=False)
