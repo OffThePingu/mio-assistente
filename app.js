@@ -560,6 +560,14 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
   });
 });
 
+// Funzione per scorrimento orizzontale del sottomenu con le freccette
+function scolliSottomenu(offset) {
+  const container = document.getElementById('navInnerPills');
+  if (container) {
+    container.scrollBy({ left: offset, behavior: 'smooth' });
+  }
+}
+
 // Cronologia Chat
 const messageHistory = [];
 const chatMessages = document.getElementById('chatMessages');
