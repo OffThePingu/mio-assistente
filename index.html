@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=5200">
+  <link rel="stylesheet" href="style.css?v=5300">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -161,13 +161,16 @@
   <!-- Applicazione Principale (Nascosta prima del login) -->
   <div class="app-container" id="mainApp" style="display:none;">
     
-    <!-- Header Verde con Tasto ESCI -->
+    <!-- Header Verde con Tasto ESCI e Logo X -->
     <header class="app-header-green">
       <div class="header-inner">
-        <div class="header-titles">
-          <div class="brand-webapp-header">webApp</div>
-          <div class="brand-underline-header"></div>
-          <div class="brand-author-header">Alberto Snidero</div>
+        <div class="header-left-brand">
+          <img src="logo_x.png?v=5300" alt="Logo X" class="header-x-img">
+          <div class="header-titles">
+            <div class="brand-webapp-header">webApp</div>
+            <div class="brand-underline-header"></div>
+            <div class="brand-author-header">Alberto Snidero</div>
+          </div>
         </div>
         <button class="esci-btn" onclick="esciVersoSitoPrincipale()" title="Torna a albertosnidero.it">
           <span>Esci</span>
@@ -499,7 +502,7 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=5200"></script>
-  <script src="app.js?v=5200"></script>
+  <script src="quiz_data.js?v=5300"></script>
+  <script src="app.js?v=5300"></script>
 </body>
 </html>

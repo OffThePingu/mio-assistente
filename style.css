@@ -490,6 +490,22 @@ html, body {
   width: 100%;
 }
 
+.header-left-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-x-img {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  object-fit: cover;
+  display: block;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
 .header-titles {
   display: inline-flex;
   flex-direction: column;
