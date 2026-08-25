@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=2700">
+  <link rel="stylesheet" href="style.css?v=2900">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -155,15 +155,19 @@
         <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
         <button class="nav-pill" data-tab="viaweb">📁 File VIA-WEB</button>
         <button class="nav-pill" data-tab="quiz">🎯 Esame EFPA EIP (100)</button>
+        <button class="nav-pill" data-tab="info">ℹ️ Info</button>
       </div>
     </nav>
 
     <!-- Banner Notifica Attivazione Passkey (scompare una volta attivata) -->
     <div id="passkeyBanner" class="passkey-banner" style="display:none;">
-      <div class="passkey-banner-text">
-        <span>🔑 <strong>Accesso Impronta / Passkey disponibile:</strong> Vuoi attivarlo per entrare senza digitare il PIN?</span>
+      <div class="passkey-banner-content">
+        <div class="passkey-banner-title">⚡ Accedi più Velocemente!</div>
+        <div class="passkey-banner-sub">
+          Stanco di inserire l'autenticazione a 2 fattori? Attiva la PASSKEY e accedi più velocemente inserendo solo il volto o l'impronta digitale.
+        </div>
       </div>
-      <button class="passkey-banner-btn" onclick="creaPasskey()">Attiva Passkey 👆</button>
+      <button class="passkey-banner-btn" onclick="creaPasskey()">Attivala QUI</button>
     </div>
 
     <!-- Scheda 1: Chat -->
@@ -257,9 +261,68 @@
         <div class="quiz-container" id="quizBox"></div>
       </div>
     </section>
+
+    <!-- Scheda 5: Info & Sicurezza Passkey -->
+    <section id="tab-info" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>ℹ️ Info & Sicurezza Ecosistema</h3>
+            <p class="section-desc">Gestisci l'accesso biometrico FIDO2 e visualizza i parametri del sistema.</p>
+          </div>
+        </div>
+
+        <!-- Sezione Gestione Passkey -->
+        <div class="info-card-box">
+          <div class="info-card-header">
+            <div class="info-icon">🔑</div>
+            <div>
+              <h4 style="margin:0; font-size:1rem; color:#fff;">Accesso Rapido con Passkey (Impronta / Volto)</h4>
+              <p style="margin:4px 0 0 0; font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
+                Collega il sensore d'impronte del telefono o Windows Hello su questo dispositivo per sbloccare l'app all'istante senza inserire il PIN.
+              </p>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+            <button class="action-btn" onclick="creaPasskey()" style="background:linear-gradient(135deg, #4285F4, #34A853); max-width:320px; font-weight:600;">
+              🔑 Registra / Aggiungi Passkey 👆
+            </button>
+            <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#8ab4f8; margin-top:2px;"></div>
+          </div>
+        </div>
+
+        <!-- Scheda Dettagli Ecosistema -->
+        <div class="info-card-box" style="margin-top:16px;">
+          <h4 style="margin-top:0; margin-bottom:12px; font-size:0.95rem; color:#fff;">📱 Specifiche Applicazione</h4>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">Proprietario:</span>
+              <span class="info-val">Alberto Snidero</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Motore IA:</span>
+              <span class="info-val">SND BOT (SNDIntelligence1.0)</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Integrazioni:</span>
+              <span class="info-val">Gmail Live & Google Drive VIA-WEB</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Certificazione:</span>
+              <span class="info-val">EFPA EIP (100 quesiti bilanciati)</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">Protocollo Sicurezza:</span>
+              <span class="info-val">WebAuthn FIDO2 + TOTP 2FA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <script src="quiz_data.js?v=2700"></script>
-  <script src="app.js?v=2700"></script>
+  <script src="quiz_data.js?v=2900"></script>
+  <script src="app.js?v=2900"></script>
 </body>
 </html>

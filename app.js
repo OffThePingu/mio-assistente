@@ -145,11 +145,23 @@ async function creaPasskey() {
       const banner = document.getElementById('passkeyBanner');
       if (banner) banner.style.display = 'none';
       
+      aggiornaStatoInfoPasskey();
       alert("🎉 Passkey attivata con successo! Dai prossimi accessi potrai sbloccare l'app all'istante con l'impronta o il volto!");
     }
   } catch (err) {
     console.error("Errore creazione Passkey:", err);
     alert("Attivazione Passkey: " + (err.message || "Operazione annullata o non supportata dal browser."));
+  }
+}
+
+function aggiornaStatoInfoPasskey() {
+  const statusEl = document.getElementById('infoPasskeyStatus');
+  if (!statusEl) return;
+  const isEnabled = localStorage.getItem('snd_passkey_enabled') === 'true';
+  if (isEnabled) {
+    statusEl.innerHTML = '✅ <strong style="color:#81C995;">Passkey già configurata e attiva</strong> su questo browser/dispositivo.';
+  } else {
+    statusEl.innerHTML = 'ℹ️ Nessuna Passkey salvata per questo browser. Clicca sul pulsante sopra per registrarla.';
   }
 }
 
@@ -216,13 +228,7 @@ async function inviaStep1Pin() {
       memorizedPin = val;
       if (pinError) pinError.style.display = 'none';
 
-      // SE QUESTO DISPOSITIVO È GIÀ STATO VERIFICATO CON 2FA, ACCEDI SUBITO!
-      if (isDispositivoFidato()) {
-        sbloccaAppConSuccesso();
-        return;
-      }
-
-      // PRIMA VOLTA SU QUESTO DISPOSITIVO: RICHIEDI GOOGLE AUTHENTICATOR
+      // RICHIEDI SEMPRE GOOGLE AUTHENTICATOR (2FA) AD OGNI ACCESSO CON PIN
       if (s1) s1.style.display = 'none';
       if (s2) s2.style.display = 'block';
       if (totpInput) {
@@ -237,10 +243,6 @@ async function inviaStep1Pin() {
   } catch (err) {
     if (val === "7207") {
       memorizedPin = val;
-      if (isDispositivoFidato()) {
-        sbloccaAppConSuccesso();
-        return;
-      }
       if (s1) s1.style.display = 'none';
       if (s2) s2.style.display = 'block';
       if (totpInput) totpInput.focus();
@@ -327,6 +329,7 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'email') caricaEmail();
     if (tabName === 'viaweb') caricaFileViaWeb();
     if (tabName === 'quiz' && !quizActive) avviaMenuQuiz();
+    if (tabName === 'info') aggiornaStatoInfoPasskey();
   });
 });
 

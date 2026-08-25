@@ -212,18 +212,60 @@ html, body {
 }
 
 .passkey-banner {
-  background: rgba(66, 133, 244, 0.12);
-  border: 1px solid rgba(66, 133, 244, 0.3);
-  border-radius: 14px;
-  padding: 10px 16px;
+  background: linear-gradient(135deg, rgba(66, 133, 244, 0.16), rgba(52, 168, 83, 0.16));
+  border: 1px solid rgba(66, 133, 244, 0.35);
+  border-radius: 16px;
+  padding: 14px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   margin: 10px auto;
   max-width: 1200px;
   width: calc(100% - 32px);
   animation: fadeIn 0.3s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.passkey-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.passkey-banner-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #8ab4f8;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.passkey-banner-sub {
+  font-size: 0.82rem;
+  color: #e8eaed;
+  line-height: 1.4;
+}
+
+.passkey-banner-btn {
+  background: linear-gradient(135deg, #4285F4, #34A853);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 10px 18px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+  flex-shrink: 0;
+}
+
+.passkey-banner-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.4);
 }
 
 .passkey-banner-text {
@@ -1157,6 +1199,64 @@ html, body {
   padding: 28px;
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+/* Stili Scheda Info & Gestione Passkey */
+.info-card-box {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+}
+
+.info-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.info-icon {
+  font-size: 1.6rem;
+  background: rgba(66, 133, 244, 0.15);
+  border: 1px solid rgba(66, 133, 244, 0.3);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.info-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.info-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.info-val {
+  font-size: 0.84rem;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: right;
 }
 
 @keyframes fadeIn {
