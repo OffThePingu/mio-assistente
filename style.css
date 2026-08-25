@@ -73,13 +73,14 @@ html, body {
 }
 
 .lockscreen-x-img {
-  width: 52px;
   height: 52px;
-  border-radius: 12px;
+  width: auto;
+  max-width: 150px;
+  border-radius: 10px;
   object-fit: cover;
   display: block;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
 .header-brand-box {
@@ -517,13 +518,14 @@ html, body {
 }
 
 .header-x-img {
-  width: 38px;
   height: 38px;
-  border-radius: 9px;
+  width: auto;
+  max-width: 100px;
+  border-radius: 8px;
   object-fit: cover;
   display: block;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .header-titles {
