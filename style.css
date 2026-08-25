@@ -1220,16 +1220,12 @@ html, body {
   width: 100%;
 }
 
-.loading-spinner::before {
-  content: '';
-  display: block;
-  width: 64px;
-  height: 64px;
-  background-image: url('loading1.gif');
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-  border-radius: 12px;
+.spinner-gif {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border-radius: 14px;
+  margin-bottom: 2px;
 }
 
 /* Stili Scheda Info & Gestione Passkey */

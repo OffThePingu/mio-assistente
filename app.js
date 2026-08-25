@@ -154,15 +154,24 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
   caricaFileGuestCode(code);
 }
 
-async function caricaFileGuestCode(codeParam, isManual = false) {
-  const code = codeParam || currentGuestCode || "004";
+async function caricaFileGuestCode(arg1, arg2) {
+  let isManual = false;
+  let code = currentGuestCode || "004";
+
+  if (typeof arg1 === 'boolean') {
+    isManual = arg1;
+  } else if (typeof arg1 === 'string' && arg1.trim()) {
+    code = arg1.trim();
+    if (typeof arg2 === 'boolean') isManual = arg2;
+  }
+
   const container = document.getElementById('guestFolderContainer');
   const refreshBtn = document.querySelector('#tab-guestfolder .icon-refresh-btn');
   if (!container) return;
 
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (isManual && (!container.children.length || container.querySelector('.loading-spinner'))) {
-    container.innerHTML = '<div class="loading-spinner">🔄 Scansione file cartella in corso...</div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Scansione file cartella in corso...</span></div>';
   }
 
   try {
@@ -201,7 +210,7 @@ async function caricaFileGuestCode(codeParam, isManual = false) {
     `).join('');
   } catch (err) {
     if (!container.querySelector('.viaweb-item')) {
-      container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file cartella ${code}: ${err.message}</div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento file: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -654,8 +663,8 @@ async function caricaEmail(force = false) {
   if (!container) return;
   
   if (refreshBtn) refreshBtn.classList.add('rotating');
-  if (force && (!container.children.length || container.querySelector('.loading-spinner'))) {
-    container.innerHTML = '<div class="loading-spinner">📥 Connessione a Gmail in corso...</div>';
+  if (force || !container.children.length || container.querySelector('.loading-spinner')) {
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>📥 Connessione a Gmail in corso...</span></div>';
   }
   
   try {
@@ -664,7 +673,7 @@ async function caricaEmail(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.email-item')) {
-        container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</span></div>';
       }
       return;
     }
@@ -688,7 +697,7 @@ async function caricaEmail(force = false) {
     `).join('');
   } catch (err) {
     if (!container.querySelector('.email-item')) {
-      container.innerHTML = `<div class="loading-spinner">⚠️ Errore nel caricamento delle email: ${err.message}</div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore nel caricamento delle email: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -736,8 +745,8 @@ async function caricaFileViaWeb(force = false) {
   if (!container) return;
   
   if (refreshBtn) refreshBtn.classList.add('rotating');
-  if (force && (!container.children.length || container.querySelector('.loading-spinner'))) {
-    container.innerHTML = '<div class="loading-spinner">📁 Scansione cartella VIA-WEB in corso...</div>';
+  if (force || !container.children.length || container.querySelector('.loading-spinner')) {
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>📁 Scansione cartella VIA-WEB in corso...</span></div>';
   }
   
   try {
@@ -746,7 +755,7 @@ async function caricaFileViaWeb(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.viaweb-item')) {
-        container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</span></div>';
       }
       return;
     }
@@ -788,7 +797,7 @@ async function caricaFileViaWeb(force = false) {
     `).join('');
   } catch (err) {
     if (!container.querySelector('.viaweb-item')) {
-      container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file: ${err.message}</div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento file: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
