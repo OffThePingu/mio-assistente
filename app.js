@@ -51,7 +51,6 @@ function controllaStatoPin() {
   
   impostaSalutoDinamico();
   tornaAStep1();
-  verificaSupportoPasskey();
   if (lockScreen) lockScreen.style.display = 'flex';
   if (mainApp) mainApp.style.display = 'none';
 }
@@ -154,6 +153,18 @@ async function creaPasskey() {
   }
 }
 
+function toggleAltAuthMenu() {
+  const menu = document.getElementById('altAuthMenu');
+  const arrow = document.getElementById('altAuthArrow');
+  if (!menu) return;
+  const isHidden = menu.style.display === 'none' || menu.style.display === '';
+  menu.style.display = isHidden ? 'block' : 'none';
+  if (arrow) {
+    if (isHidden) arrow.classList.add('open');
+    else arrow.classList.remove('open');
+  }
+}
+
 function tornaAStep1() {
   memorizedPin = "";
   const s1 = document.getElementById('authStep1');
@@ -161,7 +172,11 @@ function tornaAStep1() {
   const pinInput = document.getElementById('pinInput');
   const pinError = document.getElementById('pinError');
   const totpError = document.getElementById('totpError');
+  const altMenu = document.getElementById('altAuthMenu');
+  const altArrow = document.getElementById('altAuthArrow');
   
+  if (altMenu) altMenu.style.display = 'none';
+  if (altArrow) altArrow.classList.remove('open');
   if (s1) s1.style.display = 'block';
   if (s2) s2.style.display = 'none';
   if (pinError) pinError.style.display = 'none';
