@@ -29,17 +29,20 @@ async function verificaSupportoPasskey() {
   const passkeyContainer = document.getElementById('passkeyContainer');
   if (!passkeyContainer) return;
 
-  if (window.PublicKeyCredential && 
+  const hasPasskey = localStorage.getItem('snd_passkey_enabled') === 'true';
+  if (hasPasskey && window.PublicKeyCredential && 
       typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
     try {
       const disponibile = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
       if (disponibile) {
         passkeyContainer.style.display = 'block';
+        return;
       }
     } catch (e) {
       console.log("Controllo Passkey:", e);
     }
   }
+  passkeyContainer.style.display = 'none';
 }
 
 function controllaStatoPin() {
@@ -97,7 +100,7 @@ async function accediConPasskey() {
   } catch (err) {
     console.log("Passkey annullata o non configurata:", err);
     if (pinError) {
-      pinError.textContent = "Passkey non riconosciuta. Inserisci il PIN 7207 per entrare.";
+      pinError.textContent = "Passkey non riconosciuta o annullata. Inserisci il tuo PIN personale.";
       pinError.style.display = 'block';
     }
   }
