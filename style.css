@@ -126,11 +126,106 @@ html, body {
   margin-bottom: 2px;
 }
 
+.passkey-section {
+  margin-bottom: 12px;
+  width: 100%;
+}
+
+.passkey-btn {
+  background: linear-gradient(135deg, #4285F4, #34A853);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 12px 18px;
+  width: 100%;
+  max-width: 250px;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(66, 133, 244, 0.3);
+  transition: all 0.2s ease;
+}
+
+.passkey-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(66, 133, 244, 0.4);
+}
+
+.passkey-icon {
+  font-size: 1.15rem;
+}
+
+.divider-text {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 12px 0 8px 0;
+  max-width: 250px;
+}
+
+.divider-text::before, .divider-text::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.divider-text span {
+  padding: 0 10px;
+  color: #888888;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.passkey-banner {
+  background: rgba(66, 133, 244, 0.12);
+  border: 1px solid rgba(66, 133, 244, 0.3);
+  border-radius: 14px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px auto;
+  max-width: 1200px;
+  width: calc(100% - 32px);
+  animation: fadeIn 0.3s ease;
+}
+
+.passkey-banner-text {
+  font-size: 0.82rem;
+  color: #d2e3fc;
+  line-height: 1.4;
+}
+
+.passkey-banner-btn {
+  background: #4285F4;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 7px 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.passkey-banner-btn:hover {
+  opacity: 0.9;
+}
+
 .pin-form-container {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .pin-caramel-box {

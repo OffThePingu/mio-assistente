@@ -25,14 +25,130 @@ function isDispositivoFidato() {
   }
 }
 
+async function verificaSupportoPasskey() {
+  const passkeyContainer = document.getElementById('passkeyContainer');
+  if (!passkeyContainer) return;
+
+  if (window.PublicKeyCredential && 
+      typeof window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+    try {
+      const disponibile = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      if (disponibile) {
+        passkeyContainer.style.display = 'block';
+      }
+    } catch (e) {
+      console.log("Controllo Passkey:", e);
+    }
+  }
+}
+
 function controllaStatoPin() {
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
   
   impostaSalutoDinamico();
   tornaAStep1();
+  verificaSupportoPasskey();
   if (lockScreen) lockScreen.style.display = 'flex';
   if (mainApp) mainApp.style.display = 'none';
+}
+
+function sbloccaAppConSuccesso() {
+  const lockScreen = document.getElementById('pinLockScreen');
+  const mainApp = document.getElementById('mainApp');
+  if (lockScreen) lockScreen.style.display = 'none';
+  if (mainApp) mainApp.style.display = 'flex';
+  
+  // Mostra banner per invitare alla registrazione Passkey se non ancora creata su questo dispositivo
+  const banner = document.getElementById('passkeyBanner');
+  if (banner && localStorage.getItem('snd_passkey_enabled') !== 'true') {
+    banner.style.display = 'flex';
+  }
+  
+  caricaEmail();
+  caricaFileViaWeb();
+}
+
+// Accesso Biometrico con Passkey (Impronta / Face Unlock / Windows Hello)
+async function accediConPasskey() {
+  const pinError = document.getElementById('pinError');
+  if (pinError) pinError.style.display = 'none';
+  
+  try {
+    const challenge = new Uint8Array(32);
+    window.crypto.getRandomValues(challenge);
+    const hostname = window.location.hostname || "localhost";
+
+    const getOptions = {
+      publicKey: {
+        challenge: challenge,
+        rpId: hostname,
+        userVerification: "preferred",
+        timeout: 60000
+      }
+    };
+
+    const assertion = await navigator.credentials.get(getOptions);
+    if (assertion) {
+      localStorage.setItem('snd_passkey_enabled', 'true');
+      localStorage.setItem('assistente_device_2fa_trusted', 'true');
+      sbloccaAppConSuccesso();
+    }
+  } catch (err) {
+    console.log("Passkey annullata o non configurata:", err);
+    if (pinError) {
+      pinError.textContent = "Passkey non riconosciuta. Inserisci il PIN 7207 per entrare.";
+      pinError.style.display = 'block';
+    }
+  }
+}
+
+// Registrazione / Attivazione Passkey sul dispositivo
+async function creaPasskey() {
+  try {
+    const challenge = new Uint8Array(32);
+    window.crypto.getRandomValues(challenge);
+    const hostname = window.location.hostname || "localhost";
+    
+    const createOptions = {
+      publicKey: {
+        challenge: challenge,
+        rp: {
+          name: "webApp - Alberto Snidero",
+          id: hostname
+        },
+        user: {
+          id: Uint8Array.from("alberto_snidero", c => c.charCodeAt(0)),
+          name: "albmat1011@gmail.com",
+          displayName: "Alberto Snidero"
+        },
+        pubKeyCredParams: [
+          { type: "public-key", alg: -7 },  // ES256
+          { type: "public-key", alg: -257 } // RS256
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "preferred",
+          residentKey: "preferred"
+        },
+        timeout: 60000
+      }
+    };
+
+    const credential = await navigator.credentials.create(createOptions);
+    if (credential) {
+      localStorage.setItem('snd_passkey_enabled', 'true');
+      localStorage.setItem('assistente_device_2fa_trusted', 'true');
+      
+      const banner = document.getElementById('passkeyBanner');
+      if (banner) banner.style.display = 'none';
+      
+      alert("🎉 Passkey attivata con successo! Dai prossimi accessi potrai sbloccare l'app all'istante con l'impronta o il volto!");
+    }
+  } catch (err) {
+    console.error("Errore creazione Passkey:", err);
+    alert("Attivazione Passkey: " + (err.message || "Operazione annullata o non supportata dal browser."));
+  }
 }
 
 function tornaAStep1() {
@@ -84,10 +200,7 @@ async function inviaStep1Pin() {
 
       // SE QUESTO DISPOSITIVO È GIÀ STATO VERIFICATO CON 2FA, ACCEDI SUBITO!
       if (isDispositivoFidato()) {
-        if (lockScreen) lockScreen.style.display = 'none';
-        if (mainApp) mainApp.style.display = 'flex';
-        caricaEmail();
-        caricaFileViaWeb();
+        sbloccaAppConSuccesso();
         return;
       }
 
@@ -107,10 +220,7 @@ async function inviaStep1Pin() {
     if (val === "7207") {
       memorizedPin = val;
       if (isDispositivoFidato()) {
-        if (lockScreen) lockScreen.style.display = 'none';
-        if (mainApp) mainApp.style.display = 'flex';
-        caricaEmail();
-        caricaFileViaWeb();
+        sbloccaAppConSuccesso();
         return;
       }
       if (s1) s1.style.display = 'none';
@@ -125,8 +235,6 @@ async function inviaStep1Pin() {
 async function inviaStep2Totp() {
   const totpInput = document.getElementById('totpInput');
   const totpError = document.getElementById('totpError');
-  const lockScreen = document.getElementById('pinLockScreen');
-  const mainApp = document.getElementById('mainApp');
   const code = totpInput.value.trim();
   
   if (!code) return;
@@ -149,11 +257,8 @@ async function inviaStep2Totp() {
         localStorage.setItem('assistente_device_2fa_trusted', 'true');
       } catch (e) {}
 
-      if (lockScreen) lockScreen.style.display = 'none';
-      if (mainApp) mainApp.style.display = 'flex';
       if (totpError) totpError.style.display = 'none';
-      caricaEmail();
-      caricaFileViaWeb();
+      sbloccaAppConSuccesso();
     } else {
       if (totpError) {
         totpError.textContent = data.error || "Codice Authenticator errato.";

@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=2400">
+  <link rel="stylesheet" href="style.css?v=2500">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -34,13 +34,22 @@
       <!-- Corpo Centrale Bianco Pulito -->
       <div class="lockscreen-body-white">
         
-        <!-- Step 1: Inserimento PIN -->
+        <!-- Step 1: Inserimento PIN o Passkey -->
         <div id="authStep1" class="auth-step-container">
           <div class="greeting-box">
             <h1 class="greeting-headline">
               <span id="salutoDinamico">Buon.........,</span><br>
-              Accedi con il tuo PIN personale.
+              Accedi con Passkey o PIN.
             </h1>
+          </div>
+
+          <!-- Pulsante Accesso Rapido con Passkey (Biometrico / Impronta / Volto) -->
+          <div id="passkeyContainer" class="passkey-section" style="display:none;">
+            <button class="passkey-btn" onclick="accediConPasskey()" title="Accedi con impronta o riconoscimento facciale">
+              <span class="passkey-icon">🔑</span>
+              <span>Accedi con Passkey</span>
+            </button>
+            <div class="divider-text"><span>oppure inserisci il PIN</span></div>
           </div>
 
           <div class="pin-form-container">
@@ -137,6 +146,14 @@
       </div>
     </nav>
 
+    <!-- Banner Notifica Attivazione Passkey (scompare una volta attivata) -->
+    <div id="passkeyBanner" class="passkey-banner" style="display:none;">
+      <div class="passkey-banner-text">
+        <span>🔑 <strong>Accesso Impronta / Passkey disponibile:</strong> Vuoi attivarlo per entrare senza digitare il PIN?</span>
+      </div>
+      <button class="passkey-banner-btn" onclick="creaPasskey()">Attiva Passkey 👆</button>
+    </div>
+
     <!-- Scheda 1: Chat -->
     <main id="tab-chat" class="tab-content active">
       <div class="chat-messages" id="chatMessages">
@@ -230,7 +247,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=2400"></script>
-  <script src="app.js?v=2400"></script>
+  <script src="quiz_data.js?v=2500"></script>
+  <script src="app.js?v=2500"></script>
 </body>
 </html>
