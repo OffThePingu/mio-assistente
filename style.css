@@ -840,11 +840,23 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: background 0.2s, transform 0.3s;
 }
 
 .icon-refresh-btn:hover {
   background: var(--card-hover);
+  transform: rotate(30deg);
+}
+
+.icon-refresh-btn.rotating {
+  animation: spinRefresh 0.7s linear infinite;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+@keyframes spinRefresh {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
 /* Email & File Lists (Grid on Desktop, Column on Mobile) */

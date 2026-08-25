@@ -157,23 +157,26 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
 async function caricaFileGuestCode(codeParam, isManual = false) {
   const code = codeParam || currentGuestCode || "004";
   const container = document.getElementById('guestFolderContainer');
+  const refreshBtn = document.querySelector('#tab-guestfolder .icon-refresh-btn');
   if (!container) return;
 
-  if (isManual) {
-    container.innerHTML = '<div class="loading-spinner">🔄 Aggiornamento file in corso...</div>';
+  if (refreshBtn) refreshBtn.classList.add('rotating');
+  if (isManual && (!container.children.length || container.querySelector('.loading-spinner'))) {
+    container.innerHTML = '<div class="loading-spinner">🔄 Scansione file cartella in corso...</div>';
   }
 
   try {
-    const res = await fetch(`/api/code/files/${code}`);
+    const url = `/api/code/files/${encodeURIComponent(code)}${isManual ? '?force=true&_t=' + Date.now() : ''}`;
+    const res = await fetch(url, { cache: 'no-store' });
     const data = await res.json();
 
     if (!data.files || data.files.length === 0) {
       container.innerHTML = `
         <div style="background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:28px 16px; text-align:center; max-width:600px; margin:20px auto;">
           <div style="font-size:2.2rem; margin-bottom:8px;">📂</div>
-          <h4 style="font-size:1rem; margin-bottom:6px; color:#fff;">Cartella ${code} al momento vuota</h4>
+          <h4 style="font-size:1rem; margin-bottom:6px; color:#fff;">Nessun documento trovato</h4>
           <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.4;">
-            I file inseriti nella cartella dedicata <strong>${code}</strong> appariranno qui automaticamente per il download.
+            I file inseriti nella cartella <strong>${code}</strong> appariranno qui automaticamente. Clicca sul tasto 🔄 per aggiornare.
           </p>
         </div>
       `;
@@ -197,7 +200,11 @@ async function caricaFileGuestCode(codeParam, isManual = false) {
       </div>
     `).join('');
   } catch (err) {
-    container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file cartella ${code}: ${err.message}</div>`;
+    if (!container.querySelector('.viaweb-item')) {
+      container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file cartella ${code}: ${err.message}</div>`;
+    }
+  } finally {
+    if (refreshBtn) refreshBtn.classList.remove('rotating');
   }
 }
 
@@ -643,17 +650,22 @@ if (userInput) {
 // Caricamento LIVE di Gmail
 async function caricaEmail(force = false) {
   const container = document.getElementById('emailContainer');
+  const refreshBtn = document.querySelector('#tab-email .icon-refresh-btn');
   if (!container) return;
   
-  if (force || container.children.length === 0 || container.querySelector('.loading-spinner')) {
+  if (refreshBtn) refreshBtn.classList.add('rotating');
+  if (force && (!container.children.length || container.querySelector('.loading-spinner'))) {
     container.innerHTML = '<div class="loading-spinner">📥 Connessione a Gmail in corso...</div>';
   }
   
   try {
-    const res = await fetch(`/api/emails${force ? '?force=true' : ''}`);
+    const url = `/api/emails${force ? '?force=true&_t=' + Date.now() : ''}`;
+    const res = await fetch(url, { cache: 'no-store' });
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
-      container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+      if (!container.querySelector('.email-item')) {
+        container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+      }
       return;
     }
     const data = await res.json();
@@ -675,7 +687,11 @@ async function caricaEmail(force = false) {
       </div>
     `).join('');
   } catch (err) {
-    container.innerHTML = `<div class="loading-spinner">⚠️ Errore nel caricamento delle email: ${err.message}</div>`;
+    if (!container.querySelector('.email-item')) {
+      container.innerHTML = `<div class="loading-spinner">⚠️ Errore nel caricamento delle email: ${err.message}</div>`;
+    }
+  } finally {
+    if (refreshBtn) refreshBtn.classList.remove('rotating');
   }
 }
 
@@ -716,17 +732,22 @@ function getFileIcon(filename) {
 
 async function caricaFileViaWeb(force = false) {
   const container = document.getElementById('viawebContainer');
+  const refreshBtn = document.querySelector('#tab-viaweb .icon-refresh-btn');
   if (!container) return;
   
-  if (force || container.children.length === 0 || container.querySelector('.loading-spinner')) {
+  if (refreshBtn) refreshBtn.classList.add('rotating');
+  if (force && (!container.children.length || container.querySelector('.loading-spinner'))) {
     container.innerHTML = '<div class="loading-spinner">📁 Scansione cartella VIA-WEB in corso...</div>';
   }
   
   try {
-    const res = await fetch('/api/files');
+    const url = `/api/files${force ? '?force=true&_t=' + Date.now() : ''}`;
+    const res = await fetch(url, { cache: 'no-store' });
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
-      container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+      if (!container.querySelector('.viaweb-item')) {
+        container.innerHTML = '<div class="loading-spinner">⚠️ Server occupato o in avvio. Riprova tra pochi secondi.</div>';
+      }
       return;
     }
     const data = await res.json();
@@ -766,7 +787,11 @@ async function caricaFileViaWeb(force = false) {
       </div>
     `).join('');
   } catch (err) {
-    container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file: ${err.message}</div>`;
+    if (!container.querySelector('.viaweb-item')) {
+      container.innerHTML = `<div class="loading-spinner">⚠️ Errore caricamento file: ${err.message}</div>`;
+    }
+  } finally {
+    if (refreshBtn) refreshBtn.classList.remove('rotating');
   }
 }
 

@@ -207,20 +207,25 @@ def ottieni_corpo_email(msg_id):
 # =======================================================
 
 def ottieni_file_google_drive(use_cache=True):
-    """Cerca e scarica l'elenco dei file direttamente dalla cartella VIA-WEB su Google Drive Cloud"""
+    """Cerca e scarica l'elenco dei file direttamente dalla cartella VIA-WEB su Google Drive Cloud con merge locale istantaneo"""
     now = time.time()
-    if use_cache and _CACHE_DRIVE['data'] and (now - _CACHE_DRIVE['timestamp'] < 45):
+    if use_cache and _CACHE_DRIVE['data'] and (now - _CACHE_DRIVE['timestamp'] < 15):
         return _CACHE_DRIVE['data']
         
     drive_service = get_drive_service()
     files_list = []
+    seen_names = set()
     
     if drive_service:
         try:
-            # Trova la cartella VIA-WEB su Google Drive
+            # 1. Trova la cartella VIA-WEB su Google Drive
             res = drive_service.files().list(
                 q="name = 'VIA-WEB' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
-                fields="files(id, name)"
+                fields="files(id, name)",
+                spaces='drive',
+                pageSize=20,
+                supportsAllDrives=True,
+                includeItemsFromAllDrives=True
             ).execute()
             folders = res.get('files', [])
             
@@ -229,13 +234,18 @@ def ottieni_file_google_drive(use_cache=True):
                 folder_id = folder['id']
                 items_res = drive_service.files().list(
                     q=f"'{folder_id}' in parents and trashed = false",
-                    fields="files(id, name, size, mimeType, webViewLink, webContentLink)"
+                    fields="files(id, name, size, mimeType, webViewLink, webContentLink)",
+                    spaces='drive',
+                    pageSize=100,
+                    supportsAllDrives=True,
+                    includeItemsFromAllDrives=True
                 ).execute()
                 
                 for fl in items_res.get('files', []):
                     if fl['id'] in seen_ids:
                         continue
                     seen_ids.add(fl['id'])
+                    seen_names.add(fl['name'])
                     
                     size_bytes = int(fl.get('size', 0))
                     if size_bytes < 1024 * 1024:
@@ -251,33 +261,35 @@ def ottieni_file_google_drive(use_cache=True):
                         'download_url': f"/api/drive/download/{fl['id']}/{fl['name']}",
                         'view_url': fl.get('webViewLink', '')
                     })
-                    
-            if files_list:
-                _CACHE_DRIVE['data'] = files_list
-                _CACHE_DRIVE['timestamp'] = now
-                return files_list
         except Exception as e:
             print("Errore lettura Google Drive API:", e)
 
-    # Fallback su cartella locale se Drive API non disponibile
+    # 2. Merge immediato con file locali in VIA_WEB_DIR (visibili subito prima ancora che Google Drive Cloud sincronizzi)
     if os.path.exists(VIA_WEB_DIR):
-        for f in os.listdir(VIA_WEB_DIR):
-            full_path = os.path.join(VIA_WEB_DIR, f)
-            if os.path.isfile(full_path):
-                size_bytes = os.path.getsize(full_path)
-                if size_bytes < 1024 * 1024:
-                    size_str = f"{round(size_bytes / 1024, 1)} KB"
-                else:
-                    size_str = f"{round(size_bytes / (1024 * 1024), 2)} MB"
-                files_list.append({
-                    'id': f,
-                    'name': f,
-                    'size': size_str,
-                    'download_url': f'/api/download/{f}'
-                })
+        try:
+            for f in os.listdir(VIA_WEB_DIR):
+                if f not in seen_names:
+                    full_path = os.path.join(VIA_WEB_DIR, f)
+                    if os.path.isfile(full_path):
+                        size_bytes = os.path.getsize(full_path)
+                        size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes < 1024 * 1024 else f"{round(size_bytes / (1024 * 1024), 2)} MB"
+                        files_list.append({
+                            'id': f,
+                            'name': f,
+                            'size': size_str,
+                            'download_url': f'/api/download/{f}'
+                        })
+                        seen_names.add(f)
+        except Exception as e:
+            print("Errore lettura cartella locale VIA_WEB:", e)
                 
-    _CACHE_DRIVE['data'] = files_list
-    _CACHE_DRIVE['timestamp'] = now
+    if files_list or not _CACHE_DRIVE['data']:
+        _CACHE_DRIVE['data'] = files_list
+        _CACHE_DRIVE['timestamp'] = now
+    else:
+        # Se la scansione temporanea è fallita, mantieni la lista precedente per non mostrare "nessun documento"
+        return _CACHE_DRIVE['data']
+
     return files_list
 
 def carica_contesto_completo():
@@ -450,11 +462,23 @@ def api_auth_verify_code():
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 500
 
+_CACHE_CODE_FOLDERS = {}
+
 @app.route('/api/code/files/<code_id>')
 def api_code_files(code_id):
     try:
         code = str(code_id).strip()
+        force = request.args.get('force') == 'true'
+        now = time.time()
+        
+        # Cache per 15 secondi per risposta ultra-rapida a meno che non sia forzato il refresh
+        if not force and code in _CACHE_CODE_FOLDERS:
+            cache_entry = _CACHE_CODE_FOLDERS[code]
+            if cache_entry['data'] and (now - cache_entry['timestamp'] < 15):
+                return jsonify({'success': True, 'code': code, 'files': cache_entry['data']})
+                
         files_list = []
+        seen_names = set()
         drive_service = get_drive_service()
         
         # 1. Prova da Google Drive API nella cartella dedicata al codice
@@ -462,23 +486,32 @@ def api_code_files(code_id):
             try:
                 res = drive_service.files().list(
                     q=f"name = '{code}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false",
-                    fields="files(id, name)"
+                    fields="files(id, name)",
+                    spaces='drive',
+                    pageSize=20,
+                    supportsAllDrives=True,
+                    includeItemsFromAllDrives=True
                 ).execute()
                 folders = res.get('files', [])
                 
+                seen_ids = set()
                 for folder in folders:
                     items_res = drive_service.files().list(
                         q=f"'{folder['id']}' in parents and trashed = false",
-                        fields="files(id, name, size, mimeType, webViewLink)"
+                        fields="files(id, name, size, mimeType, webViewLink)",
+                        spaces='drive',
+                        pageSize=100,
+                        supportsAllDrives=True,
+                        includeItemsFromAllDrives=True
                     ).execute()
                     
                     for fl in items_res.get('files', []):
+                        if fl['id'] in seen_ids:
+                            continue
+                        seen_ids.add(fl['id'])
+                        seen_names.add(fl['name'])
                         size_bytes = int(fl.get('size', 0))
-                        if size_bytes < 1024 * 1024:
-                            size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes > 0 else "File Drive"
-                        else:
-                            size_str = f"{round(size_bytes / (1024 * 1024), 2)} MB"
-                            
+                        size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes < 1024 * 1024 else f"{round(size_bytes / (1024 * 1024), 2)} MB"
                         files_list.append({
                             'id': fl['id'],
                             'name': fl['name'],
@@ -490,22 +523,30 @@ def api_code_files(code_id):
             except Exception as e:
                 print(f"Errore lettura Drive per codice {code}:", e)
                 
-        # 2. Fallback su cartella locale G:\Il mio Drive\MioAssistente\App-Mobile\<code_id>
+        # 2. Merge istantaneo con cartella locale (immediatamente visibile su PC)
         local_code_dir = os.path.join(BASE_DIR, code)
         if os.path.exists(local_code_dir):
-            for f in os.listdir(local_code_dir):
-                full_path = os.path.join(local_code_dir, f)
-                if os.path.isfile(full_path):
-                    size_bytes = os.path.getsize(full_path)
-                    size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes < 1024 * 1024 else f"{round(size_bytes / (1024 * 1024), 2)} MB"
-                    # Evita duplicati se già trovato su Drive
-                    if not any(item['name'] == f for item in files_list):
-                        files_list.append({
-                            'id': f,
-                            'name': f,
-                            'size': size_str,
-                            'download_url': f'/api/code/download/{code}/{f}'
-                        })
+            try:
+                for f in os.listdir(local_code_dir):
+                    if f not in seen_names:
+                        full_path = os.path.join(local_code_dir, f)
+                        if os.path.isfile(full_path):
+                            size_bytes = os.path.getsize(full_path)
+                            size_str = f"{round(size_bytes / 1024, 1)} KB" if size_bytes < 1024 * 1024 else f"{round(size_bytes / (1024 * 1024), 2)} MB"
+                            files_list.append({
+                                'id': f,
+                                'name': f,
+                                'size': size_str,
+                                'download_url': f'/api/code/download/{code}/{f}'
+                            })
+                            seen_names.add(f)
+            except Exception as e:
+                print(f"Errore scansione cartella locale codice {code}:", e)
+                
+        if files_list or code not in _CACHE_CODE_FOLDERS:
+            _CACHE_CODE_FOLDERS[code] = {'data': files_list, 'timestamp': now}
+        else:
+            files_list = _CACHE_CODE_FOLDERS[code]['data']
                         
         return jsonify({'success': True, 'code': code, 'files': files_list})
     except Exception as e:
