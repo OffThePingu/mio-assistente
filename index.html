@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=3400">
+  <link rel="stylesheet" href="style.css?v=3500">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -80,7 +80,7 @@
                   <span class="alt-option-icon">🏷️</span>
                   <div class="alt-option-text">
                     <div class="alt-option-title">Ho un codice</div>
-                    <div class="alt-option-subtitle">Accedi a una cartella dedicata (es. 004)</div>
+                    <div class="alt-option-subtitle">Accedi a una cartella dedicata</div>
                   </div>
                 </button>
               </div>
@@ -115,7 +115,7 @@
           </div>
         </div>
 
-        <!-- Step 3: Accesso con Codice Condiviso (es. 004) -->
+        <!-- Step 3: Accesso con Codice Condiviso -->
         <div id="authStepCode" class="auth-step-container" style="display:none;">
           <div class="greeting-box">
             <h1 class="greeting-headline">
@@ -130,7 +130,7 @@
                 type="text" 
                 id="guestCodeInput" 
                 maxlength="6" 
-                placeholder="Codice (es. 004)" 
+                placeholder="Inserire Codice" 
                 inputmode="numeric" 
                 autocomplete="off"
               >
@@ -185,7 +185,7 @@
     <!-- Sottomenu Barra Blu -->
     <nav class="nav-pills-blue">
       <div class="nav-inner">
-        <button class="nav-pill" id="pill-guestfolder" data-tab="guestfolder" style="display:none;">📁 Cartella 004</button>
+        <button class="nav-pill" id="pill-guestfolder" data-tab="guestfolder" style="display:none;">📁 File Condivisi</button>
         <button class="nav-pill active" id="pill-chat" data-tab="chat">💬 Chat</button>
         <button class="nav-pill" id="pill-email" data-tab="email">📬 Gmail Live</button>
         <button class="nav-pill" id="pill-viaweb" data-tab="viaweb">📁 File VIA-WEB</button>
@@ -302,7 +302,7 @@
       <div class="section-card">
         <div class="section-header-row">
           <div>
-            <h3 id="guestFolderTitle">📁 File Condivisi (Cartella 004)</h3>
+            <h3 id="guestFolderTitle">📁 File Condivisi</h3>
             <p class="section-desc">Documenti riservati accessibili esclusivamente tramite il tuo codice dedicato.</p>
           </div>
           <button class="icon-refresh-btn" onclick="caricaFileGuestCode(true)" title="Aggiorna lista file">🔄</button>
@@ -382,7 +382,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=3400"></script>
-  <script src="app.js?v=3400"></script>
+  <script src="quiz_data.js?v=3500"></script>
+  <script src="app.js?v=3500"></script>
 </body>
 </html>
