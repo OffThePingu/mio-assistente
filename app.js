@@ -202,9 +202,9 @@ async function caricaFileGuestCode(arg1, arg2) {
           </div>
         </div>
         <div class="viaweb-actions">
-          <a href="${fl.download_url}" class="download-btn" download>
+          <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
             ⬇️ Scarica File
-          </a>
+          </button>
         </div>
       </div>
     `).join('');
@@ -739,6 +739,41 @@ function getFileIcon(filename) {
   return '📄';
 }
 
+// GESTIONE DOWNLOAD CLOUD CON POPUP E ANIMAZIONE LOADING
+async function avviaDownloadFile(downloadUrl, filename) {
+  const modal = document.getElementById('downloadModal');
+  if (modal) modal.style.display = 'flex';
+
+  try {
+    const res = await fetch(downloadUrl);
+    if (!res.ok) throw new Error("Errore nel recupero del file");
+    const blob = await res.blob();
+    
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = filename || 'documento';
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(url);
+    a.remove();
+  } catch (err) {
+    console.error("Download fetch fallback:", err);
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = filename || '';
+    a.target = '_blank';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } finally {
+    setTimeout(() => {
+      if (modal) modal.style.display = 'none';
+    }, 1200);
+  }
+}
+
 async function caricaFileViaWeb(force = false) {
   const container = document.getElementById('viawebContainer');
   const refreshBtn = document.querySelector('#tab-viaweb .icon-refresh-btn');
@@ -786,9 +821,9 @@ async function caricaFileViaWeb(force = false) {
           </div>
         </div>
         <div class="viaweb-actions">
-          <a href="${fl.download_url}" class="download-btn" download>
+          <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
             ⬇️ Scarica File
-          </a>
+          </button>
           <button class="ask-gemini-file-btn" onclick="sendSuggestion('Analizza e spiegami il contenuto del file ${fl.name} presente in VIA-WEB')">
             💬 Chiedi a SND BOT
           </button>

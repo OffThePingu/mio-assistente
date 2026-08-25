@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=3800">
+  <link rel="stylesheet" href="style.css?v=3900">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -391,7 +391,18 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=3800"></script>
-  <script src="app.js?v=3800"></script>
+  <!-- Modal Popup Download File da Cloud -->
+  <div id="downloadModal" class="download-modal-overlay" style="display: none;">
+    <div class="download-modal-box">
+      <div class="download-modal-title">☁️ Download File</div>
+      <div class="download-modal-msg">
+        Caricamento in corso: stiamo recuperando il file all'interno del cloud
+      </div>
+      <img src="loading1.gif" alt="Caricamento dal cloud..." class="download-modal-gif">
+    </div>
+  </div>
+
+  <script src="quiz_data.js?v=3900"></script>
+  <script src="app.js?v=3900"></script>
 </body>
 </html>
