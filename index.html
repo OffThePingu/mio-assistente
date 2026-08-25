@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=2300">
+  <link rel="stylesheet" href="style.css?v=2400">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -26,6 +26,7 @@
       <div class="lockscreen-header-green">
         <div class="header-brand-box">
           <div class="brand-webapp-title">webApp</div>
+          <div class="brand-underline-bar"></div>
           <div class="brand-author-name">Alberto Snidero</div>
         </div>
       </div>
@@ -112,7 +113,8 @@
           <div class="header-x-box">✖</div>
           <div class="header-titles">
             <div class="brand-webapp-header">webApp</div>
-            <div class="brand-author-header">AlbertoSnidero</div>
+            <div class="brand-underline-header"></div>
+            <div class="brand-author-header">Alberto Snidero</div>
           </div>
         </div>
         <button class="esci-btn" onclick="esciVersoSitoPrincipale()" title="Torna a albertosnidero.it">
@@ -155,14 +157,27 @@
       </div>
 
       <div class="input-container">
-        <div class="input-box">
-          <input type="text" id="userInput" placeholder="Chiedi a SND BOT (es. spiegami un concetto, cerca file...)" autocomplete="off">
-          <button id="sendBtn" class="send-btn" aria-label="Invia">
+        <form class="input-box" onsubmit="handleUserSend(); return false;" role="search" autocomplete="off">
+          <input 
+            type="search" 
+            id="userInput" 
+            name="snd_bot_chat_input"
+            placeholder="Chiedi a SND BOT (es. spiegami un concetto, cerca file...)" 
+            autocomplete="off" 
+            autocorrect="off" 
+            autocapitalize="off" 
+            spellcheck="false"
+            data-form-type="other"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-bwignore="true"
+          >
+          <button id="sendBtn" type="submit" class="send-btn" aria-label="Invia">
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
             </svg>
           </button>
-        </div>
+        </form>
       </div>
     </main>
 
@@ -215,7 +230,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=2300"></script>
-  <script src="app.js?v=2300"></script>
+  <script src="quiz_data.js?v=2400"></script>
+  <script src="app.js?v=2400"></script>
 </body>
 </html>
