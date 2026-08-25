@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=1600">
+  <link rel="stylesheet" href="style.css?v=2100">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -107,22 +107,32 @@
     
     <!-- Header Verde con Tasto ESCI -->
     <header class="app-header-green">
-      <div class="header-left-brand">
-        <div class="header-x-box">✖</div>
-        <div class="header-titles">
-          <div class="brand-webapp-header">webApp</div>
-          <div class="brand-author-header">AlbertoSnidero</div>
+      <div class="header-inner">
+        <div class="header-left-brand">
+          <div class="header-x-box">✖</div>
+          <div class="header-titles">
+            <div class="brand-webapp-header">webApp</div>
+            <div class="brand-author-header">AlbertoSnidero</div>
+          </div>
         </div>
+        <button class="esci-btn" onclick="esciVersoSitoPrincipale()" title="Torna a albertosnidero.it">
+          <span>Esci</span>
+          <svg class="esci-arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
       </div>
-      <button class="esci-btn" onclick="esciVersoSitoPrincipale()">Esci -&gt;</button>
     </header>
 
     <!-- Sottomenu Barra Blu -->
     <nav class="nav-pills-blue">
-      <button class="nav-pill active" data-tab="chat">💬 Chat</button>
-      <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
-      <button class="nav-pill" data-tab="viaweb">📁 File VIA-WEB</button>
-      <button class="nav-pill" data-tab="quiz">🎯 Esame EFPA EIP (100)</button>
+      <div class="nav-inner">
+        <button class="nav-pill active" data-tab="chat">💬 Chat</button>
+        <button class="nav-pill" data-tab="email">📬 Gmail Live</button>
+        <button class="nav-pill" data-tab="viaweb">📁 File VIA-WEB</button>
+        <button class="nav-pill" data-tab="quiz">🎯 Esame EFPA EIP (100)</button>
+      </div>
     </nav>
 
     <!-- Scheda 1: Chat -->
@@ -205,7 +215,7 @@
     </section>
   </div>
 
-  <script src="quiz_data.js?v=2000"></script>
-  <script src="app.js?v=2000"></script>
+  <script src="quiz_data.js?v=2100"></script>
+  <script src="app.js?v=2100"></script>
 </body>
 </html>

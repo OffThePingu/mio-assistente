@@ -19,7 +19,7 @@
 }
 
 body {
-  background-color: #ffffff;
+  background-color: var(--bg-dark);
   color: var(--text-main);
   font-family: 'Google Sans', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
@@ -98,55 +98,56 @@ body {
 }
 
 .greeting-box {
-  margin-bottom: auto;
+  margin-bottom: 24px;
 }
 
 .greeting-headline {
-  font-family: 'Lora', 'Georgia', serif;
-  font-size: 1.7rem;
+  font-family: 'Lora', Georgia, serif;
   font-weight: 400;
+  font-size: 1.7rem;
+  line-height: 1.25;
   color: #111111;
-  line-height: 1.38;
+  margin: 0;
+}
+
+.greeting-headline span {
+  font-weight: 500;
+  display: inline-block;
+  margin-bottom: 2px;
 }
 
 .pin-form-container {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin: auto 0;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .pin-caramel-box {
-  background: #d59b4f;
-  border-radius: 12px;
+  background-color: #d59b4f;
+  border-radius: 14px;
+  padding: 8px 10px 8px 18px;
   display: flex;
   align-items: center;
-  padding: 4px 6px 4px 18px;
-  width: 100%;
+  justify-content: space-between;
   max-width: 250px;
-  height: 52px;
-  box-shadow: 0 4px 16px rgba(213, 155, 79, 0.35);
-  transition: transform 0.15s ease;
-}
-
-.pin-caramel-box:focus-within {
-  transform: scale(1.02);
-  box-shadow: 0 6px 20px rgba(213, 155, 79, 0.45);
+  box-shadow: 0 4px 14px rgba(213, 155, 79, 0.28);
 }
 
 .pin-caramel-box input {
-  flex: 1;
   background: transparent;
   border: none;
-  font-size: 1.05rem;
-  font-weight: 500;
   color: #ffffff;
+  font-size: 1.05rem;
   outline: none;
+  width: 100%;
   letter-spacing: 2px;
+  font-weight: 600;
 }
 
 .pin-caramel-box input::placeholder {
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.95rem;
   letter-spacing: normal;
   font-family: 'Google Sans', sans-serif;
   font-weight: 500;
@@ -277,12 +278,12 @@ body {
 }
 
 /* =======================================================
-   APPLICAZIONE PRINCIPALE (HEADER VERDE + TASTO ESCI)
+   APPLICAZIONE PRINCIPALE RESPONSIVE (MOBILE & DESKTOP)
    ======================================================= */
 
 .app-container {
   width: 100%;
-  max-width: 480px;
+  max-width: 100%;
   height: 100vh;
   display: flex;
   flex-direction: column;
@@ -294,14 +295,21 @@ body {
 /* Header Verde con Tasto Esci */
 .app-header-green {
   background-color: #6ecb44;
-  padding: 16px 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  padding: 14px 20px;
   color: #111111;
   flex-shrink: 0;
   z-index: 10;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  width: 100%;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
 }
 
 .header-left-brand {
@@ -346,19 +354,22 @@ body {
   line-height: 1.2;
 }
 
-/* Pulsante Esci -> */
+/* Pulsante Esci con Freccia Moderna */
 .esci-btn {
   background-color: #ffffff;
   color: #111111;
   border: none;
   font-family: 'Google Sans', sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
-  padding: 8px 18px;
+  padding: 8px 16px;
   border-radius: 12px;
   cursor: pointer;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .esci-btn:hover {
@@ -367,40 +378,57 @@ body {
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.18);
 }
 
-.esci-btn:active {
-  transform: translateY(1px);
+.esci-btn:hover .esci-arrow-icon {
+  transform: translateX(3px);
+}
+
+.esci-arrow-icon {
+  width: 15px;
+  height: 15px;
+  stroke: #111111;
+  transition: transform 0.2s ease;
 }
 
 /* Barra di Navigazione Blu (Sottomenu) */
 .nav-pills-blue {
   background-color: #4361ee;
-  display: flex;
-  gap: 6px;
-  padding: 8px 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  padding: 8px 16px;
   flex-shrink: 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  width: 100%;
 }
 
-.nav-pills-blue::-webkit-scrollbar {
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-inner::-webkit-scrollbar {
   display: none;
 }
 
-.nav-pills-blue .nav-pill {
+.nav-pill {
   background: rgba(255, 255, 255, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
-  padding: 6px 12px;
+  padding: 7px 14px;
   border-radius: 14px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.nav-pills-blue .nav-pill.active {
+.nav-pill:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.nav-pill.active {
   background: #ffffff;
   color: #4361ee;
   font-weight: 600;
@@ -414,26 +442,30 @@ body {
   flex: 1;
   overflow-y: auto;
   flex-direction: column;
+  width: 100%;
 }
 
 .tab-content.active {
   display: flex;
 }
 
-/* Scheda Chat */
+/* Scheda Chat Desktop & Mobile */
 .chat-messages {
   flex: 1;
   overflow-y: auto;
-  padding: 16px;
+  padding: 20px 16px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .message {
   display: flex;
-  gap: 10px;
-  max-width: 90%;
+  gap: 12px;
+  max-width: 82%;
   animation: fadeIn 0.2s ease forwards;
 }
 
@@ -447,13 +479,13 @@ body {
 }
 
 .msg-avatar {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   background-color: var(--card-bg);
   border: 1px solid var(--border-color);
   flex-shrink: 0;
@@ -461,11 +493,12 @@ body {
 
 .msg-bubble {
   background: var(--card-bg);
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: 18px;
-  font-size: 0.88rem;
-  line-height: 1.45;
+  font-size: 0.92rem;
+  line-height: 1.5;
   border: 1px solid var(--border-color);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .message.user .msg-bubble {
@@ -481,27 +514,28 @@ body {
 
 .msg-bubble code {
   background: #282a2c;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
   font-family: monospace;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
 }
 
 /* Chips & Suggerimenti */
 .suggestions-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  width: 100%;
 }
 
 .chip {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   color: #c4c7c5;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border-radius: 12px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   cursor: pointer;
   text-align: left;
   transition: all 0.2s;
@@ -516,9 +550,10 @@ body {
 
 /* Input Bar */
 .input-container {
-  padding: 10px 16px;
+  padding: 12px 16px 16px 16px;
   background: var(--bg-dark);
   border-top: 1px solid var(--border-color);
+  width: 100%;
 }
 
 .input-box {
@@ -526,8 +561,16 @@ body {
   align-items: center;
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 24px;
-  padding: 4px 6px 4px 14px;
+  border-radius: 28px;
+  padding: 6px 8px 6px 18px;
+  max-width: 900px;
+  margin: 0 auto;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.2s;
+}
+
+.input-box:focus-within {
+  border-color: var(--accent-blue);
 }
 
 .input-box input {
@@ -535,13 +578,13 @@ body {
   background: transparent;
   border: none;
   color: #fff;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   outline: none;
 }
 
 .send-btn {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: linear-gradient(135deg, #4285F4, #9B72CB);
   border: none;
@@ -550,6 +593,11 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.send-btn:hover {
+  transform: scale(1.05);
 }
 
 .send-btn svg {
@@ -558,25 +606,28 @@ body {
   transform: rotate(45deg);
 }
 
-/* Section Cards */
+/* Section Cards Desktop & Mobile */
 .section-card {
-  padding: 16px;
+  padding: 20px 24px;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .section-header-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .section-header-row h3 {
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   font-weight: 500;
 }
 
 .section-desc {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -585,61 +636,75 @@ body {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   color: #fff;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.2s;
 }
 
-/* Email List */
+.icon-refresh-btn:hover {
+  background: var(--card-hover);
+}
+
+/* Email & File Lists (Grid on Desktop, Column on Mobile) */
 .email-list, .doc-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 14px;
 }
 
 .email-item {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
-  border-radius: 14px;
-  padding: 12px;
+  border-radius: 16px;
+  padding: 16px;
   transition: all 0.2s;
+  cursor: pointer;
+}
+
+.email-item:hover {
+  border-color: var(--accent-blue);
+  background: var(--card-hover);
 }
 
 .email-header {
   display: flex;
   justify-content: space-between;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--accent-blue);
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .email-subject {
-  font-weight: 500;
-  font-size: 0.88rem;
-  margin-bottom: 4px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin-bottom: 6px;
+  color: #ffffff;
 }
 
 .email-snippet {
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  line-height: 1.4;
 }
 
 .email-full-body {
   display: none;
-  margin-top: 10px;
-  padding-top: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
   border-top: 1px solid var(--border-color);
-  font-size: 0.82rem;
-  color: #ccc;
+  font-size: 0.85rem;
+  color: #e0e0e0;
   white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 .email-item.open .email-full-body {
@@ -651,26 +716,29 @@ body {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   border-radius: 16px;
-  padding: 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 14px;
   transition: all 0.2s;
 }
 
 .viaweb-item:hover {
   border-color: var(--accent-blue);
   background: var(--card-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
 
 .viaweb-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
 }
 
 .viaweb-icon {
-  font-size: 1.8rem;
+  font-size: 2.2rem;
   flex-shrink: 0;
 }
 
@@ -680,7 +748,7 @@ body {
 }
 
 .viaweb-name {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #fff;
   white-space: nowrap;
@@ -689,14 +757,14 @@ body {
 }
 
 .viaweb-size {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 .viaweb-actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 
 .download-btn {
@@ -705,8 +773,8 @@ body {
   color: white;
   border: none;
   border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 0.8rem;
+  padding: 9px 14px;
+  font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
   display: flex;
@@ -726,43 +794,51 @@ body {
   border: 1px solid var(--accent-purple);
   color: #d0bcff;
   border-radius: 10px;
-  padding: 8px 12px;
-  font-size: 0.8rem;
+  padding: 9px 14px;
+  font-size: 0.82rem;
   font-weight: 500;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  transition: background 0.2s;
 }
 
-/* Quiz Style */
+.ask-gemini-file-btn:hover {
+  background: rgba(155, 114, 203, 0.25);
+}
+
+/* Quiz Style Desktop & Mobile */
 .quiz-container {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  max-width: 850px;
+  margin: 0 auto;
+  width: 100%;
 }
 
 .quiz-top-bar {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .quiz-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
 .quiz-category-tag {
   background: rgba(66, 133, 244, 0.15);
   color: #8ab4f8;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border-radius: 6px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
 }
 
@@ -781,31 +857,38 @@ body {
 }
 
 .quiz-question {
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   font-weight: 500;
-  line-height: 1.45;
-  margin-bottom: 6px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  color: #ffffff;
 }
 
 .quiz-options {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .quiz-opt {
   background: var(--card-bg);
   border: 1px solid var(--border-color);
   color: #e3e3e3;
-  padding: 10px 14px;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 0.88rem;
   text-align: left;
   cursor: pointer;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  line-height: 1.35;
+  gap: 12px;
+  line-height: 1.4;
+  transition: all 0.2s;
+}
+
+.quiz-opt:hover:not(:disabled) {
+  border-color: var(--accent-blue);
+  background: var(--card-hover);
 }
 
 .quiz-opt.correct {
@@ -823,76 +906,79 @@ body {
 .quiz-explanation {
   background: #18231c;
   border: 1px solid #2e4d3a;
-  border-radius: 12px;
-  padding: 12px;
-  font-size: 0.8rem;
-  line-height: 1.4;
-  margin-top: 10px;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin-top: 12px;
 }
 
 .score-card {
   text-align: center;
-  padding: 24px 16px;
+  padding: 32px 24px;
   background: var(--card-bg);
-  border-radius: 20px;
+  border-radius: 24px;
   border: 1px solid var(--border-color);
+  max-width: 800px;
+  margin: 0 auto;
 }
 
 .score-circle {
-  width: 96px;
-  height: 96px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
-  margin: 0 auto 16px;
+  margin: 0 auto 18px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 
 .score-num {
-  font-size: 1.8rem;
+  font-size: 2rem;
   font-weight: 700;
 }
 
 .score-total {
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .score-title {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .score-evaluation {
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .score-breakdown {
   display: flex;
   justify-content: space-around;
   background: var(--bg-dark);
-  padding: 12px;
-  border-radius: 12px;
-  margin-bottom: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  margin-bottom: 20px;
 }
 
 .breakdown-item {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .breakdown-val {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 
 .breakdown-label {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -900,21 +986,51 @@ body {
   background: linear-gradient(135deg, #4285F4, #9B72CB);
   color: white;
   border: none;
-  padding: 10px 18px;
-  border-radius: 12px;
+  padding: 12px 20px;
+  border-radius: 14px;
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.action-btn:hover {
+  opacity: 0.92;
 }
 
 .loading-spinner {
   text-align: center;
-  padding: 24px;
+  padding: 28px;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: 0.9rem;
 }
 
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Regole per Smartphone / Schermi Piccoli (Fino a 768px) */
+@media (max-width: 768px) {
+  .app-header-green {
+    padding: 14px 16px;
+  }
+  .nav-pills-blue {
+    padding: 8px 12px;
+  }
+  .chat-messages {
+    padding: 14px;
+  }
+  .message {
+    max-width: 90%;
+  }
+  .input-container {
+    padding: 10px 14px 14px 14px;
+  }
+  .section-card {
+    padding: 14px;
+  }
+  .email-list, .doc-list {
+    grid-template-columns: 1fr;
+  }
 }
