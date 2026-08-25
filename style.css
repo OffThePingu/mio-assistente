@@ -120,8 +120,9 @@ html, body {
   margin: 0;
 }
 
-.greeting-headline span {
-  font-weight: 500;
+.greeting-headline span,
+.greeting-headline strong {
+  font-weight: 700;
   display: inline-block;
   margin-bottom: 2px;
 }
