@@ -66,23 +66,6 @@ html, body {
   flex-shrink: 0;
 }
 
-.lockscreen-left-brand {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.lockscreen-x-img {
-  height: 52px;
-  width: auto;
-  max-width: 150px;
-  border-radius: 10px;
-  object-fit: cover;
-  display: block;
-  flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-}
-
 .header-brand-box {
   display: inline-flex;
   flex-direction: column;
@@ -505,27 +488,6 @@ html, body {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-}
-
-.header-left-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.header-x-box {
-  display: none;
-}
-
-.header-x-img {
-  height: 38px;
-  width: auto;
-  max-width: 100px;
-  border-radius: 8px;
-  object-fit: cover;
-  display: block;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 .header-titles {
