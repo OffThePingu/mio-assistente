@@ -177,64 +177,90 @@ def ottieni_eventi_calendar(use_cache=True):
     
     if cal_service:
         try:
-            now_iso = datetime.datetime.now(datetime.timezone.utc).isoformat()
-            res = cal_service.events().list(
-                calendarId='primary',
-                timeMin=now_iso,
-                maxResults=20,
-                singleEvents=True,
-                orderBy='startTime'
-            ).execute()
+            # Inizia da oggi a mezzanotte
+            now_iso = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=12)).isoformat()
             
+            # Cerca eventi nel calendario primario e negli altri calendari dell'utente
+            calendars_to_check = ['primary']
+            try:
+                c_list = cal_service.calendarList().list().execute()
+                for c in c_list.get('items', []):
+                    c_id = c.get('id')
+                    if c_id and c_id not in calendars_to_check and not c.get('deleted', False):
+                        calendars_to_check.append(c_id)
+            except Exception as ce:
+                print("Nota calendario secondario:", ce)
+                
+            seen_ids = set()
             today_date = datetime.date.today()
             tomorrow_date = today_date + datetime.timedelta(days=1)
             
-            for item in res.get('items', []):
-                start_info = item.get('start', {})
-                start_raw = start_info.get('dateTime') or start_info.get('date')
-                end_info = item.get('end', {})
-                end_raw = end_info.get('dateTime') or end_info.get('date')
-                
-                event_date_str = ""
-                time_str = "Tutto il giorno"
-                status_badge = "upcoming"
-                
-                if start_raw and 'T' in start_raw:
-                    dt_obj = datetime.datetime.fromisoformat(start_raw.replace('Z', '+00:00'))
-                    event_date = dt_obj.date()
-                    time_str = dt_obj.strftime("%H:%M")
-                    if end_raw and 'T' in end_raw:
-                        dt_end = datetime.datetime.fromisoformat(end_raw.replace('Z', '+00:00'))
-                        time_str += f" - {dt_end.strftime('%H:%M')}"
-                elif start_raw:
-                    event_date = datetime.date.fromisoformat(start_raw)
-                else:
-                    continue
+            for cal_id in calendars_to_check[:5]:
+                try:
+                    res = cal_service.events().list(
+                        calendarId=cal_id,
+                        timeMin=now_iso,
+                        maxResults=25,
+                        singleEvents=True,
+                        orderBy='startTime'
+                    ).execute()
                     
-                if event_date == today_date:
-                    status_badge = "today"
-                    event_date_str = "Oggi"
-                elif event_date == tomorrow_date:
-                    status_badge = "tomorrow"
-                    event_date_str = "Domani"
-                else:
-                    giorni = (event_date - today_date).days
-                    if giorni > 0:
-                        event_date_str = f"Tra {giorni} giorni ({event_date.strftime('%d/%m')})"
-                    else:
-                        event_date_str = event_date.strftime('%d/%m/%Y')
+                    for item in res.get('items', []):
+                        ev_id = item.get('id')
+                        if ev_id in seen_ids:
+                            continue
+                        seen_ids.add(ev_id)
+                        
+                        start_info = item.get('start', {})
+                        start_raw = start_info.get('dateTime') or start_info.get('date')
+                        end_info = item.get('end', {})
+                        end_raw = end_info.get('dateTime') or end_info.get('date')
+                        
+                        event_date_str = ""
+                        time_str = "Tutto il giorno"
+                        status_badge = "upcoming"
+                        
+                        if start_raw and 'T' in start_raw:
+                            dt_obj = datetime.datetime.fromisoformat(start_raw.replace('Z', '+00:00'))
+                            event_date = dt_obj.date()
+                            time_str = dt_obj.strftime("%H:%M")
+                            if end_raw and 'T' in end_raw:
+                                dt_end = datetime.datetime.fromisoformat(end_raw.replace('Z', '+00:00'))
+                                time_str += f" - {dt_end.strftime('%H:%M')}"
+                        elif start_raw:
+                            event_date = datetime.date.fromisoformat(start_raw)
+                        else:
+                            continue
+                            
+                        if event_date == today_date:
+                            status_badge = "today"
+                            event_date_str = "Oggi"
+                        elif event_date == tomorrow_date:
+                            status_badge = "tomorrow"
+                            event_date_str = "Domani"
+                        else:
+                            giorni = (event_date - today_date).days
+                            if giorni > 0:
+                                event_date_str = f"Tra {giorni} giorni ({event_date.strftime('%d/%m')})"
+                            else:
+                                event_date_str = event_date.strftime('%d/%m/%Y')
+                            
+                        events_list.append({
+                            'id': ev_id,
+                            'summary': item.get('summary', 'Impegno senza titolo'),
+                            'description': item.get('description', ''),
+                            'location': item.get('location', ''),
+                            'start_time': time_str,
+                            'date_label': event_date_str,
+                            'badge_type': status_badge,
+                            'html_link': item.get('htmlLink', ''),
+                            '_raw_date': start_raw
+                        })
+                except Exception as ee:
+                    print(f"Errore query eventi su {cal_id}:", ee)
                     
-                events_list.append({
-                    'id': item.get('id', ''),
-                    'summary': item.get('summary', 'Impegno senza titolo'),
-                    'description': item.get('description', ''),
-                    'location': item.get('location', ''),
-                    'start_time': time_str,
-                    'date_label': event_date_str,
-                    'badge_type': status_badge,
-                    'html_link': item.get('htmlLink', '')
-                })
-                
+            events_list.sort(key=lambda x: x.get('_raw_date', ''))
+            
             if events_list or not _CACHE_CALENDAR['data']:
                 _CACHE_CALENDAR['data'] = events_list
                 _CACHE_CALENDAR['timestamp'] = now_t
