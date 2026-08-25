@@ -1208,10 +1208,28 @@ html, body {
 }
 
 .loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   text-align: center;
-  padding: 28px;
+  padding: 36px 16px;
   color: var(--text-muted);
   font-size: 0.9rem;
+  width: 100%;
+}
+
+.loading-spinner::before {
+  content: '';
+  display: block;
+  width: 64px;
+  height: 64px;
+  background-image: url('loading1.gif');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  border-radius: 12px;
 }
 
 /* Stili Scheda Info & Gestione Passkey */
