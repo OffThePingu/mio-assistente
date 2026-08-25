@@ -1344,6 +1344,27 @@ function chiediAnalisiErrori(corrette, totale, percentuale) {
   handleUserSend(text);
 }
 
+// =======================================================
+// GESTIONE BANNER INFORMATIVO TOP (IA DISCLAIMER)
+// =======================================================
+
+function mostraInfoAiBanner() {
+  const banner = document.getElementById('aiTopInfoBanner');
+  if (banner) {
+    banner.style.display = 'flex';
+    banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    clearTimeout(window._aiBannerTimeout);
+    window._aiBannerTimeout = setTimeout(() => {
+      if (banner) banner.style.display = 'none';
+    }, 8000);
+  }
+}
+
+function chiudiInfoAiBanner() {
+  const banner = document.getElementById('aiTopInfoBanner');
+  if (banner) banner.style.display = 'none';
+}
+
 // Avvio applicazione
 controllaStatoPin();
 avviaMenuQuiz();

@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=4500">
+  <link rel="stylesheet" href="style.css?v=4600">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -195,6 +195,23 @@
       </div>
     </nav>
 
+    <!-- Banner Informativo Top: Generato dall'IA -->
+    <div id="aiTopInfoBanner" class="ai-top-info-banner" style="display:none;">
+      <div class="ai-top-info-inner">
+        <div class="ai-top-info-icon">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        </div>
+        <div class="ai-top-info-text">
+          <strong>Informazione:</strong> I contenuti e i quesiti del simulatore sono generati dall'Intelligenza Artificiale (IA).
+        </div>
+      </div>
+      <button class="ai-top-info-close" onclick="chiudiInfoAiBanner()" aria-label="Chiudi avviso">✕</button>
+    </div>
+
     <!-- Banner Notifica Attivazione Passkey -->
     <div id="passkeyBanner" class="passkey-banner" style="display:none;">
       <div class="passkey-banner-content">
@@ -344,7 +361,10 @@
         <div class="section-header-row">
           <div>
             <h3>Simulatore esame EFPA EIP</h3>
-            <p class="section-desc">100 quesiti bilanciati per modulo tratti dal programma ufficiale di certificazione</p>
+            <p class="section-desc">
+              100 quesiti bilanciati per modulo tratti dal programma ufficiale di certificazione
+              <span class="ai-badge-link" onclick="mostraInfoAiBanner()" title="Clicca per leggere l'informativa IA">(AI)</span>
+            </p>
           </div>
         </div>
         
@@ -482,7 +502,7 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=4500"></script>
-  <script src="app.js?v=4500"></script>
+  <script src="quiz_data.js?v=4600"></script>
+  <script src="app.js?v=4600"></script>
 </body>
 </html>
