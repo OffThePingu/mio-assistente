@@ -230,11 +230,11 @@ function appendMessage(text, isUser = false, isTyping = false) {
   
   const avatar = document.createElement('div');
   avatar.className = 'msg-avatar';
-  avatar.textContent = isUser ? '👤' : '✨';
+  avatar.textContent = isUser ? '👤' : '🤖';
   
   const bubble = document.createElement('div');
   bubble.className = 'msg-bubble';
-  bubble.innerHTML = isTyping ? '<em>Gemini sta elaborando...</em>' : formatMarkdown(text);
+  bubble.innerHTML = isTyping ? '<em>SND BOT sta elaborando...</em>' : formatMarkdown(text);
   
   msgDiv.appendChild(avatar);
   msgDiv.appendChild(bubble);
@@ -436,7 +436,7 @@ async function caricaFileViaWeb(force = false) {
             ⬇️ Scarica File
           </a>
           <button class="ask-gemini-file-btn" onclick="sendSuggestion('Analizza e spiegami il contenuto del file ${fl.name} presente in VIA-WEB')">
-            💬 Chiedi a Gemini
+            💬 Chiedi a SND BOT
           </button>
         </div>
       </div>

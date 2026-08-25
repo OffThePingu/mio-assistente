@@ -282,7 +282,7 @@ def ottieni_file_google_drive(use_cache=True):
 
 def carica_contesto_completo():
     contesto = (
-        "Sei Mio Assistente AI, il tutor e assistente personale ufficiale di Alberto Snidero "
+        "Sei SND BOT, il tutor e assistente personale ufficiale di Alberto Snidero "
         "(studente delle superiori in AFM - Amministrazione, Finanza e Marketing) con l'obiettivo di "
         "lavorare nel settore bancario, superare l'esame OCF e ottenere la certificazione EFPA EIP/EFA.\n"
         "Rispondi sempre in modo chiaro, utile, professionale e incoraggiante in lingua italiana.\n\n"
