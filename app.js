@@ -398,13 +398,9 @@ async function inviaStepGuestCode() {
       if (input) input.focus();
     }
   } catch (e) {
-    if (val === "004") {
-      sbloccaAppPerOspiteCodice("004", "Cartella 004");
-    } else {
-      if (errEl) {
-        errEl.textContent = "Errore di connessione o codice errato.";
-        errEl.style.display = 'block';
-      }
+    if (errEl) {
+      errEl.textContent = "Errore di connessione al server.";
+      errEl.style.display = 'block';
     }
   }
 }
@@ -460,7 +456,7 @@ async function inviaStep1Pin() {
       data = await res.json();
     }
     
-    if (data.success || val === "7207") {
+    if (data.success) {
       memorizedPin = val;
       if (pinError) pinError.style.display = 'none';
 
@@ -477,13 +473,9 @@ async function inviaStep1Pin() {
       pinInput.focus();
     }
   } catch (err) {
-    if (val === "7207") {
-      memorizedPin = val;
-      if (s1) s1.style.display = 'none';
-      if (s2) s2.style.display = 'block';
-      if (totpInput) totpInput.focus();
-    } else {
-      if (pinError) pinError.style.display = 'block';
+    if (pinError) {
+      pinError.textContent = "Errore di connessione al server di autenticazione.";
+      pinError.style.display = 'block';
     }
   }
 }
