@@ -3508,3 +3508,75 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =======================================================
+   RESPONSIVE DOCK PC & TABLET (SIDEBAR VERTICALE IN CENTRO A SINISTRA)
+   ======================================================= */
+@media (min-width: 769px) {
+  /* Trasferimento barra in centro a sinistra come su iPad / Tablet */
+  .app-bottom-bar {
+    top: 50%;
+    bottom: auto;
+    left: 24px;
+    transform: translateY(-50%);
+    width: 70px;
+    max-width: 70px;
+    height: auto;
+    min-height: 250px;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+    padding: 22px 8px;
+    border-radius: 9999px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  }
+
+  .bottom-nav-btn {
+    width: 54px;
+    max-width: 54px;
+    height: 54px;
+    padding: 6px 2px;
+    border-radius: 50%;
+    flex: none;
+    gap: 3px;
+  }
+
+  .bottom-nav-btn:hover {
+    transform: scale(1.1);
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  .bottom-nav-btn.active .bottom-nav-icon {
+    transform: scale(1.08);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+  }
+
+  .bottom-nav-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  /* Spazio di visualizzazione su PC/Tablet con dock laterale a sinistra */
+  .tab-content {
+    padding-bottom: 30px;
+    padding-left: 104px;
+    padding-right: 24px;
+  }
+
+  .home-dashboard-layout {
+    padding: 24px 20px 40px 20px;
+  }
+
+  #tab-chat .input-container {
+    padding-bottom: 16px;
+    padding-left: 110px;
+  }
+
+  /* Drawer centrato elegante su PC */
+  .menu-drawer-sheet {
+    border-radius: 28px;
+    margin: auto;
+    max-width: 680px;
+  }
+}
+
