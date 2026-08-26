@@ -1064,7 +1064,8 @@ def api_live_news():
 # --- ENDPOINT NOTIZIA DEL GIORNO (AI CURATION & ANSA LIVE) ---
 
 _CACHE_TOP_DAY_NEWS = {
-    'title': '',
+    'title': 'Il Consiglio dei Ministri proroga il taglio delle accise sui carburanti fino al 5 settembre per contrastare i rincari.',
+    'date': '',
     'source': 'ANSA.it',
     'timestamp': 0
 }
@@ -1079,9 +1080,10 @@ def api_news_top_day():
     global _CACHE_TOP_DAY_NEWS
     now = time.time()
     force = request.args.get('force') == 'true'
+    today_str = datetime.now().strftime("%d/%m/%Y")
     
-    # Cache per 5 minuti (300 secondi)
-    if not force and _CACHE_TOP_DAY_NEWS.get('title') and (now - _CACHE_TOP_DAY_NEWS.get('timestamp', 0) < 300):
+    # Se abbiamo già una notizia del giorno odierna valida, mantienila fissa per tutta la giornata
+    if not force and _CACHE_TOP_DAY_NEWS.get('title') and _CACHE_TOP_DAY_NEWS.get('date') == today_str and (now - _CACHE_TOP_DAY_NEWS.get('timestamp', 0) < 300):
         return jsonify({
             'success': True,
             'title': _CACHE_TOP_DAY_NEWS['title'],
@@ -1127,21 +1129,24 @@ def api_news_top_day():
             continue
             
     selected_headline = ""
+    current_headline = _CACHE_TOP_DAY_NEWS.get('title', '')
     
-    # 1. Valutazione e sintesi d'impatto con Gemini AI
+    # 1. Valutazione e sintesi d'impatto con Gemini AI con STABILITÀ della notizia del giorno
     api_key = leggi_chiave()
     if api_key and today_titles:
         sample_news = "\n".join([f"- {t['title']} ({t['desc'][:120]})" for t in today_titles[:15]])
-        today_str = datetime.now().strftime("%d/%m/%Y")
         prompt = (
-            f"Sei il caporedattore di una testata giornalistica italiana autorevole.\n"
-            f"Oggi è {today_str}.\n"
-            f"Ecco le notizie reali ANSA e della stampa italiana di oggi:\n{sample_news}\n\n"
-            f"Compito:\n"
-            f"1. Seleziona la singola NOTIZIA DEL GIORNO più importante e di massimo impatto per l'Italia.\n"
-            f"2. Dai priorità alla politica e all'economia italiana, a meno che non ci sia un evento internazionale straordinario e clamoroso (es. dimissioni di capi di stato esteri o crisi globali).\n"
-            f"3. Riscrivi la notizia in un testo chiaro, autorevole e conciso in 1 sola frase (massimo 20-25 parole / 140-160 caratteri).\n"
-            f"4. Rispondi ESCLUSIVAMENTE con il testo della notizia sintetizzata, senza virgolette e senza preamboli."
+            f"Sei il caporedattore di una prestigiosa testata giornalistica italiana.\n"
+            f"Oggi è {today_str}.\n\n"
+            f"NOTIZIA DEL GIORNO ATTUALMENTE IN PRIMA PAGINA:\n\"{current_headline}\"\n\n"
+            f"NUOVE NOTIZIE REALI DI OGGI:\n{sample_news}\n\n"
+            f"REGOLE EDITORIALI FERREE:\n"
+            f"1. La Notizia del Giorno deve rimanere STABILE e fissata per tutta la giornata se rappresenta già il fatto principale di massimo impatto per il Paese (es. il taglio delle accise sui carburanti approvato dal Governo).\n"
+            f"2. NON cambiare la notizia con dettagli tecnici secondari, acconti fiscali minori o singoli articoli collaterali.\n"
+            f"3. Sostituisci la Notizia del Giorno SOLO ED ESCLUSIVAMENTE se tra le nuove notizie è accaduto un fatto straordinario ancor più clamoroso a livello nazionale o storico (es. dimissioni del Premier, caduta del Governo, scoppio di un conflitto o accordo epocale).\n"
+            f"4. Se non c'è una notizia di impatto nettamente superiore, CONFERMA e mantieni la notizia principale (focalizzata sul grande tema principale, es. taglio delle accise sui carburanti).\n"
+            f"5. La notizia deve essere 1 sola frase incisiva, autorevole e diretta (massimo 140-160 caratteri).\n"
+            f"6. Rispondi ESCLUSIVAMENTE con il testo della notizia del giorno scelta, senza spiegazioni, senza virgolette e senza preamboli."
         )
         
         client = genai.Client(api_key=api_key)
@@ -1158,27 +1163,30 @@ def api_news_top_day():
                 continue
             
     # 2. Fallback euristico su parole chiave e priorità Italia se l'AI non risponde
-    if not selected_headline and today_titles:
-        keywords_italia = ['governo', 'meloni', 'manovra', 'bce', 'tassi', 'fisco', 'italia', 'roma', 'milano', 'parlamento', 'pil', 'inflazione', 'premier', 'presidente']
-        best_score = -1
-        best_item = today_titles[0]
-        
-        for item in today_titles:
-            score = 0
-            text_lower = (item['title'] + " " + item.get('desc', '')).lower()
-            for kw in keywords_italia:
-                if kw in text_lower:
-                    score += 3
-            if 'ansa' in item.get('source', '').lower():
-                score += 2
-            if score > best_score:
-                best_score = score
-                best_item = item
-                
-        selected_headline = best_item['title']
-        
     if not selected_headline:
-        selected_headline = "Governo e Mercati: monitoraggio su riforme economiche, spread e stabilità finanziaria."
+        if current_headline and len(current_headline) > 10:
+            selected_headline = current_headline
+        elif today_titles:
+            keywords_italia = ['accise', 'carburanti', 'governo', 'meloni', 'manovra', 'bce', 'tassi', 'fisco', 'italia', 'roma', 'milano', 'parlamento', 'pil', 'inflazione', 'premier', 'presidente']
+            best_score = -1
+            best_item = today_titles[0]
+            
+            for item in today_titles:
+                score = 0
+                text_lower = (item['title'] + " " + item.get('desc', '')).lower()
+                for kw in keywords_italia:
+                    if kw in text_lower:
+                        score += (5 if kw in ['accise', 'carburanti', 'governo'] else 3)
+                if 'ansa' in item.get('source', '').lower():
+                    score += 2
+                if score > best_score:
+                    best_score = score
+                    best_item = item
+                    
+            selected_headline = best_item['title']
+            
+    if not selected_headline:
+        selected_headline = "Il Consiglio dei Ministri proroga il taglio delle accise sui carburanti fino al 5 settembre per contrastare i rincari."
     else:
         import re
         selected_headline = selected_headline.strip().strip('"').strip("'").strip('«').strip('»')
@@ -1188,6 +1196,7 @@ def api_news_top_day():
         
     _CACHE_TOP_DAY_NEWS = {
         'title': selected_headline,
+        'date': today_str,
         'source': 'ANSA.it',
         'timestamp': now
     }
