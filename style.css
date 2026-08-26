@@ -588,13 +588,9 @@ html, body {
   transition: transform 0.2s ease;
 }
 
-/* Barra di Navigazione Blu (Sottomenu con Frecce) */
+/* Barra di Navigazione Blu (Sottomenu con Frecce - Nascosto per UI Apple pulita) */
 .nav-pills-blue {
-  background-color: #4361ee;
-  padding: 6px 10px;
-  flex-shrink: 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  width: 100%;
+  display: none !important;
 }
 
 .nav-wrapper {
@@ -682,7 +678,7 @@ html, body {
   width: 100%;
   background: #080c14;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 74px;
+  padding-bottom: 104px;
 }
 
 .tab-content.active {
@@ -968,7 +964,7 @@ html, body {
 /* Input Bar Moderna e Flottante */
 .input-container {
   padding: 12px 20px;
-  padding-bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  padding-bottom: max(96px, env(safe-area-inset-bottom, 96px));
   background: rgba(8, 12, 20, 0.85);
   backdrop-filter: blur(16px);
   border-top: 1px solid rgba(255, 255, 255, 0.07);
@@ -3022,7 +3018,7 @@ html, body {
 .news-ticker-track {
   display: inline-block;
   white-space: nowrap;
-  animation: marqueeNews 35s linear infinite;
+  animation: marqueeNews 70s linear infinite;
   color: #000000;
   font-weight: 700;
   font-size: 0.88rem;
@@ -3048,26 +3044,30 @@ html, body {
 }
 
 /* =======================================================
-   BARRA DI NAVIGAZIONE INFERIORE FISSA CIANO (BOTTOM BAR)
+   BARRA DI NAVIGAZIONE INFERIORE APPLE DOCK (FLOATING CAPSULE BIANCHETTO)
    ======================================================= */
 
 .app-bottom-bar {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  background: #00b4d8;
-  background: linear-gradient(90deg, #00b4d8 0%, #0096c7 100%);
-  border-top: 2px solid #000000;
-  height: 66px;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 440px;
+  height: 64px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 9999px;
   display: flex;
-  justify-content: space-around;
+  justify-content: space-evenly;
   align-items: center;
+  padding: 6px 14px;
   z-index: 1000;
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.3);
-  max-width: 1200px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.38), 0 3px 10px rgba(0, 0, 0, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.95);
   margin: 0 auto;
-  border-radius: 18px 18px 0 0;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bottom-nav-btn {
@@ -3077,48 +3077,55 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   cursor: pointer;
-  padding: 6px 24px;
-  border-radius: 12px;
-  transition: all 0.2s ease;
-  color: #000000;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  color: #475569;
+  flex: 1;
+  max-width: 120px;
 }
 
 .bottom-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
-  transform: translateY(-2px);
+  background: rgba(0, 0, 0, 0.05);
+  color: #0f172a;
+  transform: translateY(-1px);
 }
 
 .bottom-nav-btn.active {
-  color: #000000;
+  color: #0f172a;
 }
 
 .bottom-nav-btn.active .bottom-nav-icon {
-  background: #000000;
+  background: #0f172a;
   color: #ffffff;
   border-radius: 50%;
-  padding: 4px;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
 }
 
 .bottom-nav-icon {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: inherit;
+  transition: all 0.2s ease;
 }
 
 .bottom-nav-label {
-  font-size: 0.74rem;
-  font-weight: 800;
+  font-size: 0.70rem;
+  font-weight: 700;
   letter-spacing: 0.04em;
-  color: #000000;
+  color: #475569;
+  transition: color 0.2s ease;
+}
+
+.bottom-nav-btn.active .bottom-nav-label {
+  color: #0f172a;
+  font-weight: 800;
 }
 
 /* =======================================================
