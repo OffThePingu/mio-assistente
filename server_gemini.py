@@ -840,7 +840,10 @@ _CACHE_CODE_FOLDERS = {}
 @app.route('/api/code/files/<code_id>')
 def api_code_files(code_id):
     try:
-        code = str(code_id).strip()
+        import re
+        code = re.sub(r'[^a-zA-Z0-9_-]', '', str(code_id).strip())
+        if not code:
+            return jsonify({'success': False, 'error': 'Codice non valido'}), 400
         force = request.args.get('force') == 'true'
         now = time.time()
         
@@ -927,11 +930,14 @@ def api_code_files(code_id):
 
 @app.route('/api/code/download/<code_id>/<path:filename>')
 def api_code_download_file(code_id, filename):
+    import re
+    safe_code = re.sub(r'[^a-zA-Z0-9_-]', '', str(code_id).strip())
+    safe_filename = os.path.basename(filename)
     is_view = request.args.get('view') == '1' or request.args.get('inline') == 'true'
-    mime = get_mimetype(filename)
-    local_code_dir = os.path.join(BASE_DIR, str(code_id).strip())
-    if os.path.exists(os.path.join(local_code_dir, filename)):
-        return send_from_directory(local_code_dir, filename, as_attachment=not is_view, mimetype=mime)
+    mime = get_mimetype(safe_filename)
+    local_code_dir = os.path.join(BASE_DIR, safe_code)
+    if os.path.exists(os.path.join(local_code_dir, safe_filename)):
+        return send_from_directory(local_code_dir, safe_filename, as_attachment=not is_view, mimetype=mime)
     return jsonify({'error': 'File non trovato'}), 404
 
 @app.route('/api/download/<path:filename>')

@@ -744,154 +744,204 @@
       <div class="section-card">
         <div class="section-header-row">
           <div>
-            <h3>Specifiche di sistema e sicurezza</h3>
-            <p class="section-desc">Parametri applicativi e configurazione autenticazione biometrica FIDO2</p>
+            <h3 id="infoSectionTitle">Specifiche di sistema e sicurezza</h3>
+            <p class="section-desc" id="infoSectionDesc">Parametri applicativi e configurazione autenticazione biometrica FIDO2</p>
           </div>
         </div>
 
-        <!-- Sezione Gestione Passkey -->
-        <div id="passkeyRestrictedWrapper" class="passkey-restricted-box">
-          <div class="restricted-overlay-badge">
-            <div class="restricted-badge-content">
-              <span>Accesso non autorizzato per questo profilo.</span>
+        <!-- Sezione Riservata Amministratore (Nascosta/Censurata per Ospiti con codice) -->
+        <div id="infoAdminSections">
+          <!-- Sezione Gestione Passkey -->
+          <div id="passkeyRestrictedWrapper" class="passkey-restricted-box">
+            <div class="restricted-overlay-badge">
+              <div class="restricted-badge-content">
+                <span>Accesso non autorizzato per questo profilo.</span>
+              </div>
+            </div>
+
+            <div class="info-card-box">
+              <div class="info-card-header">
+                <div class="info-icon">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 2l-2 2m-2-2l2 2M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </div>
+                <div>
+                  <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Autenticazione biometrica Passkey (FIDO2)</h4>
+                  <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                    Collega il sensore d'impronte digitali, Windows Hello o Face ID per autenticare la sessione in modo rapido e sicuro.
+                  </p>
+                </div>
+              </div>
+
+              <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
+                <button class="action-btn" onclick="creaPasskey()" style="max-width:260px;">
+                  Registra nuova Passkey
+                </button>
+                <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#93c5fd; margin-top:2px;"></div>
+              </div>
             </div>
           </div>
 
-          <div class="info-card-box">
+          <!-- Sezione Gestione Widget Home -->
+          <div class="info-card-box" style="margin-top:16px;">
             <div class="info-card-header">
               <div class="info-icon">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 2l-2 2m-2-2l2 2M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
-                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
                 </svg>
               </div>
               <div>
-                <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Autenticazione biometrica Passkey (FIDO2)</h4>
+                <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Personalizzazione Widget Home</h4>
                 <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
-                  Collega il sensore d'impronte digitali, Windows Hello o Face ID per autenticare la sessione in modo rapido e sicuro.
+                  Scegli quali 4 widget mostrare nella schermata Home. Le tue preferenze restano salvate sul dispositivo.
                 </p>
               </div>
             </div>
 
-            <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
-              <button class="action-btn" onclick="creaPasskey()" style="max-width:260px;">
-                Registra nuova Passkey
-              </button>
-              <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#93c5fd; margin-top:2px;"></div>
+            <div class="calc-form-grid" style="margin-top:16px;">
+              <div class="calc-input-group">
+                <label>Widget 1 (In alto a sinistra):</label>
+                <select id="wSlotSel0" class="calc-input">
+                  <option value="msci" selected>🌍 MSCI World Index & Grafico Live</option>
+                  <option value="mercati">📈 Spread & Tassi Live</option>
+                  <option value="email">📧 Posta Gmail Recente</option>
+                  <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                  <option value="quiz">🎓 Simulatore EFPA EIP</option>
+                  <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
+                  <option value="flashcards">🃏 Flashcard del Giorno</option>
+                  <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                  <option value="report">📄 Generatore Report PDF</option>
+                </select>
+              </div>
+              <div class="calc-input-group">
+                <label>Widget 2 (In alto a destra):</label>
+                <select id="wSlotSel1" class="calc-input">
+                  <option value="msci">🌍 MSCI World Index & Grafico Live</option>
+                  <option value="mercati">📈 Spread & Tassi Live</option>
+                  <option value="email" selected>📧 Posta Gmail Recente</option>
+                  <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                  <option value="quiz">🎓 Simulatore EFPA EIP</option>
+                  <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
+                  <option value="flashcards">🃏 Flashcard del Giorno</option>
+                  <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                  <option value="report">📄 Generatore Report PDF</option>
+                </select>
+              </div>
+              <div class="calc-input-group">
+                <label>Widget 3 (In basso a sinistra):</label>
+                <select id="wSlotSel2" class="calc-input">
+                  <option value="msci">🌍 MSCI World Index & Grafico Live</option>
+                  <option value="mercati">📈 Spread & Tassi Live</option>
+                  <option value="email">📧 Posta Gmail Recente</option>
+                  <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                  <option value="quiz" selected>🎓 Simulatore EFPA EIP</option>
+                  <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
+                  <option value="flashcards">🃏 Flashcard del Giorno</option>
+                  <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                  <option value="report">📄 Generatore Report PDF</option>
+                </select>
+              </div>
+              <div class="calc-input-group">
+                <label>Widget 4 (In basso a destra):</label>
+                <select id="wSlotSel3" class="calc-input">
+                  <option value="msci">🌍 MSCI World Index & Grafico Live</option>
+                  <option value="mercati">📈 Spread & Tassi Live</option>
+                  <option value="email">📧 Posta Gmail Recente</option>
+                  <option value="calendar">📅 Prossimo Impegno Agenda</option>
+                  <option value="quiz">🎓 Simulatore EFPA EIP</option>
+                  <option value="calcolatori" selected>🧮 Calcolatore Duration/Mutui</option>
+                  <option value="flashcards">🃏 Flashcard del Giorno</option>
+                  <option value="viaweb">📁 Archivio Documenti Cloud</option>
+                  <option value="report">📄 Generatore Report PDF</option>
+                </select>
+              </div>
+            </div>
+
+            <button class="action-btn" onclick="salvaConfigurazioneWidgets()" style="margin-top:14px; max-width:240px;">
+              💾 Salva Widget Home
+            </button>
+          </div>
+
+          <!-- Scheda Dettagli Ecosistema Amministratore -->
+          <div class="info-card-box" style="margin-top:16px;">
+            <h4 style="margin-top:0; margin-bottom:14px; font-size:0.95rem; color:#f8fafc; font-weight:600;">Parametri applicativi titolare</h4>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Account titolare:</span>
+                <span class="info-val">Alberto Snidero</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Assistente:</span>
+                <span class="info-val">SND BOT</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Integrazioni attive:</span>
+                <span class="info-val">Google Drive, Gmail, Google Calendar</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Modulo esame:</span>
+                <span class="info-val">EFPA European Investment Practitioner (EIP)</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Protocollo di autenticazione:</span>
+                <span class="info-val">WebAuthn FIDO2 + TOTP RFC 6238</span>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Sezione Gestione Widget Home -->
-        <div class="info-card-box" style="margin-top:16px;">
-          <div class="info-card-header">
-            <div class="info-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="7" height="7"></rect>
-                <rect x="14" y="3" width="7" height="7"></rect>
-                <rect x="14" y="14" width="7" height="7"></rect>
-                <rect x="3" y="14" width="7" height="7"></rect>
-              </svg>
+        <!-- Sezione Informativa per Utente Ospite con Codice -->
+        <div id="infoGuestSection" style="display:none;">
+          <div class="info-card-box" style="margin-top:10px;">
+            <div class="info-card-header">
+              <div class="info-icon" style="background:rgba(34, 197, 94, 0.15); border-color:rgba(34, 197, 94, 0.3);">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                </svg>
+              </div>
+              <div>
+                <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Area Documentale Condivisa</h4>
+                <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                  Accesso autorizzato per la consultazione e il download dei documenti riservati.
+                </p>
+              </div>
             </div>
-            <div>
-              <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Personalizzazione Widget Home</h4>
-              <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
-                Scegli quali 4 widget mostrare nella schermata Home. Le tue preferenze restano salvate sul dispositivo.
-              </p>
-            </div>
-          </div>
 
-          <div class="calc-form-grid" style="margin-top:16px;">
-            <div class="calc-input-group">
-              <label>Widget 1 (In alto a sinistra):</label>
-              <select id="wSlotSel0" class="calc-input">
-                <option value="msci" selected>🌍 MSCI World Index & Grafico Live</option>
-                <option value="mercati">📈 Spread & Tassi Live</option>
-                <option value="email">📧 Posta Gmail Recente</option>
-                <option value="calendar">📅 Prossimo Impegno Agenda</option>
-                <option value="quiz">🎓 Simulatore EFPA EIP</option>
-                <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
-                <option value="flashcards">🃏 Flashcard del Giorno</option>
-                <option value="viaweb">📁 Archivio Documenti Cloud</option>
-                <option value="report">📄 Generatore Report PDF</option>
-              </select>
+            <div class="info-grid" style="margin-top:16px;">
+              <div class="info-item">
+                <span class="info-label">Profilo di Accesso:</span>
+                <span class="info-val" style="color:#4ade80; font-weight:600;">Ospite con Codice</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Codice Cartella Attivo:</span>
+                <span class="info-val" id="infoGuestCodeVal">---</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Permessi:</span>
+                <span class="info-val">Visualizzazione & Download Documenti</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Protocollo di Sicurezza:</span>
+                <span class="info-val">Crittografia TLS 1.3 / HTTPS</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Piattaforma:</span>
+                <span class="info-val">Mio Assistente • webApp Alberto Snidero</span>
+              </div>
             </div>
-            <div class="calc-input-group">
-              <label>Widget 2 (In alto a destra):</label>
-              <select id="wSlotSel1" class="calc-input">
-                <option value="msci">🌍 MSCI World Index & Grafico Live</option>
-                <option value="mercati">📈 Spread & Tassi Live</option>
-                <option value="email" selected>📧 Posta Gmail Recente</option>
-                <option value="calendar">📅 Prossimo Impegno Agenda</option>
-                <option value="quiz">🎓 Simulatore EFPA EIP</option>
-                <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
-                <option value="flashcards">🃏 Flashcard del Giorno</option>
-                <option value="viaweb">📁 Archivio Documenti Cloud</option>
-                <option value="report">📄 Generatore Report PDF</option>
-              </select>
-            </div>
-            <div class="calc-input-group">
-              <label>Widget 3 (In basso a sinistra):</label>
-              <select id="wSlotSel2" class="calc-input">
-                <option value="msci">🌍 MSCI World Index & Grafico Live</option>
-                <option value="mercati">📈 Spread & Tassi Live</option>
-                <option value="email">📧 Posta Gmail Recente</option>
-                <option value="calendar">📅 Prossimo Impegno Agenda</option>
-                <option value="quiz" selected>🎓 Simulatore EFPA EIP</option>
-                <option value="calcolatori">🧮 Calcolatore Duration/Mutui</option>
-                <option value="flashcards">🃏 Flashcard del Giorno</option>
-                <option value="viaweb">📁 Archivio Documenti Cloud</option>
-                <option value="report">📄 Generatore Report PDF</option>
-              </select>
-            </div>
-            <div class="calc-input-group">
-              <label>Widget 4 (In basso a destra):</label>
-              <select id="wSlotSel3" class="calc-input">
-                <option value="msci">🌍 MSCI World Index & Grafico Live</option>
-                <option value="mercati">📈 Spread & Tassi Live</option>
-                <option value="email">📧 Posta Gmail Recente</option>
-                <option value="calendar">📅 Prossimo Impegno Agenda</option>
-                <option value="quiz">🎓 Simulatore EFPA EIP</option>
-                <option value="calcolatori" selected>🧮 Calcolatore Duration/Mutui</option>
-                <option value="flashcards">🃏 Flashcard del Giorno</option>
-                <option value="viaweb">📁 Archivio Documenti Cloud</option>
-                <option value="report">📄 Generatore Report PDF</option>
-              </select>
-            </div>
-          </div>
 
-          <button class="action-btn" onclick="salvaConfigurazioneWidgets()" style="margin-top:14px; max-width:240px;">
-            💾 Salva Widget Home
-          </button>
-        </div>
-
-        <!-- Scheda Dettagli Ecosistema -->
-        <div class="info-card-box" style="margin-top:16px;">
-          <h4 style="margin-top:0; margin-bottom:14px; font-size:0.95rem; color:#f8fafc; font-weight:600;">Parametri applicativi</h4>
-          <div class="info-grid">
-            <div class="info-item">
-              <span class="info-label">Account titolare:</span>
-              <span class="info-val">Alberto Snidero</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Assistente:</span>
-              <span class="info-val">SND BOT</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Integrazioni attive:</span>
-              <span class="info-val">Google Drive, Gmail, Google Calendar</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Modulo esame:</span>
-              <span class="info-val">EFPA European Investment Practitioner (EIP)</span>
-            </div>
-            <div class="info-item">
-              <span class="info-label">Protocollo di autenticazione:</span>
-              <span class="info-val">WebAuthn FIDO2 + TOTP RFC 6238</span>
+            <div style="margin-top:16px; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; font-size:0.8rem; color:#94a3b8; line-height:1.4;">
+              🔒 <strong>Nota di Riservatezza:</strong> I documenti accessibili in questa cartella sono strettamente riservati e destinati unicamente all'utente autorizzato dal titolare.
             </div>
           </div>
         </div>
+
       </div>
     </section>
 
@@ -917,7 +967,16 @@
         <span class="bottom-nav-label">HOME</span>
       </button>
 
-      <button class="bottom-nav-btn" id="btnBottomInfo" onclick="vaiAInfo()" title="Impostazioni e Gestione Widget">
+      <button class="bottom-nav-btn" id="btnBottomGuestFolder" onclick="vaiACartellaGuest()" style="display:none;" title="I Miei Documenti Condivisi">
+        <div class="bottom-nav-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <span class="bottom-nav-label">DOCUMENTI</span>
+      </button>
+
+      <button class="bottom-nav-btn" id="btnBottomInfo" onclick="vaiAInfo()" title="Specifiche e Informazioni">
         <div class="bottom-nav-icon">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>

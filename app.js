@@ -74,34 +74,35 @@ function sbloccaAppConSuccesso() {
   }
   
   // Ripristina tutte le pillole per Admin
-  const pillGuest = document.getElementById('pill-guestfolder');
-  const pillChat = document.getElementById('pill-chat');
-  const pillEmail = document.getElementById('pill-email');
-  const pillCalendar = document.getElementById('pill-calendar');
-  const pillViaweb = document.getElementById('pill-viaweb');
-  const pillQuiz = document.getElementById('pill-quiz');
-  const pillInfo = document.getElementById('pill-info');
+  document.querySelectorAll('.nav-pill').forEach(p => {
+    if (p.id === 'pill-guestfolder') p.style.display = 'none';
+    else p.style.display = 'inline-block';
+  });
 
-  if (pillGuest) pillGuest.style.display = 'none';
-  if (pillChat) pillChat.style.display = 'inline-block';
-  if (pillEmail) pillEmail.style.display = 'inline-block';
-  if (pillCalendar) pillCalendar.style.display = 'inline-block';
-  if (pillViaweb) pillViaweb.style.display = 'inline-block';
-  if (pillQuiz) pillQuiz.style.display = 'inline-block';
-  if (pillInfo) pillInfo.style.display = 'inline-block';
+  // Ripristina barra inferiore completa per Admin (MENU, HOME, INFO)
+  const btnBottomMenu = document.getElementById('btnBottomMenu');
+  const btnBottomHome = document.getElementById('btnBottomHome');
+  const btnBottomGuest = document.getElementById('btnBottomGuestFolder');
+  const btnBottomInfo = document.getElementById('btnBottomInfo');
+  if (btnBottomMenu) btnBottomMenu.style.display = 'flex';
+  if (btnBottomHome) btnBottomHome.style.display = 'flex';
+  if (btnBottomGuest) btnBottomGuest.style.display = 'none';
+  if (btnBottomInfo) btnBottomInfo.style.display = 'flex';
 
-  // Rimuovi restrizione blur da Passkey in Info
+  // Ripristina sezioni Info per Admin
+  const infoAdmin = document.getElementById('infoAdminSections');
+  const infoGuest = document.getElementById('infoGuestSection');
   const passkeyRestricted = document.getElementById('passkeyRestrictedWrapper');
+  const infoTitle = document.getElementById('infoSectionTitle');
+  const infoDesc = document.getElementById('infoSectionDesc');
+  if (infoAdmin) infoAdmin.style.display = 'block';
+  if (infoGuest) infoGuest.style.display = 'none';
   if (passkeyRestricted) passkeyRestricted.classList.remove('restricted');
+  if (infoTitle) infoTitle.textContent = "Specifiche di sistema e sicurezza";
+  if (infoDesc) infoDesc.textContent = "Parametri applicativi e configurazione autenticazione biometrica FIDO2";
 
-  // Attiva Chat di default per Admin
-  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-
-  if (pillChat) pillChat.classList.add('active');
-  const tabChat = document.getElementById('tab-chat');
-  if (tabChat) tabChat.classList.add('active');
-
+  // Attiva Home Dashboard di default per Admin
+  vaiAHome();
   caricaEmail();
   caricaFileViaWeb();
 }
@@ -119,41 +120,56 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
   const banner = document.getElementById('passkeyBanner');
   if (banner) banner.style.display = 'none';
 
-  // Configura Sottomenu: Mostra SOLO [Cartella 004] e [Info]
-  const pillGuest = document.getElementById('pill-guestfolder');
-  const pillChat = document.getElementById('pill-chat');
-  const pillEmail = document.getElementById('pill-email');
-  const pillCalendar = document.getElementById('pill-calendar');
-  const pillViaweb = document.getElementById('pill-viaweb');
-  const pillQuiz = document.getElementById('pill-quiz');
-  const pillInfo = document.getElementById('pill-info');
+  // Configura Sottomenu: Mostra SOLO [Cartella code] e [Info]
+  document.querySelectorAll('.nav-pill').forEach(p => {
+    if (p.id === 'pill-guestfolder') {
+      p.style.display = 'inline-block';
+      p.textContent = `📁 ${folderName || 'Cartella ' + code}`;
+    } else if (p.id === 'pill-info') {
+      p.style.display = 'inline-block';
+      p.textContent = 'ℹ️ Info';
+    } else {
+      p.style.display = 'none';
+    }
+  });
 
-  if (pillGuest) {
-    pillGuest.style.display = 'inline-block';
-    pillGuest.textContent = `📁 ${folderName || 'Cartella ' + code}`;
-  }
-  if (pillChat) pillChat.style.display = 'none';
-  if (pillEmail) pillEmail.style.display = 'none';
-  if (pillCalendar) pillCalendar.style.display = 'none';
-  if (pillViaweb) pillViaweb.style.display = 'none';
-  if (pillQuiz) pillQuiz.style.display = 'none';
-  if (pillInfo) pillInfo.style.display = 'inline-block';
+  // Configura Barra Inferiore: Mostra SOLO [DOCUMENTI] e [INFO]
+  const btnBottomMenu = document.getElementById('btnBottomMenu');
+  const btnBottomHome = document.getElementById('btnBottomHome');
+  const btnBottomGuest = document.getElementById('btnBottomGuestFolder');
+  const btnBottomInfo = document.getElementById('btnBottomInfo');
+  if (btnBottomMenu) btnBottomMenu.style.display = 'none';
+  if (btnBottomHome) btnBottomHome.style.display = 'none';
+  if (btnBottomGuest) btnBottomGuest.style.display = 'flex';
+  if (btnBottomInfo) btnBottomInfo.style.display = 'flex';
+
+  // Configura Scheda Info: Censura TUTTO ciò che è admin e mostra SOLO info ospite
+  const infoAdmin = document.getElementById('infoAdminSections');
+  const infoGuest = document.getElementById('infoGuestSection');
+  const guestCodeVal = document.getElementById('infoGuestCodeVal');
+  const infoTitle = document.getElementById('infoSectionTitle');
+  const infoDesc = document.getElementById('infoSectionDesc');
+  if (infoAdmin) infoAdmin.style.display = 'none';
+  if (infoGuest) infoGuest.style.display = 'block';
+  if (guestCodeVal) guestCodeVal.textContent = code.toUpperCase();
+  if (infoTitle) infoTitle.textContent = "Informazioni di Accesso e Sicurezza";
+  if (infoDesc) infoDesc.textContent = "Dettagli sulla sessione cartella condivisa autorizzata";
 
   // Imposta attiva la scheda cartella ospite
   document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
 
+  const pillGuest = document.getElementById('pill-guestfolder');
   if (pillGuest) pillGuest.classList.add('active');
   const tabGuest = document.getElementById('tab-guestfolder');
   if (tabGuest) tabGuest.classList.add('active');
 
-  // In Info: applica Blur e restrizione sulla Passkey
-  const passkeyRestricted = document.getElementById('passkeyRestrictedWrapper');
-  if (passkeyRestricted) passkeyRestricted.classList.add('restricted');
-
   // Imposta titolo cartella e carica i file
   const titleEl = document.getElementById('guestFolderTitle');
   if (titleEl) titleEl.textContent = `📁 File Condivisi (${folderName || 'Cartella ' + code})`;
+
+  // Sincronizza stato bottom bar
+  aggiornaStatoBottomBar('guestfolder');
 
   caricaFileGuestCode(code);
 }
@@ -537,12 +553,20 @@ if (totpInputField) {
 
 // Gestione Schede di Navigazione
 document.querySelectorAll('.nav-pill').forEach(pill => {
-  pill.addEventListener('click', () => {
+  pill.addEventListener('click', (e) => {
+    const tabName = pill.dataset.tab;
+    
+    // Protezione rigida: se in modalità ospite, blocca qualunque scheda diversa da guestfolder e info
+    if (isGuestMode && tabName !== 'guestfolder' && tabName !== 'info') {
+      if (e) e.preventDefault();
+      vaiACartellaGuest();
+      return;
+    }
+
     document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     
     pill.classList.add('active');
-    const tabName = pill.dataset.tab;
     const target = document.getElementById('tab-' + tabName);
     if (target) target.classList.add('active');
     
@@ -557,8 +581,10 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'voice') inizializzaVoiceHub();
     if (tabName === 'report') aggiornaAnteprimaReport();
     if (tabName === 'info') {
-      aggiornaStatoInfoPasskey();
-      inizializzaInfoWidgetSelects();
+      if (!isGuestMode) {
+        aggiornaStatoInfoPasskey();
+        inizializzaInfoWidgetSelects();
+      }
     }
     if (tabName === 'guestfolder') caricaFileGuestCode(currentGuestCode);
     
@@ -2661,8 +2687,17 @@ function vaiAChatConRicerca(customText) {
 }
 
 function vaiAHome() {
+  if (isGuestMode) {
+    vaiACartellaGuest();
+    return;
+  }
   const pillHome = document.querySelector('.nav-pill[data-tab="home"]');
   if (pillHome) pillHome.click();
+}
+
+function vaiACartellaGuest() {
+  const pillGuest = document.getElementById('pill-guestfolder');
+  if (pillGuest) pillGuest.click();
 }
 
 function vaiAInfo() {
@@ -2671,6 +2706,7 @@ function vaiAInfo() {
 }
 
 function apriMenuDrawer() {
+  if (isGuestMode) return;
   const drawer = document.getElementById('fullMenuDrawer');
   if (drawer) drawer.style.display = 'flex';
 }
@@ -2682,6 +2718,10 @@ function chiudiMenuDrawer() {
 
 function selezionaTabDaMenu(tabName) {
   chiudiMenuDrawer();
+  if (isGuestMode && tabName !== 'guestfolder' && tabName !== 'info') {
+    vaiACartellaGuest();
+    return;
+  }
   const pill = document.querySelector(`.nav-pill[data-tab="${tabName}"]`);
   if (pill) {
     pill.click();
@@ -2691,11 +2731,17 @@ function selezionaTabDaMenu(tabName) {
 function aggiornaStatoBottomBar(tabName) {
   const btnMenu = document.getElementById('btnBottomMenu');
   const btnHome = document.getElementById('btnBottomHome');
+  const btnGuest = document.getElementById('btnBottomGuestFolder');
   const btnInfo = document.getElementById('btnBottomInfo');
 
-  if (btnHome) btnHome.classList.toggle('active', tabName === 'home');
-  if (btnInfo) btnInfo.classList.toggle('active', tabName === 'info');
-  if (btnMenu) btnMenu.classList.toggle('active', tabName !== 'home' && tabName !== 'info');
+  if (isGuestMode) {
+    if (btnGuest) btnGuest.classList.toggle('active', tabName === 'guestfolder');
+    if (btnInfo) btnInfo.classList.toggle('active', tabName === 'info');
+  } else {
+    if (btnHome) btnHome.classList.toggle('active', tabName === 'home');
+    if (btnInfo) btnInfo.classList.toggle('active', tabName === 'info');
+    if (btnMenu) btnMenu.classList.toggle('active', tabName !== 'home' && tabName !== 'info');
+  }
 }
 
 function inizializzaInfoWidgetSelects() {
