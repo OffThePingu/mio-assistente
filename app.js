@@ -176,7 +176,7 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
 
 async function caricaFileGuestCode(arg1, arg2) {
   let isManual = false;
-  let code = currentGuestCode || "004";
+  let code = currentGuestCode || "";
 
   if (typeof arg1 === 'boolean') {
     isManual = arg1;
@@ -184,6 +184,8 @@ async function caricaFileGuestCode(arg1, arg2) {
     code = arg1.trim();
     if (typeof arg2 === 'boolean') isManual = arg2;
   }
+
+  if (!code) return;
 
   const container = document.getElementById('guestFolderContainer');
   const refreshBtn = document.querySelector('#tab-guestfolder .icon-refresh-btn');
