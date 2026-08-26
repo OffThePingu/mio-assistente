@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=6500">
+  <link rel="stylesheet" href="style.css?v=6600">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -141,6 +141,17 @@
             </div>
             <div id="guestCodeError" class="pin-error-msg">Codice non valido o cartella non trovata.</div>
             <button class="back-link-btn" onclick="tornaAStep1()">← Torna al PIN</button>
+          </div>
+        </div>
+
+        <!-- Card: Notizia del Giorno (Live ANSA) -->
+        <div class="lockscreen-news-card" id="lockscreenNewsCard">
+          <div class="lockscreen-news-badge">Notizia del giorno</div>
+          <div class="lockscreen-news-text" id="lockscreenNewsText">
+            Caricamento notizia in tempo reale...
+          </div>
+          <div class="lockscreen-news-footer">
+            <img src="ansa_logo.png?v=6500" alt="ANSA.it" class="lockscreen-ansa-logo">
           </div>
         </div>
 
@@ -1145,7 +1156,7 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=6500"></script>
-  <script src="app.js?v=6500"></script>
+  <script src="quiz_data.js?v=6600"></script>
+  <script src="app.js?v=6600"></script>
 </body>
 </html>

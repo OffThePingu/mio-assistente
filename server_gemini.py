@@ -1061,6 +1061,142 @@ def api_live_news():
 
     return jsonify({'news': news_items})
 
+# --- ENDPOINT NOTIZIA DEL GIORNO (AI CURATION & ANSA LIVE) ---
+
+_CACHE_TOP_DAY_NEWS = {
+    'title': '',
+    'source': 'ANSA.it',
+    'timestamp': 0
+}
+
+@app.route('/api/news/top-day', methods=['GET'])
+def api_news_top_day():
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    from datetime import datetime
+    import time
+    
+    global _CACHE_TOP_DAY_NEWS
+    now = time.time()
+    force = request.args.get('force') == 'true'
+    
+    # Cache per 5 minuti (300 secondi)
+    if not force and _CACHE_TOP_DAY_NEWS.get('title') and (now - _CACHE_TOP_DAY_NEWS.get('timestamp', 0) < 300):
+        return jsonify({
+            'success': True,
+            'title': _CACHE_TOP_DAY_NEWS['title'],
+            'source': _CACHE_TOP_DAY_NEWS.get('source', 'ANSA.it')
+        })
+        
+    feeds = [
+        ("https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", "ANSA"),
+        ("https://www.ansa.it/sito/ansait_rss.xml", "ANSA"),
+        ("https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "ANSA"),
+        ("https://www.ansa.it/sito/notizie/cronaca/cronaca_rss.xml", "ANSA"),
+        ("https://www.ilsole24ore.com/rss/italia.xml", "Il Sole 24 Ore"),
+        ("https://www.ilsole24ore.com/rss/economia.xml", "Il Sole 24 Ore"),
+        ("https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it", "Google News")
+    ]
+    
+    today_titles = []
+    seen_titles = set()
+    
+    for url, source in feeds:
+        try:
+            req = urllib.request.Request(
+                url, 
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
+            )
+            with urllib.request.urlopen(req, timeout=3.5) as response:
+                xml_data = response.read()
+                root = ET.fromstring(xml_data)
+                for item in root.findall('.//item')[:10]:
+                    title_el = item.find('title')
+                    desc_el = item.find('description')
+                    if title_el is not None and title_el.text:
+                        clean_title = title_el.text.strip()
+                        clean_desc = desc_el.text.strip() if (desc_el is not None and desc_el.text) else ""
+                        if clean_title and clean_title not in seen_titles:
+                            seen_titles.add(clean_title)
+                            today_titles.append({
+                                'title': clean_title,
+                                'desc': clean_desc,
+                                'source': source
+                            })
+        except Exception as e:
+            continue
+            
+    selected_headline = ""
+    
+    # 1. Valutazione e sintesi d'impatto con Gemini AI
+    api_key = leggi_chiave()
+    if api_key and today_titles:
+        sample_news = "\n".join([f"- {t['title']} ({t['desc'][:120]})" for t in today_titles[:15]])
+        today_str = datetime.now().strftime("%d/%m/%Y")
+        prompt = (
+            f"Sei il caporedattore di una testata giornalistica italiana autorevole.\n"
+            f"Oggi è {today_str}.\n"
+            f"Ecco le notizie reali ANSA e della stampa italiana di oggi:\n{sample_news}\n\n"
+            f"Compito:\n"
+            f"1. Seleziona la singola NOTIZIA DEL GIORNO più importante e di massimo impatto per l'Italia.\n"
+            f"2. Dai priorità alla politica e all'economia italiana, a meno che non ci sia un evento internazionale straordinario e clamoroso (es. dimissioni di capi di stato esteri o crisi globali).\n"
+            f"3. Riscrivi la notizia in un testo chiaro, autorevole, scorrevole e sintetico in massimo 2 frasi.\n"
+            f"4. Rispondi ESCLUSIVAMENTE con il testo della notizia sintetizzata, senza virgolette e senza preamboli."
+        )
+        
+        client = genai.Client(api_key=api_key)
+        for model_name in MODELS_TO_TRY:
+            try:
+                res = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt
+                )
+                if res and res.text:
+                    selected_headline = res.text.strip().replace('"', '').replace('**', '')
+                    break
+            except Exception as e:
+                continue
+            
+    # 2. Fallback euristico su parole chiave e priorità Italia se l'AI non risponde
+    if not selected_headline and today_titles:
+        keywords_italia = ['governo', 'meloni', 'manovra', 'bce', 'tassi', 'fisco', 'italia', 'roma', 'milano', 'parlamento', 'pil', 'inflazione', 'premier', 'presidente']
+        best_score = -1
+        best_item = today_titles[0]
+        
+        for item in today_titles:
+            score = 0
+            text_lower = (item['title'] + " " + item.get('desc', '')).lower()
+            for kw in keywords_italia:
+                if kw in text_lower:
+                    score += 3
+            if 'ansa' in item.get('source', '').lower():
+                score += 2
+            if score > best_score:
+                best_score = score
+                best_item = item
+                
+        selected_headline = best_item['title']
+        
+    if not selected_headline:
+        selected_headline = "Governo e Mercati: monitoraggio su riforme economiche, spread e stabilità finanziaria."
+    else:
+        import re
+        selected_headline = selected_headline.strip().strip('"').strip("'").strip('«').strip('»')
+        selected_headline = re.sub(r'\s*-\s*[A-Z][A-Za-z0-9\s\.\']+$', '', selected_headline)
+        
+    _CACHE_TOP_DAY_NEWS = {
+        'title': selected_headline,
+        'source': 'ANSA.it',
+        'timestamp': now
+    }
+    
+    return jsonify({
+        'success': True,
+        'title': selected_headline,
+        'source': 'ANSA.it',
+        'updated_at': datetime.now().strftime("%H:%M")
+    })
+
 # --- ENDPOINT QUOTAZIONI E GRAFICI AZIONARI REAL-TIME (YAHOO FINANCE) ---
 
 KNOWN_TICKERS = {

@@ -387,6 +387,64 @@ html, body {
   color: #333;
 }
 
+/* =======================================================
+   CARD NOTIZIA DEL GIORNO NELLA SCHERMATA DI ACCESSO
+   ======================================================= */
+
+.lockscreen-news-card {
+  margin-top: 24px;
+  background: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 20px;
+  padding: 16px 18px 12px 18px;
+  position: relative;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  max-width: 330px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 125px;
+  box-sizing: border-box;
+}
+
+.lockscreen-news-badge {
+  position: absolute;
+  top: -12px;
+  left: 18px;
+  background: #ffffff;
+  padding: 0 10px;
+  font-size: 0.90rem;
+  font-weight: 800;
+  color: #000000;
+  letter-spacing: 0.02em;
+  font-family: 'Google Sans', sans-serif;
+}
+
+.lockscreen-news-text {
+  font-size: 0.88rem;
+  line-height: 1.44;
+  color: #000000;
+  font-weight: 600;
+  font-family: 'Google Sans', sans-serif;
+  margin-top: 6px;
+  margin-bottom: 8px;
+}
+
+.lockscreen-news-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin-top: auto;
+}
+
+.lockscreen-ansa-logo {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
 .lockscreen-footer {
   margin-top: auto;
   padding-top: 20px;

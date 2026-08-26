@@ -2770,11 +2770,38 @@ function mostraNotificaTemporanea(msg) {
   }, 3500);
 }
 
+async function caricaNotiziaDelGiorno() {
+  const el = document.getElementById('lockscreenNewsText');
+  if (!el) return;
+
+  try {
+    const res = await fetch('/api/news/top-day?t=' + Date.now());
+    if (res.ok) {
+      const data = await res.json();
+      if (data.title) {
+        el.textContent = data.title;
+        return;
+      }
+    }
+  } catch (err) {
+    console.error("Errore caricamento notizia del giorno:", err);
+  }
+
+  if (el.textContent.includes('Caricamento') || !el.textContent.trim()) {
+    el.textContent = "Governo e Mercati: monitoraggio su riforme economiche, spread e stabilità finanziaria.";
+  }
+}
+
 // Auto-aggiornamento continuo delle Notizie di Attualità Live ogni 90 secondi
 setInterval(caricaNewsLive, 90000);
 
+// Auto-aggiornamento continuo della Notizia del Giorno ogni 5 minuti (300 secondi)
+setInterval(caricaNotiziaDelGiorno, 300000);
+
 // Avvio applicazione
 controllaStatoPin();
+caricaNotiziaDelGiorno();
 avviaMenuQuiz();
 inizializzaHomeDashboard();
+
 
