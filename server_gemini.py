@@ -1140,7 +1140,7 @@ def api_news_top_day():
             f"Compito:\n"
             f"1. Seleziona la singola NOTIZIA DEL GIORNO più importante e di massimo impatto per l'Italia.\n"
             f"2. Dai priorità alla politica e all'economia italiana, a meno che non ci sia un evento internazionale straordinario e clamoroso (es. dimissioni di capi di stato esteri o crisi globali).\n"
-            f"3. Riscrivi la notizia in un testo chiaro, autorevole, scorrevole e sintetico in massimo 2 frasi.\n"
+            f"3. Riscrivi la notizia in un testo chiaro, autorevole e conciso in 1 sola frase (massimo 20-25 parole / 140-160 caratteri).\n"
             f"4. Rispondi ESCLUSIVAMENTE con il testo della notizia sintetizzata, senza virgolette e senza preamboli."
         )
         
@@ -1183,6 +1183,8 @@ def api_news_top_day():
         import re
         selected_headline = selected_headline.strip().strip('"').strip("'").strip('«').strip('»')
         selected_headline = re.sub(r'\s*-\s*[A-Z][A-Za-z0-9\s\.\']+$', '', selected_headline)
+        if len(selected_headline) > 175:
+            selected_headline = selected_headline[:170].rsplit(' ', 1)[0] + '...'
         
     _CACHE_TOP_DAY_NEWS = {
         'title': selected_headline,
