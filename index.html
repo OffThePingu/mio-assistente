@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=7500">
+  <link rel="stylesheet" href="style.css?v=7700">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -601,7 +601,7 @@
             </div>
             <h3 class="updating-title">Funzionalità in Aggiornamento</h3>
             <p class="updating-message">
-              “Alcune cose possono anche cambiare: la funzionalità verrà aggiornata e tornerà disponibile al più presto.”
+              Alcune cose possono anche cambiare: la funzionalità verrà aggiornata e tornerà disponibile al più presto.
             </p>
             <div class="updating-subtag">SND Voice Hub & Note Vocali • In Lavorazione</div>
           </div>
@@ -653,48 +653,68 @@
       </div>
     </section>
 
-    <!-- Scheda: Generatore Report & Sintesi PDF -->
+    <!-- Scheda: Generatore Report & Sintesi PDF (In Aggiornamento con effetto Blur) -->
     <section id="tab-report" class="tab-content">
-      <div class="section-card">
-        <div class="section-header-row">
-          <div>
-            <h3>Generatore Report & Sintesi PDF</h3>
-            <p class="section-desc">Componi schede di sintesi e relazioni professionali pronte da stampare o esportare in PDF</p>
-          </div>
-          <div style="display:flex; gap:10px;">
-            <button class="upload-header-btn" onclick="compilaReportConAi()">
-              ✨ Compila con AI
-            </button>
-            <button class="action-btn" onclick="stampaReportPdf()">
-              🖨️ Stampa / Salva in PDF
-            </button>
+      <div class="section-card" style="position: relative; overflow: hidden; min-height: 480px;">
+        
+        <!-- Overlay Sfocato con Messaggio di Aggiornamento -->
+        <div class="feature-updating-overlay">
+          <div class="updating-badge-card">
+            <div class="updating-icon-wrap">
+              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h3 class="updating-title">Funzionalità in Aggiornamento</h3>
+            <p class="updating-message">
+              Alcune cose possono anche cambiare: la funzionalità verrà aggiornata e tornerà disponibile al più presto.
+            </p>
+            <div class="updating-subtag">Generatore Report PDF • In Lavorazione</div>
           </div>
         </div>
 
-        <div class="report-builder-layout">
-          <!-- Form di Modifica a Sinistra -->
-          <div class="report-editor-col">
-            <div class="info-card-box" style="padding:18px;">
-              <h4 style="margin:0 0 14px 0; font-size:0.92rem; color:#f8fafc; font-weight:600;">Parametri Documento</h4>
-              
-              <div class="report-field-group">
-                <label>Titolo del Report:</label>
-                <input type="text" id="repTitleInput" class="report-input" value="Sintesi Quadro Normativo MiFID II e Obblighi di Condotta" oninput="aggiornaAnteprimaReport()">
-              </div>
+        <!-- Contenuto sottostante sfocato -->
+        <div class="blurred-feature-content">
+          <div class="section-header-row">
+            <div>
+              <h3>Generatore Report & Sintesi PDF</h3>
+              <p class="section-desc">Componi schede di sintesi e relazioni professionali pronte da stampare o esportare in PDF</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+              <button class="upload-header-btn" onclick="compilaReportConAi()">
+                ✨ Compila con AI
+              </button>
+              <button class="action-btn" onclick="stampaReportPdf()">
+                🖨️ Stampa / Salva in PDF
+              </button>
+            </div>
+          </div>
 
-              <div class="report-field-group">
-                <label>Ambito / Categoria:</label>
-                <input type="text" id="repCategoryInput" class="report-input" value="Certificazione EFPA EIP - Modulo 1" oninput="aggiornaAnteprimaReport()">
-              </div>
+          <div class="report-builder-layout">
+            <!-- Form di Modifica a Sinistra -->
+            <div class="report-editor-col">
+              <div class="info-card-box" style="padding:18px;">
+                <h4 style="margin:0 0 14px 0; font-size:0.92rem; color:#f8fafc; font-weight:600;">Parametri Documento</h4>
+                
+                <div class="report-field-group">
+                  <label>Titolo del Report:</label>
+                  <input type="text" id="repTitleInput" class="report-input" value="Sintesi Quadro Normativo MiFID II e Obblighi di Condotta" oninput="aggiornaAnteprimaReport()">
+                </div>
 
-              <div class="report-field-group">
-                <label>Sintesi Esecutiva:</label>
-                <textarea id="repSummaryInput" class="report-textarea" rows="3" oninput="aggiornaAnteprimaReport()">Documento di sintesi degli adempimenti in materia di valutazione di adeguatezza e appropriatezza, gestione dei conflitti di interesse e trasparenza tariffaria ex-ante.</textarea>
-              </div>
+                <div class="report-field-group">
+                  <label>Ambito / Categoria:</label>
+                  <input type="text" id="repCategoryInput" class="report-input" value="Certificazione EFPA EIP - Modulo 1" oninput="aggiornaAnteprimaReport()">
+                </div>
 
-              <div class="report-field-group">
-                <label>Corpo dell'Analisi (Supporta Markdown):</label>
-                <textarea id="repBodyInput" class="report-textarea" rows="8" oninput="aggiornaAnteprimaReport()">### 1. Valutazione di Adeguatezza vs Appropriatezza
+                <div class="report-field-group">
+                  <label>Sintesi Esecutiva:</label>
+                  <textarea id="repSummaryInput" class="report-textarea" rows="3" oninput="aggiornaAnteprimaReport()">Documento di sintesi degli adempimenti in materia di valutazione di adeguatezza e appropriatezza, gestione dei conflitti di interesse e trasparenza tariffaria ex-ante.</textarea>
+                </div>
+
+                <div class="report-field-group">
+                  <label>Corpo dell'Analisi (Supporta Markdown):</label>
+                  <textarea id="repBodyInput" class="report-textarea" rows="8" oninput="aggiornaAnteprimaReport()">### 1. Valutazione di Adeguatezza vs Appropriatezza
 - **Adeguatezza:** Obbligatoria nella consulenza in materia di investimenti e gestione di portafogli. Richiede verifica di: Conoscenze ed esperienze, Situazione finanziaria (capacità di sostenere perdite), Obiettivi d'investimento (orizzonte temporale e propensione al rischio).
 - **Appropriatezza:** Obbligatoria per i servizi di mera esecuzione (execution only con strumenti complessi). Richiede unicamente la verifica di conoscenze ed esperienze.
 
@@ -703,50 +723,52 @@
 
 ### 3. Indipendenza della Consulenza
 - L'intermediario deve dichiarare se la consulenza è prestata su base indipendente (con divieto di trattenere retrocessioni) o non indipendente.</textarea>
-              </div>
+                </div>
 
-              <div class="report-field-group">
-                <label>Note Conclusive & Riferimenti:</label>
-                <textarea id="repFooterInput" class="report-textarea" rows="2" oninput="aggiornaAnteprimaReport()">Riferimenti normativi: Direttiva 2014/65/UE (MiFID II), Regolamento Intermediari Consob n. 20307.</textarea>
+                <div class="report-field-group">
+                  <label>Note Conclusive & Riferimenti:</label>
+                  <textarea id="repFooterInput" class="report-textarea" rows="2" oninput="aggiornaAnteprimaReport()">Riferimenti normativi: Direttiva 2014/65/UE (MiFID II), Regolamento Intermediari Consob n. 20307.</textarea>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Anteprima Foglio A4 a Destra -->
-          <div class="report-preview-col">
-            <div class="a4-sheet-preview" id="a4ReportSheet">
-              <div class="a4-header-row">
-                <div class="a4-brand-wrap">
-                  <div class="a4-brand-logo">AAA+<em>Future</em></div>
-                  <div class="a4-brand-sub">Area Studi Economici & Certificazioni</div>
+            <!-- Anteprima Foglio A4 a Destra -->
+            <div class="report-preview-col">
+              <div class="a4-sheet-preview" id="a4ReportSheet">
+                <div class="a4-header-row">
+                  <div class="a4-brand-wrap">
+                    <div class="a4-brand-logo">AAA+<em>Future</em></div>
+                    <div class="a4-brand-sub">Area Studi Economici & Certificazioni</div>
+                  </div>
+                  <div class="a4-meta-wrap">
+                    <div class="a4-meta-date" id="a4MetaDate">26/08/2026</div>
+                    <div class="a4-meta-author">Alberto Snidero</div>
+                  </div>
                 </div>
-                <div class="a4-meta-wrap">
-                  <div class="a4-meta-date" id="a4MetaDate">26/08/2026</div>
-                  <div class="a4-meta-author">Alberto Snidero</div>
+
+                <div class="a4-title-block">
+                  <span class="a4-category-tag" id="a4Category">Certificazione EFPA EIP</span>
+                  <h1 class="a4-main-title" id="a4Title">Sintesi Quadro Normativo MiFID II</h1>
                 </div>
-              </div>
 
-              <div class="a4-title-block">
-                <span class="a4-category-tag" id="a4Category">Certificazione EFPA EIP</span>
-                <h1 class="a4-main-title" id="a4Title">Sintesi Quadro Normativo MiFID II</h1>
-              </div>
+                <div class="a4-executive-summary">
+                  <strong>Sintesi Esecutiva:</strong>
+                  <p id="a4Summary">Documento di sintesi degli adempimenti in materia di valutazione...</p>
+                </div>
 
-              <div class="a4-executive-summary">
-                <strong>Sintesi Esecutiva:</strong>
-                <p id="a4Summary">Documento di sintesi degli adempimenti in materia di valutazione...</p>
-              </div>
+                <div class="a4-body-content" id="a4Body">
+                  <!-- Rendering HTML formattato -->
+                </div>
 
-              <div class="a4-body-content" id="a4Body">
-                <!-- Rendering HTML formattato -->
-              </div>
-
-              <div class="a4-footer-notes">
-                <div id="a4FooterNotes">Riferimenti normativi: Direttiva 2014/65/UE</div>
-                <div class="a4-page-num">Pagina 1 di 1</div>
+                <div class="a4-footer-notes">
+                  <div id="a4FooterNotes">Riferimenti normativi: Direttiva 2014/65/UE</div>
+                  <div class="a4-page-num">Pagina 1 di 1</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
+
       </div>
     </section>
 
@@ -1156,7 +1178,7 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=7500"></script>
-  <script src="app.js?v=7500"></script>
+  <script src="quiz_data.js?v=7700"></script>
+  <script src="app.js?v=7700"></script>
 </body>
 </html>
