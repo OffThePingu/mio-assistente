@@ -470,7 +470,10 @@ async function inviaStep1Pin() {
         totpInput.focus();
       }
     } else {
-      if (pinError) pinError.style.display = 'block';
+      if (pinError) {
+        pinError.textContent = 'Il PIN che hai inserito non è corretto. Se si deve accedere a dei file con un codice cliccare su: "Altri metodi di accesso" e su "Ho un codice".';
+        pinError.style.display = 'block';
+      }
       pinInput.value = '';
       pinInput.focus();
     }
@@ -525,22 +528,38 @@ async function inviaStep2Totp() {
   }
 }
 
-// Event Listeners
+// Event Listeners Invio con Tasto Enter da Tastiera
 const pinInputField = document.getElementById('pinInput');
 if (pinInputField) {
-  pinInputField.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') inviaStep1Pin();
+  pinInputField.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      inviaStep1Pin();
+    }
   });
 }
 
 const totpInputField = document.getElementById('totpInput');
 if (totpInputField) {
-  totpInputField.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') inviaStep2Totp();
+  totpInputField.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      inviaStep2Totp();
+    }
   });
   totpInputField.addEventListener('input', () => {
     if (totpInputField.value.trim().length === 6) {
       inviaStep2Totp();
+    }
+  });
+}
+
+const guestCodeInputField = document.getElementById('guestCodeInput');
+if (guestCodeInputField) {
+  guestCodeInputField.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      inviaStepGuestCode();
     }
   });
 }

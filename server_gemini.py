@@ -1063,6 +1063,24 @@ def api_live_news():
 
 # --- ENDPOINT NOTIZIA DEL GIORNO (AI CURATION & ANSA LIVE) ---
 
+TOP_DAY_NEWS_FILE = os.path.join(BASE_DIR, 'top_day_news.json')
+
+def leggi_top_news_file():
+    if os.path.exists(TOP_DAY_NEWS_FILE):
+        try:
+            with open(TOP_DAY_NEWS_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception:
+            return None
+    return None
+
+def salva_top_news_file(data):
+    try:
+        with open(TOP_DAY_NEWS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print("Errore salvataggio top_day_news.json:", e)
+
 _CACHE_TOP_DAY_NEWS = {
     'title': '',
     'date': '',
@@ -1082,20 +1100,23 @@ def api_news_top_day():
     force = request.args.get('force') == 'true'
     today_str = datetime.now().strftime("%d/%m/%Y")
     
-    # 1. Reset automatico della cache se è iniziato un nuovo giorno di calendario
+    # 1. Controlla prima se esiste già una notizia salvata su file per la data di OGGI (sincronizzazione tra tutti i dispositivi)
+    persisted = leggi_top_news_file()
+    if not force and persisted and persisted.get('date') == today_str and persisted.get('title'):
+        _CACHE_TOP_DAY_NEWS = persisted
+        return jsonify({
+            'success': True,
+            'title': persisted['title'],
+            'source': persisted.get('source', 'ANSA.it'),
+            'date': today_str,
+            'updated_at': persisted.get('updated_at', datetime.now().strftime("%H:%M"))
+        })
+        
+    # 2. Reset automatico della cache in memoria al cambio data
     if _CACHE_TOP_DAY_NEWS.get('date') != today_str:
         _CACHE_TOP_DAY_NEWS['title'] = ''
         _CACHE_TOP_DAY_NEWS['date'] = today_str
         _CACHE_TOP_DAY_NEWS['timestamp'] = 0
-        
-    # 2. Durante la stessa giornata, mantieni la notizia stabile in cache per evitare cambi continui
-    if not force and _CACHE_TOP_DAY_NEWS.get('title') and (now - _CACHE_TOP_DAY_NEWS.get('timestamp', 0) < 300):
-        return jsonify({
-            'success': True,
-            'title': _CACHE_TOP_DAY_NEWS['title'],
-            'source': _CACHE_TOP_DAY_NEWS.get('source', 'ANSA.it'),
-            'date': today_str
-        })
         
     feeds = [
         ("https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", "ANSA"),
@@ -1203,8 +1224,10 @@ def api_news_top_day():
         'title': selected_headline,
         'date': today_str,
         'source': 'ANSA.it',
+        'updated_at': datetime.now().strftime("%H:%M"),
         'timestamp': now
     }
+    salva_top_news_file(_CACHE_TOP_DAY_NEWS)
     
     return jsonify({
         'success': True,
