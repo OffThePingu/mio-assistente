@@ -587,12 +587,8 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'email') caricaEmail();
     if (tabName === 'calendar') caricaCalendario();
     if (tabName === 'viaweb') caricaFileViaWeb();
-    if (tabName === 'quiz' && !quizActive) avviaMenuQuiz();
-    if (tabName === 'mercati') aggiornaDatiMercato();
-    if (tabName === 'calcolatori') cambiaCalcolatore(currentCalcTab || 'obbligazioni');
-    if (tabName === 'flashcards') inizializzaFlashcards();
+    if (tabName === 'hubfinanziario') apriModuloHub(currentHubModule || 'mercati');
     if (tabName === 'voice') inizializzaVoiceHub();
-    if (tabName === 'report') aggiornaAnteprimaReport();
     if (tabName === 'info') {
       if (!isGuestMode) {
         aggiornaStatoInfoPasskey();
@@ -2483,6 +2479,10 @@ function cliccaWidgetSlot(slotIndex) {
     apriGraficoAzione('URTH');
     return;
   }
+  if (['quiz', 'mercati', 'calcolatori', 'flashcards', 'report'].includes(targetType)) {
+    vaiAHubFinanziario(targetType);
+    return;
+  }
   if (targetType) {
     const pill = document.querySelector(`.nav-pill[data-tab="${targetType}"]`);
     if (pill) {
@@ -2714,8 +2714,15 @@ function vaiACartellaGuest() {
 }
 
 function vaiAInfo() {
-  const pillInfo = document.querySelector('.nav-pill[data-tab="info"]');
-  if (pillInfo) pillInfo.click();
+  const tabInfo = document.getElementById('tab-info');
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  if (tabInfo) tabInfo.classList.add('active');
+  if (!isGuestMode) {
+    aggiornaStatoInfoPasskey();
+    inizializzaInfoWidgetSelects();
+  }
+  aggiornaStatoBottomBar('info');
 }
 
 function apriMenuDrawer() {
@@ -2729,10 +2736,59 @@ function chiudiMenuDrawer() {
   if (drawer) drawer.style.display = 'none';
 }
 
+let currentHubModule = 'mercati';
+
+function vaiAHubFinanziario(modulo = 'mercati') {
+  if (isGuestMode) {
+    vaiACartellaGuest();
+    return;
+  }
+  currentHubModule = modulo;
+  const pillHub = document.getElementById('pill-hubfinanziario');
+  if (pillHub) {
+    pillHub.click();
+  }
+  apriModuloHub(modulo);
+}
+
+function apriModuloHub(modulo = 'mercati') {
+  currentHubModule = modulo;
+  document.querySelectorAll('.hub-subnav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.hub-panel').forEach(p => {
+    p.style.display = 'none';
+    p.classList.remove('active');
+  });
+
+  const btn = document.getElementById(`hubbtn-${modulo}`);
+  const panel = document.getElementById(`hub-panel-${modulo}`);
+  if (btn) btn.classList.add('active');
+  if (panel) {
+    panel.style.display = 'block';
+    panel.classList.add('active');
+  }
+
+  // Inizializza i contenuti del sottomodulo selezionato
+  if (modulo === 'mercati') {
+    aggiornaDatiMercato();
+  } else if (modulo === 'quiz') {
+    if (typeof avviaMenuQuiz === 'function' && !quizActive) avviaMenuQuiz();
+  } else if (modulo === 'calcolatori') {
+    if (typeof cambiaCalcolatore === 'function') cambiaCalcolatore(currentCalcTab || 'obbligazioni');
+  } else if (modulo === 'flashcards') {
+    if (typeof inizializzaFlashcards === 'function') inizializzaFlashcards();
+  } else if (modulo === 'report') {
+    if (typeof aggiornaAnteprimaReport === 'function') aggiornaAnteprimaReport();
+  }
+}
+
 function selezionaTabDaMenu(tabName) {
   chiudiMenuDrawer();
   if (isGuestMode && tabName !== 'guestfolder' && tabName !== 'info') {
     vaiACartellaGuest();
+    return;
+  }
+  if (['quiz', 'mercati', 'calcolatori', 'flashcards', 'report'].includes(tabName)) {
+    vaiAHubFinanziario(tabName);
     return;
   }
   const pill = document.querySelector(`.nav-pill[data-tab="${tabName}"]`);

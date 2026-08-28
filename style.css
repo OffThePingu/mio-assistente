@@ -372,10 +372,12 @@ html, body {
 
 .pin-error-msg {
   font-size: 0.8rem;
+  line-height: 1.35;
   color: #d93025;
   font-weight: 500;
   display: none;
-  margin-top: 4px;
+  margin-top: 6px;
+  max-width: 290px;
 }
 
 .back-link-btn {
@@ -3674,4 +3676,58 @@ html, body {
     max-width: 680px;
   }
 }
+
+/* ========================================================
+   HUB FINANZIARIO SUB-NAVIGATION & PANELS
+   ======================================================== */
+.hub-subnav-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 14px 2px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  -webkit-overflow-scrolling: touch;
+}
+
+.hub-subnav-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.hub-subnav-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.hub-subnav-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.hub-subnav-btn.active {
+  background: #2563eb;
+  border-color: #3b82f6;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+}
+
+.hub-panel {
+  display: none;
+  animation: fadeIn 0.25s ease;
+}
+
+.hub-panel.active {
+  display: block;
+}
+
 

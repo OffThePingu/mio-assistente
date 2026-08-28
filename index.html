@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>webApp - Alberto Snidero</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=7700">
+  <link rel="stylesheet" href="style.css?v=7900">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -212,13 +212,8 @@
           <button class="nav-pill" id="pill-email" data-tab="email">Posta Gmail</button>
           <button class="nav-pill" id="pill-calendar" data-tab="calendar">Agenda Google</button>
           <button class="nav-pill" id="pill-viaweb" data-tab="viaweb">Archivio VIA-WEB</button>
-          <button class="nav-pill" id="pill-quiz" data-tab="quiz">Simulatore EFPA EIP</button>
-          <button class="nav-pill" id="pill-mercati" data-tab="mercati">Mercati & Tassi</button>
-          <button class="nav-pill" id="pill-calcolatori" data-tab="calcolatori">Calcolatori Finanziari</button>
-          <button class="nav-pill" id="pill-flashcards" data-tab="flashcards">Flashcard & Schemi</button>
+          <button class="nav-pill" id="pill-hubfinanziario" data-tab="hubfinanziario">💼 Hub Finanziario</button>
           <button class="nav-pill" id="pill-voice" data-tab="voice">Note Vocali & Voice AI</button>
-          <button class="nav-pill" id="pill-report" data-tab="report">Generatore Report PDF</button>
-          <button class="nav-pill" id="pill-info" data-tab="info">Specifiche & Info</button>
         </div>
 
         <button class="nav-scroll-btn nav-scroll-right" onclick="scolliSottomenu(200)" aria-label="Scorri a destra" title="Scorri a destra">
@@ -439,24 +434,7 @@
       </div>
     </section>
 
-    <!-- Scheda 4: Esame EFPA EIP (100 Domande) -->
-    <section id="tab-quiz" class="tab-content">
-      <div class="section-card">
-        <div class="section-header-row">
-          <div>
-            <h3>Simulatore esame EFPA EIP</h3>
-            <p class="section-desc">
-              100 quesiti bilanciati per modulo tratti dal programma ufficiale di certificazione
-              <span class="ai-badge-link" onclick="mostraInfoAiBanner()" title="Clicca per leggere l'informativa IA">(AI)</span>
-            </p>
-          </div>
-        </div>
-        
-        <div class="quiz-container" id="quizBox"></div>
-      </div>
-    </section>
-
-    <!-- Scheda 5: File Cartella Ospite Dedicata -->
+    <!-- Scheda: File Cartella Ospite Dedicata -->
     <section id="tab-guestfolder" class="tab-content">
       <div class="section-card">
         <div class="section-header-row">
@@ -482,239 +460,198 @@
       </div>
     </section>
 
-    <!-- Scheda: Mercati & Tassi Live -->
-    <section id="tab-mercati" class="tab-content">
+    <!-- Scheda Unificata: HUB FINANZIARIO -->
+    <section id="tab-hubfinanziario" class="tab-content">
       <div class="section-card">
-        <div class="section-header-row">
+        <div class="section-header-row" style="margin-bottom: 14px;">
           <div>
-            <h3>Dashboard Mercati & Tassi Live</h3>
-            <p class="section-desc">Spread BTP/Bund, tassi ufficiali BCE, Euribor, indici azionari e cambi</p>
-          </div>
-          <div style="display:flex; align-items:center; gap:10px;">
-            <button class="action-btn" style="padding:7px 14px; font-size:0.8rem;" onclick="chiediCommentoMercato()">
-              💬 Chiedi analisi a SND BOT
-            </button>
-            <button class="icon-refresh-btn" onclick="aggiornaDatiMercato(true)" title="Aggiorna quotazioni">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <polyline points="1 20 1 14 7 14"></polyline>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-              </svg>
-            </button>
+            <h3>💼 Hub Finanziario</h3>
+            <p class="section-desc">Piattaforma integrata: Mercati Live, Simulatore EFPA EIP, Calcolatori, Flashcard e Report</p>
           </div>
         </div>
 
-        <!-- Barra di Ricerca Azioni, Indici ed ETF Live -->
-        <div class="stock-search-box-wrap" style="margin-bottom: 20px;">
-          <form onsubmit="cercaAzioneLive(event)" class="stock-search-form">
-            <div class="stock-search-input-wrap">
-              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#60a5fa" stroke-width="2.5" class="stock-search-icon">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input type="text" id="stockSearchInput" class="stock-search-input" placeholder="Cerca qualsiasi azione, indice o ETF (es: Amazon, Apple, Tesla, Ferrari, MSCI World)...">
-            </div>
-            <button type="submit" class="action-btn" style="padding:10px 18px; white-space:nowrap;">
-              🔍 Grafico Live
-            </button>
-          </form>
-
-          <!-- Quick Chips Azioni Frequenti -->
-          <div class="stock-quick-chips">
-            <span class="stock-chip" onclick="apriGraficoAzione('AMZN')">🛒 Amazon</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('AAPL')">🍏 Apple</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('TSLA')">⚡ Tesla</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('NVDA')">💻 NVIDIA</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('RACE.MI')">🏎️ Ferrari</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('ENEL.MI')">💡 Enel</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('URTH')">🌍 MSCI World</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('^GSPC')">🇺🇸 S&P 500</span>
-            <span class="stock-chip" onclick="apriGraficoAzione('FTSEMIB.MI')">🇮🇹 FTSE MIB</span>
-          </div>
+        <!-- Sub-Nav Pill Buttons per i Moduli dell'Hub Finanziario -->
+        <div class="hub-subnav-bar">
+          <button class="hub-subnav-btn active" id="hubbtn-mercati" onclick="apriModuloHub('mercati')">📈 Mercati & Tassi</button>
+          <button class="hub-subnav-btn" id="hubbtn-quiz" onclick="apriModuloHub('quiz')">🎓 Simulatore EFPA EIP</button>
+          <button class="hub-subnav-btn" id="hubbtn-calcolatori" onclick="apriModuloHub('calcolatori')">🧮 Calcolatori Finanziari</button>
+          <button class="hub-subnav-btn" id="hubbtn-flashcards" onclick="apriModuloHub('flashcards')">🃏 Flashcard & Schemi</button>
+          <button class="hub-subnav-btn" id="hubbtn-report" onclick="apriModuloHub('report')">📄 Generatore Report PDF</button>
         </div>
 
-        <div class="market-grid-container" id="marketContainer">
-          <!-- Popolato dinamicamente da app.js -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Scheda: Calcolatori Finanziari AFM / EIP -->
-    <section id="tab-calcolatori" class="tab-content">
-      <div class="section-card">
-        <div class="section-header-row">
-          <div>
-            <h3>Calcolatori Finanziari & Formulario</h3>
-            <p class="section-desc">Simulazioni interattive di obbligazioni, piani di ammortamento, indici di bilancio e PAC</p>
-          </div>
-        </div>
-
-        <!-- Sub-selector calcolatori -->
-        <div class="calc-nav-tabs">
-          <button class="calc-tab-btn active" id="btn-calc-obbligazioni" onclick="cambiaCalcolatore('obbligazioni')">Obbligazioni & Duration</button>
-          <button class="calc-tab-btn" id="btn-calc-mutui" onclick="cambiaCalcolatore('mutui')">Ammortamento Mutui</button>
-          <button class="calc-tab-btn" id="btn-calc-bilanci" onclick="cambiaCalcolatore('bilanci')">Indici di Bilancio (AFM)</button>
-          <button class="calc-tab-btn" id="btn-calc-interesse" onclick="cambiaCalcolatore('interesse')">Interesse Composto & PAC</button>
-        </div>
-
-        <div id="calcContainer" class="calc-panel-box">
-          <!-- Modulo attivo caricato da app.js -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Scheda: Flashcard & Schemi di Ripasso -->
-    <section id="tab-flashcards" class="tab-content">
-      <div class="section-card">
-        <div class="section-header-row">
-          <div>
-            <h3>Flashcard & Schemi di Ripasso</h3>
-            <p class="section-desc">Memorizzazione rapida di normative MiFID II, strumenti finanziari, ESG e concetti AFM</p>
-          </div>
-          <div class="flashcard-stats-badge" id="flashcardStats">
-            Padronanza: <strong id="flashMasteryRate">0%</strong> (<span id="flashMasteryCount">0/0</span>)
-          </div>
-        </div>
-
-        <div class="flashcard-filter-row" id="flashFilters">
-          <!-- Categorie filtri popolate dinamicamente -->
-        </div>
-
-        <div class="flashcard-interactive-wrapper" id="flashcardBox">
-          <!-- Flashcard interattiva attiva -->
-        </div>
-      </div>
-    </section>
-
-    <!-- Scheda: Voice Hub / Note Vocali AI (In Aggiornamento con effetto Blur) -->
-    <section id="tab-voice" class="tab-content">
-      <div class="section-card" style="position: relative; overflow: hidden; min-height: 480px;">
-        
-        <!-- Overlay Sfocato con Messaggio di Aggiornamento -->
-        <div class="feature-updating-overlay">
-          <div class="updating-badge-card">
-            <div class="updating-icon-wrap">
-              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-            </div>
-            <h3 class="updating-title">Funzionalità in Aggiornamento</h3>
-            <p class="updating-message">
-              Alcune cose possono anche cambiare: la funzionalità verrà aggiornata e tornerà disponibile al più presto.
-            </p>
-            <div class="updating-subtag">SND Voice Hub & Note Vocali • In Lavorazione</div>
-          </div>
-        </div>
-
-        <!-- Contenuto sottostante sfocato -->
-        <div class="blurred-feature-content">
-          <div class="section-header-row">
+        <!-- 1. Modulo Mercati & Tassi Live -->
+        <div id="hub-panel-mercati" class="hub-panel active">
+          <div class="section-header-row" style="margin-top: 4px;">
             <div>
-              <h3>Voice Hub & Note Vocali AI</h3>
-              <p class="section-desc">Dettatura vocale dal microfono, trascrizione in tempo reale e sintesi con SND BOT</p>
+              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Dashboard Mercati & Tassi Live</h4>
+              <p class="section-desc">Spread BTP/Bund, tassi ufficiali BCE, Euribor, indici azionari e cambi</p>
             </div>
-          </div>
-
-          <div class="voice-recorder-card">
-            <div class="voice-status-indicator" id="voiceStatus">Pronto per la registrazione vocale</div>
-            <div class="voice-mic-btn-wrap">
-              <button class="voice-mic-btn" id="voiceMicBtn" onclick="toggleVoiceRecording()" title="Avvia/Ferma registrazione">
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
-                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button class="action-btn" style="padding:7px 14px; font-size:0.8rem;" onclick="chiediCommentoMercato()">
+                💬 Chiedi analisi a SND BOT
+              </button>
+              <button class="icon-refresh-btn" onclick="aggiornaDatiMercato(true)" title="Aggiorna quotazioni">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <polyline points="1 20 1 14 7 14"></polyline>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
                 </svg>
               </button>
             </div>
-            <div class="voice-timer" id="voiceTimer">00:00</div>
+          </div>
 
-            <div class="voice-transcript-box">
-              <label class="voice-transcript-label">Trascrizione in tempo reale:</label>
-              <textarea id="voiceTranscriptArea" class="voice-textarea" placeholder="Premi il microfono e inizia a parlare. Il testo apparirà qui in automatico..."></textarea>
-            </div>
+          <!-- Barra di Ricerca Azioni, Indici ed ETF Live -->
+          <div class="stock-search-box-wrap" style="margin-bottom: 20px; margin-top: 14px;">
+            <form onsubmit="cercaAzioneLive(event)" class="stock-search-form">
+              <div class="stock-search-input-wrap">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#60a5fa" stroke-width="2.5" class="stock-search-icon">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="stockSearchInput" class="stock-search-input" placeholder="Cerca qualsiasi azione, indice o ETF (es: Amazon, Apple, Tesla, Ferrari, MSCI World)...">
+              </div>
+              <button type="submit" class="action-btn" style="padding:10px 18px; white-space:nowrap;">
+                🔍 Grafico Live
+              </button>
+            </form>
 
-            <div class="voice-actions-row">
-              <button class="action-btn">🤖 Chiedi a SND BOT</button>
-              <button class="preview-btn">📋 Sintetizza in punti</button>
-              <button class="preview-btn">📋 Copia testo</button>
-              <button class="delete-file-btn">Cancella</button>
+            <!-- Quick Chips Azioni Frequenti -->
+            <div class="stock-quick-chips">
+              <span class="stock-chip" onclick="apriGraficoAzione('AMZN')">🛒 Amazon</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('AAPL')">🍏 Apple</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('TSLA')">⚡ Tesla</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('NVDA')">💻 NVIDIA</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('RACE.MI')">🏎️ Ferrari</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('ENEL.MI')">💡 Enel</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('URTH')">🌍 MSCI World</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('^GSPC')">🇺🇸 S&P 500</span>
+              <span class="stock-chip" onclick="apriGraficoAzione('FTSEMIB.MI')">🇮🇹 FTSE MIB</span>
             </div>
           </div>
 
-          <!-- Storico Registrazioni / Note -->
-          <div class="voice-history-section" style="margin-top:24px;">
-            <h4 style="margin:0 0 12px 0; font-size:0.95rem; color:#f8fafc; font-weight:600;">Note vocali salvate nella sessione</h4>
-            <div id="voiceMemosList" class="doc-list">
-              <!-- Popolato dinamicamente -->
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Scheda: Generatore Report & Sintesi PDF (In Aggiornamento con effetto Blur) -->
-    <section id="tab-report" class="tab-content">
-      <div class="section-card" style="position: relative; overflow: hidden; min-height: 480px;">
-        
-        <!-- Overlay Sfocato con Messaggio di Aggiornamento -->
-        <div class="feature-updating-overlay">
-          <div class="updating-badge-card">
-            <div class="updating-icon-wrap">
-              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-            </div>
-            <h3 class="updating-title">Funzionalità in Aggiornamento</h3>
-            <p class="updating-message">
-              Alcune cose possono anche cambiare: la funzionalità verrà aggiornata e tornerà disponibile al più presto.
-            </p>
-            <div class="updating-subtag">Generatore Report PDF • In Lavorazione</div>
+          <div class="market-grid-container" id="marketContainer">
+            <!-- Popolato dinamicamente da app.js -->
           </div>
         </div>
 
-        <!-- Contenuto sottostante sfocato -->
-        <div class="blurred-feature-content">
-          <div class="section-header-row">
+        <!-- 2. Modulo Simulatore EFPA EIP -->
+        <div id="hub-panel-quiz" class="hub-panel" style="display:none;">
+          <div class="section-header-row" style="margin-top: 4px;">
             <div>
-              <h3>Generatore Report & Sintesi PDF</h3>
-              <p class="section-desc">Componi schede di sintesi e relazioni professionali pronte da stampare o esportare in PDF</p>
+              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Simulatore esame EFPA EIP</h4>
+              <p class="section-desc">
+                100 quesiti bilanciati per modulo tratti dal programma ufficiale di certificazione
+                <span class="ai-badge-link" onclick="mostraInfoAiBanner()" title="Clicca per leggere l'informativa IA">(AI)</span>
+              </p>
             </div>
-            <div style="display:flex; gap:10px;">
-              <button class="upload-header-btn" onclick="compilaReportConAi()">
-                ✨ Compila con AI
-              </button>
-              <button class="action-btn" onclick="stampaReportPdf()">
-                🖨️ Stampa / Salva in PDF
-              </button>
+          </div>
+          
+          <div class="quiz-container" id="quizBox" style="margin-top: 14px;"></div>
+        </div>
+
+        <!-- 3. Modulo Calcolatori Finanziari -->
+        <div id="hub-panel-calcolatori" class="hub-panel" style="display:none;">
+          <div class="section-header-row" style="margin-top: 4px;">
+            <div>
+              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Calcolatori Finanziari & Formulario</h4>
+              <p class="section-desc">Simulazioni interattive di obbligazioni, piani di ammortamento, indici di bilancio e PAC</p>
             </div>
           </div>
 
-          <div class="report-builder-layout">
-            <!-- Form di Modifica a Sinistra -->
-            <div class="report-editor-col">
-              <div class="info-card-box" style="padding:18px;">
-                <h4 style="margin:0 0 14px 0; font-size:0.92rem; color:#f8fafc; font-weight:600;">Parametri Documento</h4>
-                
-                <div class="report-field-group">
-                  <label>Titolo del Report:</label>
-                  <input type="text" id="repTitleInput" class="report-input" value="Sintesi Quadro Normativo MiFID II e Obblighi di Condotta" oninput="aggiornaAnteprimaReport()">
-                </div>
+          <!-- Sub-selector calcolatori -->
+          <div class="calc-nav-tabs" style="margin-top: 14px;">
+            <button class="calc-tab-btn active" id="btn-calc-obbligazioni" onclick="cambiaCalcolatore('obbligazioni')">Obbligazioni & Duration</button>
+            <button class="calc-tab-btn" id="btn-calc-mutui" onclick="cambiaCalcolatore('mutui')">Ammortamento Mutui</button>
+            <button class="calc-tab-btn" id="btn-calc-bilanci" onclick="cambiaCalcolatore('bilanci')">Indici di Bilancio (AFM)</button>
+            <button class="calc-tab-btn" id="btn-calc-interesse" onclick="cambiaCalcolatore('interesse')">Interesse Composto & PAC</button>
+          </div>
 
-                <div class="report-field-group">
-                  <label>Ambito / Categoria:</label>
-                  <input type="text" id="repCategoryInput" class="report-input" value="Certificazione EFPA EIP - Modulo 1" oninput="aggiornaAnteprimaReport()">
-                </div>
+          <div id="calcContainer" class="calc-panel-box">
+            <!-- Modulo attivo caricato da app.js -->
+          </div>
+        </div>
 
-                <div class="report-field-group">
-                  <label>Sintesi Esecutiva:</label>
-                  <textarea id="repSummaryInput" class="report-textarea" rows="3" oninput="aggiornaAnteprimaReport()">Documento di sintesi degli adempimenti in materia di valutazione di adeguatezza e appropriatezza, gestione dei conflitti di interesse e trasparenza tariffaria ex-ante.</textarea>
-                </div>
+        <!-- 4. Modulo Flashcard & Schemi -->
+        <div id="hub-panel-flashcards" class="hub-panel" style="display:none;">
+          <div class="section-header-row" style="margin-top: 4px;">
+            <div>
+              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Flashcard & Schemi di Ripasso</h4>
+              <p class="section-desc">Memorizzazione rapida di normative MiFID II, strumenti finanziari, ESG e concetti AFM</p>
+            </div>
+            <div class="flashcard-stats-badge" id="flashcardStats">
+              Padronanza: <strong id="flashMasteryRate">0%</strong> (<span id="flashMasteryCount">0/0</span>)
+            </div>
+          </div>
 
-                <div class="report-field-group">
-                  <label>Corpo dell'Analisi (Supporta Markdown):</label>
-                  <textarea id="repBodyInput" class="report-textarea" rows="8" oninput="aggiornaAnteprimaReport()">### 1. Valutazione di Adeguatezza vs Appropriatezza
+          <div class="flashcard-filter-row" id="flashFilters" style="margin-top: 14px;">
+            <!-- Categorie filtri popolate dinamicamente -->
+          </div>
+
+          <div class="flashcard-interactive-wrapper" id="flashcardBox">
+            <!-- Flashcard interattiva attiva -->
+          </div>
+        </div>
+
+        <!-- 5. Modulo Generatore Report PDF (In Aggiornamento con Blur) -->
+        <div id="hub-panel-report" class="hub-panel" style="display:none; position: relative; overflow: hidden; min-height: 480px;">
+          <!-- Overlay Sfocato con Messaggio di Aggiornamento -->
+          <div class="feature-updating-overlay">
+            <div class="updating-badge-card">
+              <div class="updating-icon-wrap">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <h3 class="updating-title">Funzionalità in Aggiornamento</h3>
+              <p class="updating-message">
+                Alcune cose possono anche cambiare: la funzionalità verrà aggiornata e tornerà disponibile al più presto.
+              </p>
+              <div class="updating-subtag">Generatore Report PDF • In Lavorazione</div>
+            </div>
+          </div>
+
+          <!-- Contenuto sottostante sfocato -->
+          <div class="blurred-feature-content">
+            <div class="section-header-row">
+              <div>
+                <h3>Generatore Report & Sintesi PDF</h3>
+                <p class="section-desc">Componi schede di sintesi e relazioni professionali pronte da stampare o esportare in PDF</p>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button class="upload-header-btn" onclick="compilaReportConAi()">
+                  ✨ Compila con AI
+                </button>
+                <button class="action-btn" onclick="stampaReportPdf()">
+                  🖨️ Stampa / Salva in PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="report-builder-layout">
+              <!-- Form di Modifica a Sinistra -->
+              <div class="report-editor-col">
+                <div class="info-card-box" style="padding:18px;">
+                  <h4 style="margin:0 0 14px 0; font-size:0.92rem; color:#f8fafc; font-weight:600;">Parametri Documento</h4>
+                  
+                  <div class="report-field-group">
+                    <label>Titolo del Report:</label>
+                    <input type="text" id="repTitleInput" class="report-input" value="Sintesi Quadro Normativo MiFID II e Obblighi di Condotta" oninput="aggiornaAnteprimaReport()">
+                  </div>
+
+                  <div class="report-field-group">
+                    <label>Ambito / Categoria:</label>
+                    <input type="text" id="repCategoryInput" class="report-input" value="Certificazione EFPA EIP - Modulo 1" oninput="aggiornaAnteprimaReport()">
+                  </div>
+
+                  <div class="report-field-group">
+                    <label>Sintesi Esecutiva:</label>
+                    <textarea id="repSummaryInput" class="report-textarea" rows="3" oninput="aggiornaAnteprimaReport()">Documento di sintesi degli adempimenti in materia di valutazione di adeguatezza e appropriatezza, gestione dei conflitti di interesse e trasparenza tariffaria ex-ante.</textarea>
+                  </div>
+
+                  <div class="report-field-group">
+                    <label>Corpo dell'Analisi (Supporta Markdown):</label>
+                    <textarea id="repBodyInput" class="report-textarea" rows="8" oninput="aggiornaAnteprimaReport()">### 1. Valutazione di Adeguatezza vs Appropriatezza
 - **Adeguatezza:** Obbligatoria nella consulenza in materia di investimenti e gestione di portafogli. Richiede verifica di: Conoscenze ed esperienze, Situazione finanziaria (capacità di sostenere perdite), Obiettivi d'investimento (orizzonte temporale e propensione al rischio).
 - **Appropriatezza:** Obbligatoria per i servizi di mera esecuzione (execution only con strumenti complessi). Richiede unicamente la verifica di conoscenze ed esperienze.
 
@@ -723,46 +660,47 @@
 
 ### 3. Indipendenza della Consulenza
 - L'intermediario deve dichiarare se la consulenza è prestata su base indipendente (con divieto di trattenere retrocessioni) o non indipendente.</textarea>
-                </div>
+                  </div>
 
-                <div class="report-field-group">
-                  <label>Note Conclusive & Riferimenti:</label>
-                  <textarea id="repFooterInput" class="report-textarea" rows="2" oninput="aggiornaAnteprimaReport()">Riferimenti normativi: Direttiva 2014/65/UE (MiFID II), Regolamento Intermediari Consob n. 20307.</textarea>
+                  <div class="report-field-group">
+                    <label>Note Conclusive & Riferimenti:</label>
+                    <textarea id="repFooterInput" class="report-textarea" rows="2" oninput="aggiornaAnteprimaReport()">Riferimenti normativi: Direttiva 2014/65/UE (MiFID II), Regolamento Intermediari Consob n. 20307.</textarea>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Anteprima Foglio A4 a Destra -->
-            <div class="report-preview-col">
-              <div class="a4-sheet-preview" id="a4ReportSheet">
-                <div class="a4-header-row">
-                  <div class="a4-brand-wrap">
-                    <div class="a4-brand-logo">AAA+<em>Future</em></div>
-                    <div class="a4-brand-sub">Area Studi Economici & Certificazioni</div>
+              <!-- Anteprima Foglio A4 a Destra -->
+              <div class="report-preview-col">
+                <div class="a4-sheet-preview" id="a4ReportSheet">
+                  <div class="a4-header-row">
+                    <div class="a4-brand-wrap">
+                      <div class="a4-brand-logo">AAA+<em>Future</em></div>
+                      <div class="a4-brand-sub">Area Studi Economici & Certificazioni</div>
+                    </div>
+                    <div class="a4-meta-wrap">
+                      <div class="a4-meta-date" id="a4MetaDate">26/08/2026</div>
+                      <div class="a4-meta-author">Alberto Snidero</div>
+                    </div>
                   </div>
-                  <div class="a4-meta-wrap">
-                    <div class="a4-meta-date" id="a4MetaDate">26/08/2026</div>
-                    <div class="a4-meta-author">Alberto Snidero</div>
+
+                  <div class="a4-title-block">
+                    <span class="a4-category-tag" id="a4Category">Certificazione EFPA EIP</span>
+                    <h1 class="a4-main-title" id="a4Title">Sintesi Quadro Normativo MiFID II</h1>
                   </div>
-                </div>
 
-                <div class="a4-title-block">
-                  <span class="a4-category-tag" id="a4Category">Certificazione EFPA EIP</span>
-                  <h1 class="a4-main-title" id="a4Title">Sintesi Quadro Normativo MiFID II</h1>
-                </div>
+                  <div class="a4-executive-summary">
+                    <strong>Sintesi Esecutiva:</strong>
+                    <p id="a4Summary">Documento di sintesi degli adempimenti in materia di valutazione...</p>
+                  </div>
 
-                <div class="a4-executive-summary">
-                  <strong>Sintesi Esecutiva:</strong>
-                  <p id="a4Summary">Documento di sintesi degli adempimenti in materia di valutazione...</p>
-                </div>
+                  <div class="a4-body-content" id="a4Body">
+                    <!-- Rendering HTML formattato -->
+                  </div>
 
-                <div class="a4-body-content" id="a4Body">
-                  <!-- Rendering HTML formattato -->
-                </div>
-
-                <div class="a4-footer-notes">
-                  <div id="a4FooterNotes">Riferimenti normativi: Direttiva 2014/65/UE</div>
-                  <div class="a4-page-num">Pagina 1 di 1</div>
+                  <div class="a4-footer-notes">
+                    <div id="a4FooterNotes">Riferimenti normativi: Direttiva 2014/65/UE</div>
+                    <div class="a4-page-num">Pagina 1 di 1</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1060,35 +998,15 @@
             <div class="menu-tile-name">Archivio VIA-WEB</div>
             <div class="menu-tile-desc">Documenti Cloud e file Drive</div>
           </div>
-          <div class="menu-tile" onclick="selezionaTabDaMenu('quiz')">
-            <div class="menu-tile-icon">🎓</div>
-            <div class="menu-tile-name">Simulatore EFPA EIP</div>
-            <div class="menu-tile-desc">100 quesiti d'esame modulari</div>
-          </div>
-          <div class="menu-tile" onclick="selezionaTabDaMenu('mercati')">
-            <div class="menu-tile-icon">📈</div>
-            <div class="menu-tile-name">Mercati & Tassi</div>
-            <div class="menu-tile-desc">Spread, Euribor, indici live</div>
-          </div>
-          <div class="menu-tile" onclick="selezionaTabDaMenu('calcolatori')">
-            <div class="menu-tile-icon">🧮</div>
-            <div class="menu-tile-name">Calcolatori Finanziari</div>
-            <div class="menu-tile-desc">Duration, Mutui, Bilanci, PAC</div>
-          </div>
-          <div class="menu-tile" onclick="selezionaTabDaMenu('flashcards')">
-            <div class="menu-tile-icon">🃏</div>
-            <div class="menu-tile-name">Flashcard & Schemi</div>
-            <div class="menu-tile-desc">Ripasso rapido 3D MiFID/AFM</div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('hubfinanziario')">
+            <div class="menu-tile-icon">💼</div>
+            <div class="menu-tile-name">Hub Finanziario</div>
+            <div class="menu-tile-desc">Mercati, Quiz, Calcolatori, Flashcard, Report</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('voice')">
             <div class="menu-tile-icon">🎙️</div>
             <div class="menu-tile-name">Note Vocali & Voice AI</div>
             <div class="menu-tile-desc">In Lavorazione</div>
-          </div>
-          <div class="menu-tile" onclick="selezionaTabDaMenu('report')">
-            <div class="menu-tile-icon">📄</div>
-            <div class="menu-tile-name">Generatore Report PDF</div>
-            <div class="menu-tile-desc">Impaginazione A4 e stampa</div>
           </div>
         </div>
       </div>
@@ -1178,7 +1096,7 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=7700"></script>
-  <script src="app.js?v=7700"></script>
+  <script src="quiz_data.js?v=7900"></script>
+  <script src="app.js?v=7900"></script>
 </body>
 </html>
