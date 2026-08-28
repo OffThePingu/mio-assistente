@@ -3,7 +3,7 @@
 let memorizedPin = "";
 
 function esciVersoSitoPrincipale() {
-  window.location.href = 'https://albertosnidero.it';
+  window.location.href = 'https://albertosnidero.it/log-out-webapp';
 }
 
 function impostaSalutoDinamico() {
