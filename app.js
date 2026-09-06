@@ -3005,11 +3005,15 @@ function inviaNotificaBrowserSePermesso(notif) {
   }
 }
 
+// Auto-aggiornamento continuo delle Notizie di Attualità Live Scorrevoli ogni 90 secondi
+setInterval(caricaNewsLive, 90000);
+
 // Controllo periodico cambio data della Notizia del Giorno ogni 5 minuti (300 secondi)
 setInterval(caricaNotiziaDelGiorno, 300000);
 
 // Polling automatico delle Notifiche Live della Console ogni 45 secondi
 setInterval(controllaNotificheConsole, 45000);
+
 
 
 // ========================================================
