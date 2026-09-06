@@ -10,7 +10,7 @@ import io
 import datetime
 import mimetypes
 from werkzeug.utils import secure_filename
-from flask import Flask, request, jsonify, send_from_directory, send_file
+from flask import Flask, request, jsonify, send_from_directory, send_file, redirect
 from google import genai
 from google.genai import types
 from google.oauth2.credentials import Credentials
@@ -1710,15 +1710,11 @@ def console_page():
 
 @app.route('/privacy')
 def privacy_page():
-    res = send_from_directory(BASE_DIR, 'privacy.html')
-    res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
-    return res
+    return redirect('https://albertosnidero.it/privacy', code=302)
 
 @app.route('/terms')
 def terms_page():
-    res = send_from_directory(BASE_DIR, 'terms.html')
-    res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
-    return res
+    return redirect('https://albertosnidero.it/terms', code=302)
 
 @app.route('/')
 def index_file():
