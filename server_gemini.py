@@ -1468,6 +1468,18 @@ def console_page():
     res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     return res
 
+@app.route('/privacy')
+def privacy_page():
+    res = send_from_directory(BASE_DIR, 'privacy.html')
+    res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return res
+
+@app.route('/terms')
+def terms_page():
+    res = send_from_directory(BASE_DIR, 'terms.html')
+    res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return res
+
 @app.route('/')
 def index_file():
     fwd_host = request.headers.get('X-Forwarded-Host', '').lower()

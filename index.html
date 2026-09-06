@@ -10,13 +10,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>MioAssistente - Alberto Snidero</title>
+  <meta name="application-name" content="MioAssistente - Alberto Snidero">
+  <meta property="og:title" content="MioAssistente - Alberto Snidero">
+  <meta property="og:site_name" content="MioAssistente - Alberto Snidero">
+  <meta name="description" content="MioAssistente - Alberto Snidero: Piattaforma personale di assistenza, gestione email, calendario e documenti.">
   <script>
     if (window.location.hostname.toLowerCase().startsWith('console.') && !window.location.pathname.includes('console.html')) {
       window.location.replace('/console.html');
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=8300">
+  <link rel="stylesheet" href="style.css?v=8400">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -160,13 +164,20 @@
           </div>
         </div>
 
-        <!-- Footer con Logo AAA+Future -->
-        <div class="lockscreen-footer">
-          <img src="aaa_future_logo.png?v=5400" alt="AAA+Future" class="aaa-future-img" onerror="this.style.display='none'; document.getElementById('altFooterLogo').style.display='flex';">
-          <div id="altFooterLogo" class="alt-footer-logo" style="display:none;">
-            <img src="logo_x.png" alt="X" class="x-badge-img" style="width:20px; height:20px; border-radius:4px;">
-            <span class="sep-line">|</span>
-            <span class="aaa-text">AAA+<em>Future</em></span>
+        <!-- Footer con Logo e Link Privacy / Termini -->
+        <div class="lockscreen-footer" style="flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; justify-content:center; gap:10px;">
+            <img src="aaa_future_logo.png?v=5400" alt="AAA+Future" class="aaa-future-img" onerror="this.style.display='none'; document.getElementById('altFooterLogo').style.display='flex';">
+            <div id="altFooterLogo" class="alt-footer-logo" style="display:none;">
+              <img src="logo_x.png" alt="X" class="x-badge-img" style="width:20px; height:20px; border-radius:4px;">
+              <span class="sep-line">|</span>
+              <span class="aaa-text">AAA+<em>Future</em></span>
+            </div>
+          </div>
+          <div style="font-size:0.75rem; color:#94a3b8; display:flex; gap:12px; justify-content:center;">
+            <a href="/privacy" target="_blank" style="color:#64748b; text-decoration:none;">Privacy Policy</a>
+            <span>•</span>
+            <a href="/terms" target="_blank" style="color:#64748b; text-decoration:none;">Termini di Servizio</a>
           </div>
         </div>
       </div>
