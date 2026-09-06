@@ -105,7 +105,11 @@ function sbloccaAppConSuccesso() {
   vaiAHome();
   caricaEmail();
   caricaFileViaWeb();
+
+  // Invita ad abilitare le Notifiche Push (Solo per accesso principale/Admin, mai per ospiti con codice)
+  setTimeout(mostraModalPushSeNecessario, 800);
 }
+
 
 function sbloccaAppPerOspiteCodice(code, folderName) {
   isGuestMode = true;
@@ -2983,12 +2987,162 @@ setInterval(caricaNotiziaDelGiorno, 300000);
 // Polling automatico delle Notifiche Live della Console ogni 45 secondi
 setInterval(controllaNotificheConsole, 45000);
 
+// ========================================================
+// GESTIONE POPUP E ISCRIZIONE WEB PUSH W3C (VAPID)
+// ========================================================
+
+function urlB64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+function mostraModalPushSeNecessario() {
+  // MAI per utenti ospiti con codice cartella
+  if (isGuestMode || currentGuestCode) return;
+
+  // Se notifiche non supportate dal browser, esci
+  if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+
+  // Se l'utente ha già concesso il permesso, sincronizza in background e non mostrare il popup
+  if (Notification.permission === 'granted') {
+    sincronizzaSubscriptionSilenziosa();
+    return;
+  }
+
+  // Se l'utente ha negato i permessi a livello browser, esci
+  if (Notification.permission === 'denied') return;
+
+  // Se l'utente ha già chiuso il popup in precedenza su questo dispositivo
+  if (localStorage.getItem('snd_push_modal_dismissed') === 'true') return;
+
+  const modal = document.getElementById('pushPermissionModal');
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+}
+
+function chiudiModalPush() {
+  const modal = document.getElementById('pushPermissionModal');
+  if (modal) modal.style.display = 'none';
+  localStorage.setItem('snd_push_modal_dismissed', 'true');
+}
+
+async function richiediEAttivaPushNotifiche() {
+  const btn = document.getElementById('btnAttivaPush');
+  if (btn) {
+    btn.innerHTML = `
+      <span class="btn-yes-main">ATTIVAZIONE IN CORSO... ⏳</span>
+      <span class="btn-yes-sub">Configurazione notifiche push W3C</span>
+    `;
+    btn.disabled = true;
+  }
+
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') {
+      // Registra Service Worker e sottoscrivi
+      const reg = await navigator.serviceWorker.ready;
+      
+      // Recupera chiave pubblica VAPID dal server
+      const vapidRes = await fetch('/api/push/vapid-public-key');
+      if (vapidRes.ok) {
+        const vapidData = await vapidRes.json();
+        if (vapidData.success && vapidData.publicKey) {
+          const appServerKey = urlB64ToUint8Array(vapidData.publicKey);
+          
+          let sub = await reg.pushManager.getSubscription();
+          if (!sub) {
+            sub = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: appServerKey
+            });
+          }
+
+          const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;
+          await fetch('/api/push/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              subscription: sub,
+              target: isApk ? 'apk' : 'webapp'
+            })
+          });
+        }
+      }
+
+      if (btn) {
+        btn.innerHTML = `
+          <span class="btn-yes-main">NOTIFICHE ATTIVATE! 🎉</span>
+          <span class="btn-yes-sub">Riceverai gli avvisi anche ad app chiusa</span>
+        `;
+      }
+      localStorage.setItem('snd_push_modal_dismissed', 'true');
+
+      // Invia notifica di benvenuto
+      try {
+        new Notification("MioAssistente - Alberto Snidero", {
+          body: "Notifiche push attivate con successo! Riceverai gli aggiornamenti e la Notizia del Giorno.",
+          icon: "console_logo.jpg"
+        });
+      } catch (e) {}
+
+      setTimeout(() => {
+        chiudiModalPush();
+      }, 1400);
+
+    } else {
+      chiudiModalPush();
+    }
+  } catch (err) {
+    console.error("Errore attivazione push:", err);
+    chiudiModalPush();
+  }
+}
+
+async function sincronizzaSubscriptionSilenziosa() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const vapidRes = await fetch('/api/push/vapid-public-key');
+    if (!vapidRes.ok) return;
+    const vapidData = await vapidRes.json();
+    if (!vapidData.success || !vapidData.publicKey) return;
+
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlB64ToUint8Array(vapidData.publicKey)
+      });
+    }
+
+    const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;
+    await fetch('/api/push/subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subscription: sub,
+        target: isApk ? 'apk' : 'webapp'
+      })
+    });
+  } catch (e) {
+    // Silenzioso
+  }
+}
+
 // Avvio applicazione
 controllaStatoPin();
 caricaNotiziaDelGiorno();
 controllaNotificheConsole();
 avviaMenuQuiz();
 inizializzaHomeDashboard();
+
 
 
 

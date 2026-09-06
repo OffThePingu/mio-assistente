@@ -1378,9 +1378,140 @@ def api_stock_chart():
         print(f"Errore recupero quotazione Yahoo Finance per {ticker}:", e)
         return jsonify({'error': str(e)}), 500
 
-# --- SISTEMA NOTIFICHE WEBAPP CONSOLE ---
+# --- SISTEMA NOTIFICHE & WEB PUSH (VAPID BACKGROUND NOTIFICATIONS) ---
 
 NOTIFICATIONS_FILE = os.path.join(BASE_DIR, 'notifications.json')
+VAPID_FILE = os.path.join(BASE_DIR, 'vapid_keys.json')
+PUSH_SUBS_FILE = os.path.join(BASE_DIR, 'push_subscriptions.json')
+
+def get_or_create_vapid_keys():
+    """Recupera o genera le chiavi VAPID per il Web Push standard W3C."""
+    if os.path.exists(VAPID_FILE):
+        try:
+            with open(VAPID_FILE, 'r', encoding='utf-8') as f:
+                keys = json.load(f)
+                if keys.get('public_key') and keys.get('private_key'):
+                    return keys
+        except Exception as e:
+            print("Errore lettura vapid_keys.json:", e)
+    
+    try:
+        from py_vapid import Vapid
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+        import base64
+        
+        v = Vapid()
+        v.generate_keys()
+        raw_pub = v.public_key.public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)
+        b64_pub = base64.urlsafe_b64encode(raw_pub).decode('utf-8').rstrip('=')
+        priv_pem = v.private_pem().decode('utf-8')
+        keys = {
+            'public_key': b64_pub,
+            'private_key': priv_pem
+        }
+        with open(VAPID_FILE, 'w', encoding='utf-8') as f:
+            json.dump(keys, f, indent=2)
+        print("VAPID Keys create con successo per Web Push.")
+        return keys
+    except Exception as e:
+        print("Errore generazione VAPID keys:", e)
+        return None
+
+def leggi_subscriptions():
+    if os.path.exists(PUSH_SUBS_FILE):
+        try:
+            with open(PUSH_SUBS_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                return data.get('subscriptions', [])
+        except Exception as e:
+            print("Errore lettura push_subscriptions.json:", e)
+    return []
+
+def salva_subscriptions(subs_list):
+    try:
+        with open(PUSH_SUBS_FILE, 'w', encoding='utf-8') as f:
+            json.dump({'subscriptions': subs_list}, f, ensure_ascii=False, indent=2)
+        return True
+    except Exception as e:
+        print("Errore salvataggio push_subscriptions.json:", e)
+        return False
+
+def invia_web_push(title, body, url='/', icon='/console_logo.jpg', target='all', extra_data=None):
+    """Invia una notifica Web Push W3C a tutti i dispositivi registrati (anche con app chiusa)."""
+    try:
+        from pywebpush import webpush, WebPushException
+    except ImportError:
+        print("pywebpush non installato, invio push saltato.")
+        return {'sent': 0, 'failed': 0, 'total': 0, 'error': 'pywebpush non disponibile'}
+
+    vapid_data = get_or_create_vapid_keys()
+    if not vapid_data:
+        return {'sent': 0, 'failed': 0, 'total': 0, 'error': 'Chiavi VAPID non disponibili'}
+
+    subs = leggi_subscriptions()
+    if not subs:
+        return {'sent': 0, 'failed': 0, 'total': 0}
+
+    import time
+    payload = json.dumps({
+        'title': title or 'MioAssistente - Alberto Snidero',
+        'body': body or '',
+        'message': body or '',
+        'icon': icon or '/console_logo.jpg',
+        'badge': '/console_logo.jpg',
+        'url': url or '/',
+        'timestamp': int(time.time()),
+        'data': extra_data or {}
+    })
+
+    active_subs = []
+    sent_count = 0
+    failed_count = 0
+
+    for sub in subs:
+        sub_target = sub.get('target', 'all')
+        if target != 'all' and sub_target != 'all' and sub_target != target:
+            active_subs.append(sub)
+            continue
+
+        endpoint = sub.get('endpoint')
+        keys = sub.get('keys', {})
+        if not endpoint or not keys.get('p256dh') or not keys.get('auth'):
+            continue
+
+        sub_info = {
+            'endpoint': endpoint,
+            'keys': keys
+        }
+
+        try:
+            webpush(
+                subscription_info=sub_info,
+                data=payload,
+                vapid_private_key=vapid_data['private_key'],
+                vapid_claims={'sub': 'mailto:alberto.snidero@gmail.com'},
+                ttl=86400
+            )
+            sent_count += 1
+            active_subs.append(sub)
+        except WebPushException as ex:
+            failed_count += 1
+            res = getattr(ex, 'response', None)
+            status_code = getattr(res, 'status_code', None)
+            if status_code in (404, 410):
+                print(f"Rimuovo subscription scaduta/eliminata (HTTP {status_code})")
+            else:
+                print(f"Errore invio WebPush a {endpoint[:30]}...: {ex}")
+                active_subs.append(sub)
+        except Exception as e:
+            failed_count += 1
+            print("Errore invio WebPush:", e)
+            active_subs.append(sub)
+
+    if len(active_subs) != len(subs):
+        salva_subscriptions(active_subs)
+
+    return {'sent': sent_count, 'failed': failed_count, 'total': len(subs)}
 
 def leggi_notifiche_file():
     if os.path.exists(NOTIFICATIONS_FILE):
@@ -1401,10 +1532,79 @@ def salva_notifiche_file(notifiche_list):
         print("Errore salvataggio notifications.json:", e)
         return False
 
+# --- ENDPOINTS NOTIFICHE & WEB PUSH ---
+
+@app.route('/api/push/vapid-public-key', methods=['GET'])
+def api_vapid_public_key():
+    keys = get_or_create_vapid_keys()
+    if keys:
+        return jsonify({'success': True, 'publicKey': keys.get('public_key', '')})
+    return jsonify({'success': False, 'error': 'Chiavi VAPID non configurate'}), 500
+
+@app.route('/api/push/subscriptions/count', methods=['GET'])
+def api_push_subs_count():
+    subs = leggi_subscriptions()
+    return jsonify({'success': True, 'count': len(subs)})
+
+@app.route('/api/push/subscribe', methods=['POST'])
+def api_push_subscribe():
+    from datetime import datetime
+    try:
+        data = request.get_json(force=True) or {}
+        sub = data.get('subscription')
+        target = data.get('target', 'all')
+        if not sub or not sub.get('endpoint'):
+            return jsonify({'success': False, 'error': 'Dati di sottoscrizione non validi'}), 400
+
+        subs = leggi_subscriptions()
+        endpoint = sub['endpoint']
+        filtered = [s for s in subs if s.get('endpoint') != endpoint]
+        filtered.append({
+            'endpoint': endpoint,
+            'keys': sub.get('keys', {}),
+            'target': target,
+            'user_agent': request.headers.get('User-Agent', '')[:120],
+            'created_at': datetime.now().strftime('%d/%m/%Y %H:%M:%S')
+        })
+        salva_subscriptions(filtered)
+        return jsonify({
+            'success': True,
+            'message': 'Dispositivo registrato con successo alle Notifiche Push',
+            'total': len(filtered)
+        })
+    except Exception as e:
+        print("Errore in api_push_subscribe:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/push/notizia-del-giorno', methods=['POST'])
+def api_push_notizia_del_giorno():
+    try:
+        top = leggi_top_news_file()
+        if not top or not top.get('title'):
+            top = _CACHE_TOP_DAY_NEWS
+        
+        news_title = top.get('title', 'Nuova notizia del giorno disponibile.') if top else 'Nuova notizia del giorno disponibile.'
+        res = invia_web_push(
+            title='📰 Notizia del Giorno • MioAssistente',
+            body=news_title,
+            url='/',
+            icon='/console_logo.jpg',
+            target='all'
+        )
+        return jsonify({
+            'success': True,
+            'result': res,
+            'title': '📰 Notizia del Giorno • MioAssistente',
+            'message': news_title
+        })
+    except Exception as e:
+        print("Errore api_push_notizia_del_giorno:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 @app.route('/api/notifications', methods=['GET'])
 def get_notifications():
     notifiche = leggi_notifiche_file()
-    # Ordina per timestamp decrescente (le più recenti prima)
     notifiche_attive = [n for n in notifiche if n.get('active', True)]
     return jsonify({
         'success': True,
@@ -1444,6 +1644,16 @@ def create_notification():
         notifiche.insert(0, new_notif)
         salva_notifiche_file(notifiche)
 
+        # Broadcast istantaneo Web Push W3C per svegliare smartphone e PC anche con app chiusa
+        push_res = invia_web_push(
+            title=title or 'MioAssistente - Comunicazione',
+            body=message,
+            url='/',
+            icon='/console_logo.jpg',
+            target=target
+        )
+        new_notif['push_result'] = push_res
+
         return jsonify({'success': True, 'notification': new_notif})
     except Exception as e:
         print("Errore creazione notifica:", e)
@@ -1459,6 +1669,7 @@ def delete_notification(notif_id):
     except Exception as e:
         print("Errore eliminazione notifica:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
+
 
 # --- FILE STATICI ---
 

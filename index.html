@@ -20,7 +20,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=8400">
+  <link rel="stylesheet" href="style.css?v=8500">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -1178,11 +1178,51 @@
         <button class="preview-btn" onclick="chiudiGraficoAzione()">
           Chiudi
         </button>
+    </div>
+  </div>
+
+  <!-- Modal Richiesta Permesso Notifiche Push (Solo per Accesso Principale) -->
+  <div id="pushPermissionModal" class="push-modal-overlay" style="display: none;">
+
+    <div class="push-modal-backdrop" onclick="chiudiModalPush()"></div>
+    <div class="push-modal-card">
+      <button class="push-modal-close-btn" onclick="chiudiModalPush()" title="Chiudi (✕)" aria-label="Chiudi">✕</button>
+      
+      <div class="push-modal-icon-glow">
+        <div class="push-modal-bell-anim">🔔</div>
+      </div>
+      
+      <h2 class="push-modal-title">Resta Sempre Aggiornato</h2>
+      <p class="push-modal-desc">
+        Vuoi ricevere le notifiche in tempo reale e la <strong>Notizia del Giorno</strong> direttamente sul tuo dispositivo, anche quando l'app è chiusa?
+      </p>
+      
+      <div class="push-modal-features">
+        <div class="push-feature-item">
+          <span class="pfi-icon">📢</span>
+          <div class="pfi-text"><strong>Avvisi Console:</strong> Comunicazioni e allarmi live</div>
+        </div>
+        <div class="push-feature-item">
+          <span class="pfi-icon">📰</span>
+          <div class="pfi-text"><strong>Notizia del Giorno:</strong> Sintesi del giorno sul telefono</div>
+        </div>
+        <div class="push-feature-item">
+          <span class="pfi-icon">⚡</span>
+          <div class="pfi-text"><strong>Background Push:</strong> Funziona a schermo spento</div>
+        </div>
+      </div>
+      
+      <div class="push-modal-actions">
+        <button id="btnAttivaPush" class="push-modal-btn-yes" onclick="richiediEAttivaPushNotifiche()">
+          <span class="btn-yes-main">SÌ, ATTIVA NOTIFICHE</span>
+          <span class="btn-yes-sub">Ricevi gli avvisi su questo dispositivo</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <script src="quiz_data.js?v=8300"></script>
-  <script src="app.js?v=8300"></script>
+  <script src="quiz_data.js?v=8500"></script>
+  <script src="app.js?v=8500"></script>
 </body>
 </html>
+
