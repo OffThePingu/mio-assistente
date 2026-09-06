@@ -1470,6 +1470,15 @@ def console_page():
 
 @app.route('/')
 def index_file():
+    fwd_host = request.headers.get('X-Forwarded-Host', '').lower()
+    req_host = request.host.lower()
+    full_host = f"{fwd_host} {req_host}"
+    
+    if 'console.' in full_host:
+        res = send_from_directory(BASE_DIR, 'console.html')
+        res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        return res
+        
     res = send_from_directory(BASE_DIR, 'index.html')
     res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     return res
