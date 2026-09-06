@@ -1378,7 +1378,95 @@ def api_stock_chart():
         print(f"Errore recupero quotazione Yahoo Finance per {ticker}:", e)
         return jsonify({'error': str(e)}), 500
 
+# --- SISTEMA NOTIFICHE WEBAPP CONSOLE ---
+
+NOTIFICATIONS_FILE = os.path.join(BASE_DIR, 'notifications.json')
+
+def leggi_notifiche_file():
+    if os.path.exists(NOTIFICATIONS_FILE):
+        try:
+            with open(NOTIFICATIONS_FILE, 'r', encoding='utf-8-sig') as f:
+                data = json.load(f)
+                return data.get('notifications', [])
+        except Exception as e:
+            print("Errore lettura notifications.json:", e)
+    return []
+
+def salva_notifiche_file(notifiche_list):
+    try:
+        with open(NOTIFICATIONS_FILE, 'w', encoding='utf-8') as f:
+            json.dump({'notifications': notifiche_list}, f, ensure_ascii=False, indent=2)
+        return True
+    except Exception as e:
+        print("Errore salvataggio notifications.json:", e)
+        return False
+
+@app.route('/api/notifications', methods=['GET'])
+def get_notifications():
+    notifiche = leggi_notifiche_file()
+    # Ordina per timestamp decrescente (le più recenti prima)
+    notifiche_attive = [n for n in notifiche if n.get('active', True)]
+    return jsonify({
+        'success': True,
+        'notifications': notifiche_attive,
+        'total': len(notifiche_attive)
+    })
+
+@app.route('/api/notifications', methods=['POST'])
+def create_notification():
+    import time
+    from datetime import datetime
+    try:
+        data = request.get_json() or {}
+        title = data.get('title', '').strip()
+        message = data.get('message', '').strip()
+        notif_type = data.get('type', 'banner')  # 'banner', 'push', 'urgent', 'info'
+        target = data.get('target', 'all')        # 'all', 'webapp', 'apk'
+
+        if not title and not message:
+            return jsonify({'success': False, 'error': 'Titolo o messaggio obbligatorio'}), 400
+
+        notifiche = leggi_notifiche_file()
+        now_ts = int(time.time())
+        now_str = datetime.now().strftime('%d/%m/%Y %H:%M:%S')
+
+        new_notif = {
+            'id': f"notif_{now_ts}_{len(notifiche) + 1}",
+            'title': title or 'Comunicazione Ufficiale',
+            'message': message,
+            'type': notif_type,
+            'target': target,
+            'timestamp': now_ts,
+            'date': now_str,
+            'active': True
+        }
+
+        notifiche.insert(0, new_notif)
+        salva_notifiche_file(notifiche)
+
+        return jsonify({'success': True, 'notification': new_notif})
+    except Exception as e:
+        print("Errore creazione notifica:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/notifications/<notif_id>', methods=['DELETE'])
+def delete_notification(notif_id):
+    try:
+        notifiche = leggi_notifiche_file()
+        aggiornate = [n for n in notifiche if n.get('id') != notif_id]
+        salva_notifiche_file(aggiornate)
+        return jsonify({'success': True, 'deleted_id': notif_id})
+    except Exception as e:
+        print("Errore eliminazione notifica:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 # --- FILE STATICI ---
+
+@app.route('/console')
+def console_page():
+    res = send_from_directory(BASE_DIR, 'console.html')
+    res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return res
 
 @app.route('/')
 def index_file():

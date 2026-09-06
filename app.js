@@ -730,6 +730,18 @@ function getSenderInitials(sender) {
   return clean.slice(0, 2).toUpperCase() || 'EM';
 }
 
+function formattaLinkNelTesto(text) {
+  if (!text) return '';
+  const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+  return text.replace(urlRegex, (match) => {
+    let url = match;
+    if (url.toLowerCase().startsWith('www.')) {
+      url = 'https://' + url;
+    }
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="email-clickable-link" onclick="event.stopPropagation()">${match}</a>`;
+  });
+}
+
 // Caricamento LIVE di Gmail
 async function caricaEmail(force = false) {
   const container = document.getElementById('emailContainer');
@@ -768,7 +780,7 @@ async function caricaEmail(force = false) {
           <span class="email-time">${em.date.split(' ').slice(1, 4).join(' ')}</span>
         </div>
         <div class="email-subject">${em.subject}</div>
-        <div class="email-snippet">${em.snippet}</div>
+        <div class="email-snippet">${formattaLinkNelTesto(em.snippet)}</div>
         <div class="email-full-body" id="body-${em.id}">Caricamento del testo del messaggio...</div>
       </div>
     `).join('');
@@ -793,7 +805,7 @@ async function toggleEmailDetail(el, msgId) {
         return;
       }
       const data = await res.json();
-      bodyEl.textContent = data.body || '(Testo non disponibile)';
+      bodyEl.innerHTML = formattaLinkNelTesto(data.body || '(Testo non disponibile)').replace(/\n/g, '<br>');
     } catch (e) {
       bodyEl.textContent = 'Errore nel recupero del testo del messaggio.';
     }
@@ -2867,16 +2879,116 @@ async function caricaNotiziaDelGiorno() {
   }
 }
 
+// ========================================================
+// RICEZIONE NOTIFICHE LIVE DALLA WEBAPP CONSOLE (WEB & APK)
+// ========================================================
+
+let ultimaNotificaVisualizzataId = null;
+
+async function controllaNotificheConsole() {
+  const banner = document.getElementById('appNotificationBanner');
+  if (!banner) return;
+
+  try {
+    const res = await fetch('/api/notifications?t=' + Date.now());
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (data.success && data.notifications && data.notifications.length > 0) {
+      // Prendi la notifica attiva più recente
+      const notif = data.notifications[0];
+      
+      // Controlla se è targetizzata per questo ambiente
+      const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;
+      if (notif.target === 'apk' && !isApk) {
+        // Notifica solo per APK, salta su browser desktop/mobile web
+        return;
+      }
+      if (notif.target === 'webapp' && isApk) {
+        // Notifica solo per web browser, salta su APK
+        return;
+      }
+
+      // Controlla se è già stata chiusa/letta dall'utente
+      const isDismissed = localStorage.getItem('snd_notif_dismissed_' + notif.id);
+      if (isDismissed) {
+        banner.style.display = 'none';
+        return;
+      }
+
+      const typeIcons = {
+        'banner': '📢',
+        'push': '🔔',
+        'urgent': '⚠️',
+        'info': 'ℹ️'
+      };
+
+      const icon = typeIcons[notif.type] || '📢';
+
+      banner.className = `console-live-banner banner-${notif.type || 'banner'}`;
+      banner.innerHTML = `
+        <div class="notif-banner-content">
+          <div class="notif-banner-icon">${icon}</div>
+          <div class="notif-banner-text-wrap">
+            <span class="notif-banner-tag">webApp CONSOLE • ${notif.date || 'Avviso'}</span>
+            <div class="notif-banner-title">${notif.title}</div>
+            <div class="notif-banner-msg">${formattaLinkNelTesto(notif.message)}</div>
+          </div>
+        </div>
+        <button class="notif-banner-close" onclick="chiudiNotificaLive('${notif.id}')" title="Chiudi notifica">✕</button>
+      `;
+      banner.style.display = 'flex';
+
+      // Se notifica nuova mai vista, invia notifica browser / APK
+      if (ultimaNotificaVisualizzataId !== notif.id) {
+        ultimaNotificaVisualizzataId = notif.id;
+        inviaNotificaBrowserSePermesso(notif);
+      }
+    } else {
+      banner.style.display = 'none';
+    }
+  } catch (err) {
+    // Silenzioso in caso di offline temporaneo
+  }
+}
+
+function chiudiNotificaLive(notifId) {
+  const banner = document.getElementById('appNotificationBanner');
+  if (banner) banner.style.display = 'none';
+  if (notifId) {
+    localStorage.setItem('snd_notif_dismissed_' + notifId, 'true');
+  }
+}
+
+function inviaNotificaBrowserSePermesso(notif) {
+  if (!("Notification" in window)) return;
+  if (Notification.permission === "granted") {
+    try {
+      new Notification(notif.title, {
+        body: notif.message,
+        icon: "console_logo.jpg"
+      });
+    } catch (e) {}
+  } else if (Notification.permission !== "denied") {
+    Notification.requestPermission();
+  }
+}
+
 // Auto-aggiornamento continuo delle Notizie di Attualità Live ogni 90 secondi
 setInterval(caricaNewsLive, 90000);
 
 // Auto-aggiornamento continuo della Notizia del Giorno ogni 5 minuti (300 secondi)
 setInterval(caricaNotiziaDelGiorno, 300000);
 
+// Polling automatico delle Notifiche Live della Console ogni 45 secondi
+setInterval(controllaNotificheConsole, 45000);
+
 // Avvio applicazione
 controllaStatoPin();
 caricaNotiziaDelGiorno();
+controllaNotificheConsole();
 avviaMenuQuiz();
 inizializzaHomeDashboard();
+
 
 

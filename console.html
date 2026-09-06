@@ -1,0 +1,276 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0f1d">
+  <title>webApp CONSOLE - Alberto Snidero</title>
+  <link rel="icon" type="image/jpeg" href="console_logo.jpg">
+  <link rel="apple-touch-icon" href="console_logo.jpg">
+  <link rel="stylesheet" href="console.css?v=1000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- SCHERMATA LOGIN DI SICUREZZA CONSOLE -->
+  <div id="consoleLockscreen" class="console-lockscreen">
+    <div class="lock-card">
+      <div class="lock-brand">
+        <img src="console_logo.jpg" alt="webApp CONSOLE" class="lock-logo">
+        <h2>webApp CONSOLE</h2>
+        <p>Centro di controllo e gestione notifiche</p>
+      </div>
+      
+      <div class="lock-input-wrap">
+        <label for="consolePinInput">Codice di Sicurezza Console</label>
+        <input type="password" id="consolePinInput" class="lock-pin-input" placeholder="••••" maxlength="8" autocomplete="off" autofocus>
+        <div id="consolePinError" class="lock-error" style="display:none;">Codice non valido. Riprova.</div>
+      </div>
+
+      <button class="console-primary-btn" onclick="sbloccaConsole()">
+        🔐 Accedi alla Console
+      </button>
+
+      <div class="lock-footer">
+        <span>console.albertosnidero.it • Sistema Riservato</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANNELLO PRINCIPALE CONSOLE -->
+  <div id="consoleApp" class="console-app" style="display:none;">
+    
+    <!-- HEADER CONSOLE -->
+    <header class="console-header">
+      <div class="header-left">
+        <img src="console_logo.jpg" alt="Logo" class="console-header-logo">
+        <div class="header-titles">
+          <div class="header-badge-row">
+            <h1 class="console-title">webApp CONSOLE</h1>
+            <span class="console-version-tag">v2.0 LIVE</span>
+          </div>
+          <p class="console-subtitle">Gestione notifiche, messaggi in tempo reale e monitoraggio</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="status-indicator-pill online" id="serverStatusPill">
+          <span class="status-dot"></span>
+          <span id="serverStatusText">Server Connesso</span>
+        </div>
+        <a href="/" class="console-outline-btn" title="Vai alla webApp principale" target="_blank">
+          🌐 Apri webApp
+        </a>
+        <button class="console-logout-btn" onclick="bloccaConsole()" title="Esci dalla console">
+          Esci
+        </button>
+      </div>
+    </header>
+
+    <!-- BARRA NAVIGAZIONE INTERNA CONSOLE -->
+    <nav class="console-nav-tabs">
+      <button class="cnav-btn active" id="cnav-compose" onclick="switchConsoleTab('compose')">
+        📢 Nuova Notifica
+      </button>
+      <button class="cnav-btn" id="cnav-history" onclick="switchConsoleTab('history')">
+        📋 Storico Notifiche (<span id="notifCountBadge">0</span>)
+      </button>
+      <button class="cnav-btn" id="cnav-system" onclick="switchConsoleTab('system')">
+        ⚙️ Parametri & Info APK
+      </button>
+    </nav>
+
+    <!-- CONTENUTI SCHEDE -->
+    <main class="console-main">
+
+      <!-- SCHEDA 1: COMPOSIZIONE & INVIO NOTIFICA -->
+      <section id="ctab-compose" class="console-tab-pane active">
+        <div class="compose-grid">
+          
+          <!-- COLONNA FORM DI INVIO -->
+          <div class="console-card">
+            <div class="card-header">
+              <div class="card-header-icon">🚀</div>
+              <div>
+                <h3>Componi Notifica in Tempo Reale</h3>
+                <p>Invia messaggi immediati a tutti i dispositivi connessi o solo all'app APK</p>
+              </div>
+            </div>
+
+            <form id="notifForm" onsubmit="inviaNuovaNotifica(event)" class="console-form">
+              
+              <!-- Titolo Notifica -->
+              <div class="form-group">
+                <label for="notifTitle">Titolo Notifica:</label>
+                <div class="input-with-icon">
+                  <span class="input-icon">📌</span>
+                  <input type="text" id="notifTitle" class="console-input" placeholder="Es: Aggiornamento Disponibile, Chiusura Mercati, Promemoria..." required oninput="aggiornaAnteprimaNotifica()">
+                </div>
+              </div>
+
+              <!-- Testo Notifica -->
+              <div class="form-group">
+                <label for="notifMessage">Messaggio / Contenuto Notifica:</label>
+                <textarea id="notifMessage" class="console-textarea" rows="4" placeholder="Scrivi il testo completo del messaggio o della notifica..." required oninput="aggiornaAnteprimaNotifica()"></textarea>
+              </div>
+
+              <!-- Parametri: Tipo e Destinazione -->
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="notifType">Tipologia Avviso:</label>
+                  <select id="notifType" class="console-select" onchange="aggiornaAnteprimaNotifica()">
+                    <option value="banner">📢 Banner In-App (Elegante)</option>
+                    <option value="push">🔔 Notifica Push / Sistema</option>
+                    <option value="urgent">⚠️ Avviso Urgente / Allerta</option>
+                    <option value="info">ℹ️ Informativa Generale</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="notifTarget">Dispositivi di Destinazione:</label>
+                  <select id="notifTarget" class="console-select" onchange="aggiornaAnteprimaNotifica()">
+                    <option value="all">👥 Tutti i Dispositivi (Web + APK)</option>
+                    <option value="apk">📱 Solo App APK Android</option>
+                    <option value="webapp">🌐 Solo Browser Web</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Preset Rapidi -->
+              <div class="quick-presets-wrap">
+                <span class="presets-label">Preset veloci:</span>
+                <div class="presets-chips">
+                  <button type="button" class="preset-chip" onclick="applicaPreset('manutenzione')">🛠️ Manutenzione Programmata</button>
+                  <button type="button" class="preset-chip" onclick="applicaPreset('mercati')">📈 Report Mercati Live</button>
+                  <button type="button" class="preset-chip" onclick="applicaPreset('quiz')">🎓 Nuova Sessione Quiz</button>
+                  <button type="button" class="preset-chip" onclick="applicaPreset('generale')">✨ Comunicazione Ufficiale</button>
+                </div>
+              </div>
+
+              <!-- Pulsante Invio -->
+              <div class="form-actions">
+                <button type="submit" id="btnSendNotif" class="console-submit-btn">
+                  <span>🚀 Invia Notifica a Tutti i Dispositivi</span>
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+          <!-- COLONNA ANTEPRIMA LIVE SMARTPHONE / WEBAPP -->
+          <div class="console-card preview-card">
+            <div class="card-header">
+              <div class="card-header-icon">📱</div>
+              <div>
+                <h3>Anteprima Dal Vivo (Mockup)</h3>
+                <p>Come apparirà la notifica sui dispositivi degli utenti</p>
+              </div>
+            </div>
+
+            <div class="phone-mockup">
+              <div class="phone-speaker"></div>
+              
+              <!-- Schermata interna mockup -->
+              <div class="phone-screen">
+                <div class="mockup-statusbar">
+                  <span>09:41</span>
+                  <span>5G 📶 100% 🔋</span>
+                </div>
+
+                <!-- NOTIFICA SISTEMA ANDROID / BANNER IN-APP -->
+                <div class="mockup-notification-box" id="mockupNotifBox">
+                  <div class="mockup-notif-header">
+                    <img src="console_logo.jpg" alt="App Logo" class="mockup-app-icon">
+                    <span class="mockup-app-name">webApp • Alberto Snidero</span>
+                    <span class="mockup-notif-time">Adesso</span>
+                  </div>
+                  <div class="mockup-notif-title" id="mockupTitle">Titolo Notifica</div>
+                  <div class="mockup-notif-body" id="mockupBody">Il messaggio della notifica apparirà qui in tempo reale...</div>
+                  <div class="mockup-notif-badge" id="mockupBadge">📢 Banner In-App • 👥 Tutti</div>
+                </div>
+
+                <div class="mockup-app-preview">
+                  <div class="mockup-app-header">
+                    <span class="mockup-logo-pill">SND webApp</span>
+                  </div>
+                  <div class="mockup-fake-card"></div>
+                  <div class="mockup-fake-card" style="opacity: 0.6;"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SCHEDA 2: STORICO NOTIFICHE -->
+      <section id="ctab-history" class="console-tab-pane">
+        <div class="console-card">
+          <div class="card-header-row">
+            <div class="card-header" style="margin-bottom:0;">
+              <div class="card-header-icon">📋</div>
+              <div>
+                <h3>Registro Notifiche Inviate</h3>
+                <p>Visualizza, gestisci o rimuovi le notifiche attive</p>
+              </div>
+            </div>
+            <button class="console-outline-btn" onclick="caricaStoricoNotifiche(true)" title="Ricarica elenco">
+              🔄 Aggiorna
+            </button>
+          </div>
+
+          <div id="notifHistoryList" class="notif-history-list" style="margin-top:20px;">
+            <div class="console-loading">Caricamento registro notifiche...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEDA 3: PARAMETRI & APK -->
+      <section id="ctab-system" class="console-tab-pane">
+        <div class="console-card">
+          <div class="card-header">
+            <div class="card-header-icon">⚙️</div>
+            <div>
+              <h3>Specifiche Integrazione APK & Web Push</h3>
+              <p>Parametri tecnici e configurazione canali di notifica</p>
+            </div>
+          </div>
+
+          <div class="system-info-grid">
+            <div class="sys-item">
+              <span class="sys-label">Dominio Console Ufficiale:</span>
+              <span class="sys-val mono">console.albertosnidero.it</span>
+            </div>
+            <div class="sys-item">
+              <span class="sys-label">Target Principale:</span>
+              <span class="sys-val">webApp PWA + App APK Android</span>
+            </div>
+            <div class="sys-item">
+              <span class="sys-label">Endpoint API Notifiche:</span>
+              <span class="sys-val mono">/api/notifications</span>
+            </div>
+            <div class="sys-item">
+              <span class="sys-label">Stato Servizio Web Push:</span>
+              <span class="sys-val" style="color:#10b981; font-weight:600;">🟢 Attivo & Sincronizzato</span>
+            </div>
+          </div>
+
+          <div style="margin-top:24px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.08);">
+            <h4 style="margin:0 0 8px 0; color:#f8fafc; font-size:0.95rem;">Test Notifica Locale</h4>
+            <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:14px;">Invia una notifica di test immediata al tuo browser attuale per verificare audio e permessi.</p>
+            <button class="console-outline-btn" onclick="testNotificaLocale()">
+              🔔 Esegui Test Notifica Locale
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="console.js?v=1000"></script>
+</body>
+</html>

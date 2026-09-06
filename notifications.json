@@ -1,0 +1,14 @@
+{
+  "notifications": [
+    {
+      "id": "notif_1788710795_1",
+      "title": "Benvenuto nella webApp CONSOLE",
+      "message": "Sistema di notifiche in tempo reale attivo e collegato sia a webApp che APK!",
+      "type": "push",
+      "target": "all",
+      "timestamp": 1788710795,
+      "date": "06/09/2026 18:06:35",
+      "active": true
+    }
+  ]
+}
