@@ -2861,16 +2861,27 @@ function mostraNotificaTemporanea(msg) {
   }, 3500);
 }
 
+let currentTopDayNews = "";
+let currentTopDayNewsSource = "ANSA.it";
+
 async function caricaNotiziaDelGiorno() {
-  const el = document.getElementById('lockscreenNewsText');
-  if (!el) return;
+  const homeEl = document.getElementById('homeTopDayNewsText');
+  const lockEl = document.getElementById('lockscreenNewsText');
+  const dateEl = document.getElementById('topDayNewsDate');
+  const sourceEl = document.getElementById('topDayNewsSource');
 
   try {
     const res = await fetch('/api/news/top-day?t=' + Date.now());
     if (res.ok) {
       const data = await res.json();
       if (data.title) {
-        el.textContent = data.title;
+        currentTopDayNews = data.title;
+        currentTopDayNewsSource = data.source || 'ANSA.it';
+
+        if (homeEl) homeEl.textContent = data.title;
+        if (lockEl) lockEl.textContent = data.title;
+        if (dateEl) dateEl.textContent = data.date || 'Oggi';
+        if (sourceEl) sourceEl.textContent = data.source || 'ANSA.it';
         return;
       }
     }
@@ -2878,10 +2889,26 @@ async function caricaNotiziaDelGiorno() {
     console.error("Errore caricamento notizia del giorno:", err);
   }
 
-  if (el.textContent.includes('Caricamento') || !el.textContent.trim()) {
-    el.textContent = "Governo e Mercati: monitoraggio su riforme economiche, spread e stabilità finanziaria.";
+  const fallback = "Governo e Mercati: monitoraggio su riforme economiche, spread e stabilità finanziaria.";
+  if (homeEl && (homeEl.textContent.includes('Caricamento') || !homeEl.textContent.trim())) {
+    homeEl.textContent = fallback;
   }
+  if (lockEl) lockEl.textContent = fallback;
 }
+
+function chiediApprofondimentoNotiziaDelGiorno() {
+  const headline = currentTopDayNews || (document.getElementById('homeTopDayNewsText')?.textContent) || '';
+  if (!headline || headline.includes('Caricamento')) return;
+
+  const tabChat = document.querySelector('[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+
+  const prompt = `Fornisci un commento e un'analisi approfondita sulla Notizia del Giorno di oggi (${currentTopDayNewsSource}):\n\n"${headline}"\n\nQuali sono i principali risvolti, i contesti chiave e le implicazioni?`;
+  setTimeout(() => {
+    handleUserSend(prompt);
+  }, 150);
+}
+
 
 // ========================================================
 // RICEZIONE NOTIFICHE LIVE DALLA WEBAPP CONSOLE (WEB & APK)
@@ -2978,14 +3005,12 @@ function inviaNotificaBrowserSePermesso(notif) {
   }
 }
 
-// Auto-aggiornamento continuo delle Notizie di Attualità Live ogni 90 secondi
-setInterval(caricaNewsLive, 90000);
-
-// Auto-aggiornamento continuo della Notizia del Giorno ogni 5 minuti (300 secondi)
+// Controllo periodico cambio data della Notizia del Giorno ogni 5 minuti (300 secondi)
 setInterval(caricaNotiziaDelGiorno, 300000);
 
 // Polling automatico delle Notifiche Live della Console ogni 45 secondi
 setInterval(controllaNotificheConsole, 45000);
+
 
 // ========================================================
 // GESTIONE POPUP E ISCRIZIONE WEB PUSH W3C (VAPID)

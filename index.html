@@ -20,7 +20,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=8500">
+  <link rel="stylesheet" href="style.css?v=8600">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -69,6 +69,12 @@
               <button class="pin-submit-arrow" onclick="inviaStep1Pin()" aria-label="Continua">➔</button>
             </div>
             <div id="pinError" class="pin-error-msg">Il PIN che hai inserito non è corretto. Se si deve accedere a dei file con un codice cliccare su: "Altri metodi di accesso" e su "Ho un codice".</div>
+
+            <!-- Notizia del Giorno sul Lockscreen -->
+            <div class="lockscreen-news-pill" id="lockscreenNewsBox">
+              <span class="ls-news-badge">📰 NOTIZIA DI OGGI:</span>
+              <span class="ls-news-text" id="lockscreenNewsText">Caricamento...</span>
+            </div>
 
             <!-- Menu a tendina Altri Metodi di Accesso (Passkey e Codice) -->
             <div class="alt-auth-dropdown-wrapper">
@@ -308,15 +314,26 @@
           </div>
         </div>
 
-        <!-- Banner Verde con Notizie Live (Ticker) -->
-        <div class="news-ticker-green">
-          <div class="news-ticker-badge">News</div>
-          <div class="news-ticker-viewport">
-            <div class="news-ticker-track" id="newsTickerTrack">
-              <span class="news-ticker-item">Caricamento ultime notizie di cronaca ed economia...</span>
+        <!-- Sezione Notizia del Giorno (Fissa & Curata per tutta la giornata odierna) -->
+        <div class="top-day-news-card" onclick="chiediApprofondimentoNotiziaDelGiorno()" title="Clicca per chiedere un'analisi a SND BOT">
+          <div class="top-day-news-header">
+            <div class="top-day-news-badge">
+              <span class="tdn-icon">📰</span>
+              <span class="tdn-label">NOTIZIA DEL GIORNO</span>
+              <span class="tdn-dot">•</span>
+              <span class="tdn-date" id="topDayNewsDate">Oggi</span>
             </div>
+            <span class="tdn-source-tag" id="topDayNewsSource">ANSA.it</span>
+          </div>
+          <div class="top-day-news-body">
+            <p class="top-day-news-headline" id="homeTopDayNewsText">Caricamento della notizia più importante di oggi...</p>
+          </div>
+          <div class="top-day-news-footer">
+            <span class="tdn-action-hint">💬 Clicca per commento e analisi di SND BOT</span>
+            <span class="tdn-action-arrow">➔</span>
           </div>
         </div>
+
 
       </div>
     </section>
@@ -1221,8 +1238,9 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=8500"></script>
-  <script src="app.js?v=8500"></script>
+  <script src="quiz_data.js?v=8600"></script>
+  <script src="app.js?v=8600"></script>
 </body>
 </html>
+
 
