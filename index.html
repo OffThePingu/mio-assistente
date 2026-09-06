@@ -20,7 +20,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=8700">
+  <link rel="stylesheet" href="style.css?v=8800">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@
         <div class="lockscreen-left-brand">
           <img src="logo_x.png?v=5400" alt="Logo X" class="lockscreen-x-img">
           <div class="header-brand-box">
-            <div class="brand-webapp-title">MioAssistente</div>
+            <div class="brand-webapp-title">webApp</div>
             <div class="brand-underline-bar"></div>
             <div class="brand-author-name">Alberto Snidero</div>
           </div>
@@ -198,7 +198,7 @@
         <div class="header-left-brand">
           <img src="logo_x.png?v=5400" alt="Logo X" class="header-x-img">
           <div class="header-titles">
-            <div class="brand-webapp-header">MioAssistente</div>
+            <div class="brand-webapp-header">webApp</div>
             <div class="brand-underline-header"></div>
             <div class="brand-author-header">Alberto Snidero</div>
           </div>
@@ -815,7 +815,7 @@
           <div id="passkeyRestrictedWrapper" class="passkey-restricted-box">
             <div class="restricted-overlay-badge">
               <div class="restricted-badge-content">
-                <span>Accesso non autorizzato per questo profilo.</span>
+                <span>Non sei autorizzato ad accedere a questo servizio.</span>
               </div>
             </div>
 
@@ -841,6 +841,44 @@
                   Registra nuova Passkey
                 </button>
                 <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#93c5fd; margin-top:2px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sezione Gestione Notifiche Push -->
+          <div id="pushRestrictedWrapper" class="passkey-restricted-box" style="margin-top:16px;">
+            <div class="restricted-overlay-badge">
+              <div class="restricted-badge-content">
+                <span>Non sei autorizzato ad accedere a questo servizio.</span>
+              </div>
+            </div>
+
+            <div class="info-card-box">
+              <div class="info-card-header">
+                <div class="info-icon" style="background:rgba(59, 130, 246, 0.15); border-color:rgba(59, 130, 246, 0.3);">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3b82f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Notifiche Push & Notizia del Giorno</h4>
+                  <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                    Configura la ricezione degli avvisi in tempo reale e della notizia del giorno direttamente su questo dispositivo.
+                  </p>
+                </div>
+              </div>
+
+              <div style="margin-top:16px; display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                  <button id="btnInfoTogglePush" class="action-btn" onclick="togglePushDaInfo()" style="max-width:260px;">
+                    Attiva Notifiche Push
+                  </button>
+                  <button id="btnInfoTestPush" class="preview-btn" onclick="testNotificaPushDaInfo()" style="display:none; padding:10px 16px;">
+                    🔔 Invia notifica di test
+                  </button>
+                </div>
+                <div id="infoPushStatus" style="font-size:0.8rem; color:#93c5fd;">Stato notifiche: Controllo in corso...</div>
               </div>
             </div>
           </div>
@@ -996,8 +1034,9 @@
               </div>
             </div>
 
-            <div style="margin-top:16px; padding:12px 14px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:10px; font-size:0.8rem; color:#94a3b8; line-height:1.4;">
-              🔒 Non avendo l'accesso completo al sito alcuni contenuti non sono disponibili.
+            <div style="margin-top:16px; padding:12px 14px; background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.25); border-radius:10px; font-size:0.82rem; color:#fca5a5; line-height:1.45; display:flex; align-items:center; gap:8px;">
+              <span style="font-size:1.1rem;">🔒</span>
+              <span><strong>Accesso limitato:</strong> Non sei autorizzato ad accedere a questo servizio.</span>
             </div>
           </div>
         </div>
@@ -1224,8 +1263,8 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=8700"></script>
-  <script src="app.js?v=8700"></script>
+  <script src="quiz_data.js?v=8800"></script>
+  <script src="app.js?v=8800"></script>
 </body>
 </html>
 

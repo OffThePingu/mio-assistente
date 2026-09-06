@@ -1382,35 +1382,43 @@ def api_stock_chart():
 
 NOTIFICATIONS_FILE = os.path.join(BASE_DIR, 'notifications.json')
 VAPID_FILE = os.path.join(BASE_DIR, 'vapid_keys.json')
+VAPID_PEM_FILE = os.path.join(BASE_DIR, 'vapid_private.pem')
 PUSH_SUBS_FILE = os.path.join(BASE_DIR, 'push_subscriptions.json')
 
 def get_or_create_vapid_keys():
     """Recupera o genera le chiavi VAPID per il Web Push standard W3C."""
-    if os.path.exists(VAPID_FILE):
+    if os.path.exists(VAPID_FILE) and os.path.exists(VAPID_PEM_FILE):
         try:
             with open(VAPID_FILE, 'r', encoding='utf-8') as f:
                 keys = json.load(f)
-                if keys.get('public_key') and keys.get('private_key'):
-                    return keys
+                if keys.get('public_key'):
+                    return {
+                        'public_key': keys['public_key'],
+                        'private_key_path': VAPID_PEM_FILE
+                    }
         except Exception as e:
             print("Errore lettura vapid_keys.json:", e)
     
     try:
         from py_vapid import Vapid
+        from py_vapid.utils import b64urlencode
         from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-        import base64
         
         v = Vapid()
         v.generate_keys()
+        v.save_key(VAPID_PEM_FILE)
+        
         raw_pub = v.public_key.public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)
-        b64_pub = base64.urlsafe_b64encode(raw_pub).decode('utf-8').rstrip('=')
-        priv_pem = v.private_pem().decode('utf-8')
+        b64_pub = b64urlencode(raw_pub)
+        if isinstance(b64_pub, bytes):
+            b64_pub = b64_pub.decode('utf-8')
+            
         keys = {
             'public_key': b64_pub,
-            'private_key': priv_pem
+            'private_key_path': VAPID_PEM_FILE
         }
         with open(VAPID_FILE, 'w', encoding='utf-8') as f:
-            json.dump(keys, f, indent=2)
+            json.dump({'public_key': b64_pub}, f, indent=2)
         print("VAPID Keys create con successo per Web Push.")
         return keys
     except Exception as e:
@@ -1445,7 +1453,7 @@ def invia_web_push(title, body, url='/', icon='/console_logo.jpg', target='all',
         return {'sent': 0, 'failed': 0, 'total': 0, 'error': 'pywebpush non disponibile'}
 
     vapid_data = get_or_create_vapid_keys()
-    if not vapid_data:
+    if not vapid_data or not vapid_data.get('private_key_path'):
         return {'sent': 0, 'failed': 0, 'total': 0, 'error': 'Chiavi VAPID non disponibili'}
 
     subs = leggi_subscriptions()
@@ -1488,7 +1496,7 @@ def invia_web_push(title, body, url='/', icon='/console_logo.jpg', target='all',
             webpush(
                 subscription_info=sub_info,
                 data=payload,
-                vapid_private_key=vapid_data['private_key'],
+                vapid_private_key=vapid_data['private_key_path'],
                 vapid_claims={'sub': 'mailto:alberto.snidero@gmail.com'},
                 ttl=86400
             )
@@ -1574,6 +1582,27 @@ def api_push_subscribe():
         })
     except Exception as e:
         print("Errore in api_push_subscribe:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@app.route('/api/push/unsubscribe', methods=['POST'])
+def api_push_unsubscribe():
+    try:
+        data = request.get_json(force=True) or {}
+        endpoint = data.get('endpoint')
+        if not endpoint:
+            return jsonify({'success': False, 'error': 'Endpoint non specificato'}), 400
+
+        subs = leggi_subscriptions()
+        filtered = [s for s in subs if s.get('endpoint') != endpoint]
+        salva_subscriptions(filtered)
+        return jsonify({
+            'success': True,
+            'message': 'Dispositivo rimosso con successo dalle Notifiche Push',
+            'total': len(filtered)
+        })
+    except Exception as e:
+        print("Errore in api_push_unsubscribe:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
 
 

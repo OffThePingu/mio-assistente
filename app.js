@@ -93,11 +93,13 @@ function sbloccaAppConSuccesso() {
   const infoAdmin = document.getElementById('infoAdminSections');
   const infoGuest = document.getElementById('infoGuestSection');
   const passkeyRestricted = document.getElementById('passkeyRestrictedWrapper');
+  const pushRestricted = document.getElementById('pushRestrictedWrapper');
   const infoTitle = document.getElementById('infoSectionTitle');
   const infoDesc = document.getElementById('infoSectionDesc');
   if (infoAdmin) infoAdmin.style.display = 'block';
   if (infoGuest) infoGuest.style.display = 'none';
   if (passkeyRestricted) passkeyRestricted.classList.remove('restricted');
+  if (pushRestricted) pushRestricted.classList.remove('restricted');
   if (infoTitle) infoTitle.textContent = "Specifiche di sistema e sicurezza";
   if (infoDesc) infoDesc.textContent = "Parametri applicativi e configurazione autenticazione biometrica FIDO2";
 
@@ -150,11 +152,15 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
   // Configura Scheda Info: Censura TUTTO ciò che è admin e mostra SOLO info ospite
   const infoAdmin = document.getElementById('infoAdminSections');
   const infoGuest = document.getElementById('infoGuestSection');
+  const passkeyRestricted = document.getElementById('passkeyRestrictedWrapper');
+  const pushRestricted = document.getElementById('pushRestrictedWrapper');
   const guestCodeVal = document.getElementById('infoGuestCodeVal');
   const infoTitle = document.getElementById('infoSectionTitle');
   const infoDesc = document.getElementById('infoSectionDesc');
   if (infoAdmin) infoAdmin.style.display = 'none';
   if (infoGuest) infoGuest.style.display = 'block';
+  if (passkeyRestricted) passkeyRestricted.classList.add('restricted');
+  if (pushRestricted) pushRestricted.classList.add('restricted');
   if (guestCodeVal) guestCodeVal.textContent = code.toUpperCase();
   if (infoTitle) infoTitle.textContent = "Informazioni di Accesso e Sicurezza";
   if (infoDesc) infoDesc.textContent = "Dettagli sulla sessione cartella condivisa autorizzata";
@@ -2736,6 +2742,7 @@ function vaiAInfo() {
   if (tabInfo) tabInfo.classList.add('active');
   if (!isGuestMode) {
     aggiornaStatoInfoPasskey();
+    aggiornaStatoPushInInfo();
     inizializzaInfoWidgetSelects();
   }
   aggiornaStatoBottomBar('info');
@@ -3031,12 +3038,27 @@ function urlB64ToUint8Array(base64String) {
   return outputArray;
 }
 
+async function registraServiceWorkerSeMancante() {
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (!reg) {
+        await navigator.serviceWorker.register('/sw.js');
+      }
+      return await navigator.serviceWorker.ready;
+    } catch (e) {
+      console.warn("Registrazione SW:", e);
+    }
+  }
+  return null;
+}
+
 function mostraModalPushSeNecessario() {
   // MAI per utenti ospiti con codice cartella
   if (isGuestMode || currentGuestCode) return;
 
   // Se notifiche non supportate dal browser, esci
-  if (!('Notification' in window) || !('serviceWorker' in navigator)) return;
+  if (!('Notification' in window)) return;
 
   // Se l'utente ha già concesso il permesso, sincronizza in background e non mostrare il popup
   if (Notification.permission === 'granted') {
@@ -3062,27 +3084,35 @@ function chiudiModalPush() {
   localStorage.setItem('snd_push_modal_dismissed', 'true');
 }
 
-async function richiediEAttivaPushNotifiche() {
+async function richiediEAttivaPushNotifiche(fromInfo = false) {
   const btn = document.getElementById('btnAttivaPush');
-  if (btn) {
+  const btnInfo = document.getElementById('btnInfoTogglePush');
+  
+  if (btn && !fromInfo) {
     btn.innerHTML = `
       <span class="btn-yes-main">ATTIVAZIONE IN CORSO... ⏳</span>
       <span class="btn-yes-sub">Configurazione notifiche push W3C</span>
     `;
     btn.disabled = true;
   }
+  if (btnInfo) {
+    btnInfo.textContent = "Attivazione in corso...";
+    btnInfo.disabled = true;
+  }
 
   try {
     const permission = await Notification.requestPermission();
     if (permission === 'granted') {
-      // Registra Service Worker e sottoscrivi
-      const reg = await navigator.serviceWorker.ready;
-      
+      let reg = await registraServiceWorkerSeMancante();
+      if (!reg && 'serviceWorker' in navigator) {
+        reg = await navigator.serviceWorker.ready;
+      }
+
       // Recupera chiave pubblica VAPID dal server
       const vapidRes = await fetch('/api/push/vapid-public-key');
       if (vapidRes.ok) {
         const vapidData = await vapidRes.json();
-        if (vapidData.success && vapidData.publicKey) {
+        if (vapidData.success && vapidData.publicKey && reg && reg.pushManager) {
           const appServerKey = urlB64ToUint8Array(vapidData.publicKey);
           
           let sub = await reg.pushManager.getSubscription();
@@ -3105,32 +3135,178 @@ async function richiediEAttivaPushNotifiche() {
         }
       }
 
+      localStorage.removeItem('snd_push_modal_dismissed');
+      localStorage.setItem('snd_push_enabled', 'true');
+
       if (btn) {
         btn.innerHTML = `
           <span class="btn-yes-main">NOTIFICHE ATTIVATE! 🎉</span>
           <span class="btn-yes-sub">Riceverai gli avvisi anche ad app chiusa</span>
         `;
       }
-      localStorage.setItem('snd_push_modal_dismissed', 'true');
 
-      // Invia notifica di benvenuto
+      // Notifica di benvenuto
       try {
-        new Notification("MioAssistente - Alberto Snidero", {
-          body: "Notifiche push attivate con successo! Riceverai gli aggiornamenti e la Notizia del Giorno.",
-          icon: "console_logo.jpg"
-        });
+        if (reg && reg.showNotification) {
+          reg.showNotification("webApp • Alberto Snidero", {
+            body: "Notifiche push attivate con successo! Riceverai gli aggiornamenti e la Notizia del Giorno.",
+            icon: "/console_logo.jpg",
+            badge: "/console_logo.jpg"
+          });
+        } else {
+          new Notification("webApp • Alberto Snidero", {
+            body: "Notifiche push attivate con successo! Riceverai gli aggiornamenti e la Notizia del Giorno.",
+            icon: "console_logo.jpg"
+          });
+        }
       } catch (e) {}
 
-      setTimeout(() => {
-        chiudiModalPush();
-      }, 1400);
+      if (!fromInfo) {
+        setTimeout(() => {
+          chiudiModalPush();
+        }, 1400);
+      } else {
+        mostraNotificaTemporanea("Notifiche push attivate con successo!");
+      }
 
+    } else if (permission === 'denied') {
+      if (!fromInfo) chiudiModalPush();
+      else mostraNotificaTemporanea("Permesso notifiche negato nelle impostazioni.");
     } else {
-      chiudiModalPush();
+      if (!fromInfo) chiudiModalPush();
     }
   } catch (err) {
     console.error("Errore attivazione push:", err);
-    chiudiModalPush();
+    if (!fromInfo) chiudiModalPush();
+    else mostraNotificaTemporanea("Errore durante l'attivazione: " + err.message);
+  } finally {
+    if (btn) btn.disabled = false;
+    if (btnInfo) btnInfo.disabled = false;
+    aggiornaStatoPushInInfo();
+  }
+}
+
+async function aggiornaStatoPushInInfo() {
+  const btnToggle = document.getElementById('btnInfoTogglePush');
+  const btnTest = document.getElementById('btnInfoTestPush');
+  const statusEl = document.getElementById('infoPushStatus');
+  if (!btnToggle || !statusEl) return;
+
+  if (!('Notification' in window)) {
+    btnToggle.style.display = 'none';
+    if (btnTest) btnTest.style.display = 'none';
+    statusEl.innerHTML = '⚠️ <span style="color:#f87171;">Le Notifiche Push non sono supportate da questo browser o dispositivo.</span>';
+    return;
+  }
+
+  btnToggle.style.display = 'inline-block';
+
+  if (Notification.permission === 'granted') {
+    let hasSub = false;
+    if ('serviceWorker' in navigator) {
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.pushManager) {
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) hasSub = true;
+        }
+      } catch (e) {}
+    }
+
+    btnToggle.textContent = "Disattiva Notifiche Push";
+    btnToggle.className = "preview-btn";
+    btnToggle.style.borderColor = "#ef4444";
+    btnToggle.style.color = "#fca5a5";
+    if (btnTest) btnTest.style.display = 'inline-flex';
+    statusEl.innerHTML = '🟢 <span style="color:#4ade80;">Notifiche attive su questo dispositivo. Riceverai gli avvisi live e la Notizia del Giorno.</span>';
+  } else if (Notification.permission === 'denied') {
+    btnToggle.textContent = "Notifiche Bloccate nel Browser";
+    btnToggle.className = "preview-btn";
+    btnToggle.disabled = true;
+    if (btnTest) btnTest.style.display = 'none';
+    statusEl.innerHTML = '🔴 <span style="color:#f87171;">Notifiche bloccate nelle autorizzazioni. Abilita i permessi nelle impostazioni del browser/app per riceverle.</span>';
+  } else {
+    btnToggle.textContent = "Attiva Notifiche Push";
+    btnToggle.className = "action-btn";
+    btnToggle.disabled = false;
+    btnToggle.style.borderColor = "";
+    btnToggle.style.color = "";
+    if (btnTest) btnTest.style.display = 'none';
+    statusEl.innerHTML = '⚪ <span style="color:#94a3b8;">Notifiche non attive. Clicca per abilitare la ricezione degli avvisi su questo dispositivo.</span>';
+  }
+}
+
+async function togglePushDaInfo() {
+  if (!('Notification' in window)) return;
+
+  if (Notification.permission === 'granted') {
+    // Disattiva
+    const btnToggle = document.getElementById('btnInfoTogglePush');
+    if (btnToggle) {
+      btnToggle.textContent = "Disattivazione in corso...";
+      btnToggle.disabled = true;
+    }
+
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.pushManager) {
+          const sub = await reg.pushManager.getSubscription();
+          if (sub) {
+            const endpoint = sub.endpoint;
+            await sub.unsubscribe();
+            await fetch('/api/push/unsubscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ endpoint: endpoint })
+            });
+          }
+        }
+      }
+      localStorage.removeItem('snd_push_enabled');
+      mostraNotificaTemporanea("Notifiche push disattivate su questo dispositivo.");
+    } catch (e) {
+      console.error("Errore disattivazione push:", e);
+      mostraNotificaTemporanea("Errore durante la disattivazione.");
+    } finally {
+      if (btnToggle) btnToggle.disabled = false;
+      aggiornaStatoPushInInfo();
+    }
+  } else {
+    // Attiva
+    await richiediEAttivaPushNotifiche(true);
+  }
+}
+
+async function testNotificaPushDaInfo() {
+  if (Notification.permission !== 'granted') {
+    mostraNotificaTemporanea("Attiva prima le notifiche push per testare.");
+    return;
+  }
+
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg && reg.showNotification) {
+        await reg.showNotification("webApp • Alberto Snidero", {
+          body: "🔔 Test di notifica riuscito! La ricezione push è perfettamente attiva.",
+          icon: "/console_logo.jpg",
+          badge: "/console_logo.jpg",
+          vibrate: [200, 100, 200],
+          data: { url: "/" }
+        });
+        mostraNotificaTemporanea("Notifica di test inviata con successo!");
+        return;
+      }
+    }
+    new Notification("webApp • Alberto Snidero", {
+      body: "🔔 Test di notifica riuscito! La ricezione push è perfettamente attiva.",
+      icon: "console_logo.jpg"
+    });
+    mostraNotificaTemporanea("Notifica di test inviata con successo!");
+  } catch (e) {
+    console.error("Errore notifica test:", e);
+    mostraNotificaTemporanea("Impossibile mostrare notifica di test: " + e.message);
   }
 }
 
