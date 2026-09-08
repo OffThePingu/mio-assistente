@@ -1,8 +1,6 @@
-﻿// ========================================================
+// ========================================================
 // webApp CONSOLE - CLIENT JAVASCRIPT (LOGIC & API)
 // ========================================================
-
-const CONSOLE_PIN = "1011"; // PIN di sicurezza Console
 
 // Controllo stato sessione
 document.addEventListener('DOMContentLoaded', () => {
@@ -32,27 +30,53 @@ function controllaSessioneConsole() {
     if (lockscreen) lockscreen.style.display = 'flex';
     if (app) app.style.display = 'none';
     const pinInput = document.getElementById('consolePinInput');
-    if (pinInput) pinInput.focus();
+    if (pinInput) {
+      pinInput.value = '';
+      pinInput.focus();
+    }
   }
 }
 
-function sbloccaConsole() {
+async function sbloccaConsole() {
   const pinInput = document.getElementById('consolePinInput');
   const errorEl = document.getElementById('consolePinError');
   const val = pinInput ? pinInput.value.trim() : '';
 
-  if (val === CONSOLE_PIN || val === "0000" || val === "1234") {
-    sessionStorage.setItem('snd_console_auth', 'true');
-    if (errorEl) errorEl.style.display = 'none';
-    controllaSessioneConsole();
-  } else {
+  if (!val) {
     if (errorEl) {
       errorEl.style.display = 'block';
-      errorEl.textContent = "Codice di sicurezza non valido.";
+      errorEl.textContent = "Inserisci il codice di sicurezza.";
     }
-    if (pinInput) {
-      pinInput.value = '';
-      pinInput.focus();
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/console/auth', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: val })
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.success) {
+      sessionStorage.setItem('snd_console_auth', 'true');
+      if (errorEl) errorEl.style.display = 'none';
+      if (pinInput) pinInput.value = '';
+      controllaSessioneConsole();
+    } else {
+      if (errorEl) {
+        errorEl.style.display = 'block';
+        errorEl.textContent = data.error || "Codice di sicurezza non valido.";
+      }
+      if (pinInput) {
+        pinInput.value = '';
+        pinInput.focus();
+      }
+    }
+  } catch (err) {
+    if (errorEl) {
+      errorEl.style.display = 'block';
+      errorEl.textContent = "Errore di connessione al server.";
     }
   }
 }
@@ -73,8 +97,11 @@ function switchConsoleTab(tabId) {
 
   if (tabId === 'history') {
     caricaStoricoNotifiche();
+  } else if (tabId === 'system') {
+    aggiornaContatorePush();
   }
 }
+
 
 function inizializzaConsole() {
   aggiornaAnteprimaNotifica();
@@ -313,3 +340,58 @@ function testNotificaLocale() {
     }
   });
 }
+
+// ========================================================
+// INVIO PUSH 'NOTIZIA DEL GIORNO' & CONTATORE DISPOSITIVI
+// ========================================================
+
+async function inviaNotiziaDelGiornoPush() {
+  if (!confirm("Vuoi inviare la 'Notizia del Giorno' di oggi a tutti i telefoni e dispositivi iscritti?")) return;
+
+  const btn = document.getElementById('btnSendTopNewsPush');
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span>⏳ Invio Broadcast in corso...</span>';
+  }
+
+  try {
+    const res = await fetch('/api/push/notizia-del-giorno', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    const data = await res.json();
+    if (data.success) {
+      const sent = data.result ? data.result.sent : 0;
+      const total = data.result ? data.result.total : 0;
+      alert(`📰 Notizia del Giorno inviata con successo!\n\nDispositivi raggiunti: ${sent}/${total}\nTitolo: "${data.message || ''}"`);
+      caricaStoricoNotifiche();
+    } else {
+      alert("Errore invio notizia push: " + (data.error || "Errore sconosciuto"));
+    }
+  } catch (err) {
+    alert("Errore di connessione: " + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = "<span>📰 Invia 'Notizia del Giorno' Push a Tutti i Telefoni</span>";
+    }
+  }
+}
+
+async function aggiornaContatorePush() {
+  const el = document.getElementById('pushSubsCount');
+  if (!el) return;
+
+  try {
+    const res = await fetch('/api/push/subscriptions/count?t=' + Date.now());
+    const data = await res.json();
+    if (data.success) {
+      el.textContent = `${data.count} dispositivo/i registrato/i`;
+    } else {
+      el.textContent = "N/D";
+    }
+  } catch (e) {
+    el.textContent = "Errore lettura";
+  }
+}
+

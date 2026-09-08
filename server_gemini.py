@@ -70,6 +70,7 @@ def salva_registro_upload(data):
 # Configurazione Sicurezza 2FA (PIN + TOTP Authenticator)
 AUTH_PIN = os.environ.get('AUTH_PIN', '7207').strip()
 TOTP_SECRET = os.environ.get('TOTP_SECRET', 'YREQL6LKVDTJ5QCBACSS6CEC7WGGNTEU').strip()
+CONSOLE_PIN = os.environ.get('CONSOLE_PIN', '34971').strip()
 
 PORT = int(os.environ.get('PORT', 5500))
 
@@ -344,17 +345,36 @@ def ottieni_corpo_email(msg_id):
         detail = service.users().messages().get(userId='me', id=msg_id, format='full').execute()
         payload = detail.get('payload', {})
         
-        def extract_text(part):
+        import re
+
+        def extract_plain(part):
             text = ""
             if part.get('mimeType') == 'text/plain' and 'data' in part.get('body', {}):
                 text += base64.urlsafe_b64decode(part['body']['data']).decode('utf-8', errors='ignore')
             elif 'parts' in part:
                 for p in part['parts']:
-                    text += extract_text(p)
+                    text += extract_plain(p)
+            return text
+
+        def extract_html(part):
+            text = ""
+            if part.get('mimeType') == 'text/html' and 'data' in part.get('body', {}):
+                raw_html = base64.urlsafe_b64decode(part['body']['data']).decode('utf-8', errors='ignore')
+                clean_html = re.sub(r'<a\s+(?:[^>]*?\s+)?href="([^"]*)"[^>]*>(.*?)</a>', r'\2 (\1)', raw_html, flags=re.IGNORECASE)
+                clean_text = re.sub(r'<br\s*/?>', '\n', clean_html, flags=re.IGNORECASE)
+                clean_text = re.sub(r'</p>', '\n', clean_text, flags=re.IGNORECASE)
+                clean_text = re.sub(r'<[^>]+>', ' ', clean_text)
+                text += clean_text
+            elif 'parts' in part:
+                for p in part['parts']:
+                    text += extract_html(p)
             return text
         
-        body = extract_text(payload)
-        return body.strip() if body else detail.get('snippet', '')
+        body = extract_plain(payload)
+        if not body.strip():
+            body = extract_html(payload)
+            
+        return body.strip() if body.strip() else detail.get('snippet', '')
     except Exception as e:
         return f"Errore: {e}"
 
@@ -604,6 +624,17 @@ def api_verify_step2():
         if verify_totp_code(TOTP_SECRET, totp):
             return jsonify({'success': True})
         return jsonify({'success': False, 'error': 'Codice Authenticator errato o scaduto'}), 401
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+
+@app.route('/api/console/auth', methods=['POST'])
+def api_console_auth():
+    try:
+        data = request.get_json(force=True) or {}
+        pin = str(data.get('pin', '')).strip()
+        if pin == CONSOLE_PIN:
+            return jsonify({'success': True, 'message': 'Accesso autorizzato alla Console'})
+        return jsonify({'success': False, 'error': 'Codice di sicurezza non valido.'}), 401
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 400
 
@@ -1237,6 +1268,102 @@ def api_news_top_day():
         'updated_at': datetime.now().strftime("%H:%M")
     })
 
+@app.route('/api/news/plus', methods=['GET'])
+def api_news_plus():
+    try:
+        today_str = datetime.now().strftime("%d/%m/%Y")
+        top_news = leggi_top_news_file()
+        if not top_news or not top_news.get('title'):
+            top_news = _CACHE_TOP_DAY_NEWS
+
+        feeds = [
+            ("https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", "ANSA", "straordinaria"),
+            ("https://www.ansa.it/sito/ansait_rss.xml", "ANSA", "italia"),
+            ("https://www.ilsole24ore.com/rss/economia.xml", "Il Sole 24 Ore", "economia"),
+            ("https://www.ilsole24ore.com/rss/finanza.xml", "Il Sole 24 Ore", "economia"),
+            ("https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", "ANSA", "mondo"),
+            ("https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "ANSA", "italia"),
+        ]
+
+        breaking_list = []
+        news_by_category = {
+            'economia': [],
+            'italia': [],
+            'mondo': []
+        }
+        seen_titles = set()
+
+        import xml.etree.ElementTree as ET
+        import urllib.request
+
+        for url, source, default_cat in feeds:
+            try:
+                req = urllib.request.Request(
+                    url,
+                    headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
+                )
+                with urllib.request.urlopen(req, timeout=3.0) as response:
+                    xml_data = response.read()
+                    root = ET.fromstring(xml_data)
+                    for item in root.findall('.//item')[:8]:
+                        title_el = item.find('title')
+                        desc_el = item.find('description')
+                        pub_el = item.find('pubDate')
+                        link_el = item.find('link')
+
+                        if title_el is not None and title_el.text:
+                            clean_title = title_el.text.strip().strip('"').strip("'")
+                            clean_desc = desc_el.text.strip() if (desc_el is not None and desc_el.text) else ""
+                            link = link_el.text.strip() if (link_el is not None and link_el.text) else ""
+                            pub_date = pub_el.text.strip() if (pub_el is not None and pub_el.text) else ""
+
+                            time_label = ""
+                            if pub_date:
+                                try:
+                                    parts = pub_date.split(' ')
+                                    if len(parts) >= 5:
+                                        time_label = parts[4][:5]
+                                except Exception:
+                                    pass
+                            if not time_label:
+                                time_label = datetime.now().strftime("%H:%M")
+
+                            if clean_title and clean_title not in seen_titles:
+                                seen_titles.add(clean_title)
+                                news_obj = {
+                                    'title': clean_title,
+                                    'desc': clean_desc,
+                                    'source': source,
+                                    'time': time_label,
+                                    'link': link,
+                                    'category': default_cat
+                                }
+
+                                is_breaking = any(w in clean_title.lower() for w in ['straordinari', 'urgent', "ultim'ora", 'flash', 'clamoros', 'allarme', 'svolta', 'guerra', 'bce', 'governo', 'crisi'])
+                                if is_breaking and len(breaking_list) < 4:
+                                    breaking_list.append(news_obj)
+
+                                cat = default_cat if default_cat in news_by_category else 'italia'
+                                if len(news_by_category[cat]) < 8:
+                                    news_by_category[cat].append(news_obj)
+            except Exception as e:
+                continue
+
+        if not breaking_list and news_by_category['italia']:
+            breaking_list.append(news_by_category['italia'][0])
+
+        return jsonify({
+            'success': True,
+            'date': today_str,
+            'top_day_news': top_news,
+            'breaking': breaking_list,
+            'categories': news_by_category,
+            'updated_at': datetime.now().strftime("%H:%M")
+        })
+    except Exception as e:
+        print("Errore api_news_plus:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 # --- ENDPOINT QUOTAZIONI E GRAFICI AZIONARI REAL-TIME (YAHOO FINANCE) ---
 
 KNOWN_TICKERS = {
@@ -1699,6 +1826,20 @@ def delete_notification(notif_id):
         print("Errore eliminazione notifica:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
 
+
+# --- SICUREZZA CONSOLE AMMINISTRAZIONE ---
+CONSOLE_PIN = '34971'
+
+@app.route('/api/console/auth', methods=['POST'])
+def console_auth():
+    try:
+        data = request.get_json(force=True) or {}
+        pin = str(data.get('pin', '')).strip()
+        if pin == CONSOLE_PIN:
+            return jsonify({'success': True})
+        return jsonify({'success': False, 'error': 'Codice di sicurezza non corretto'}), 401
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 # --- FILE STATICI ---
 

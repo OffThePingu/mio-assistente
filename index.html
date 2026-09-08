@@ -20,7 +20,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=8800">
+  <link rel="stylesheet" href="style.css?v=8900">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -155,7 +155,7 @@
         </div>
 
         <!-- Card: Notizia del Giorno (Live ANSA) -->
-        <div class="lockscreen-news-card" id="lockscreenNewsCard">
+        <div class="lockscreen-news-card" id="lockscreenNewsCard" onclick="apriNotiziePlus()" style="cursor:pointer;" title="Clicca per aprire Notizie+">
           <div class="lockscreen-news-badge">Notizia del giorno</div>
           <div class="lockscreen-news-text" id="lockscreenNewsText">
             Caricamento notizia in tempo reale...
@@ -230,6 +230,8 @@
           <button class="nav-pill" id="pill-calendar" data-tab="calendar">Agenda Google</button>
           <button class="nav-pill" id="pill-viaweb" data-tab="viaweb">Archivio VIA-WEB</button>
           <button class="nav-pill" id="pill-hubfinanziario" data-tab="hubfinanziario">💼 Hub Finanziario</button>
+          <button class="nav-pill" id="pill-minigiochi" data-tab="minigiochi">🎮 Minigiochi</button>
+          <button class="nav-pill" id="pill-notizieplus" data-tab="notizieplus" onclick="apriNotiziePlus()">📰 Notizie+</button>
           <button class="nav-pill" id="pill-voice" data-tab="voice">Note Vocali & Voice AI</button>
         </div>
 
@@ -310,7 +312,7 @@
         </div>
 
         <!-- Banner Verde con Notizie Live (Ticker Scorrevole Ultima Ora) -->
-        <div class="news-ticker-green">
+        <div class="news-ticker-green" onclick="apriNotiziePlus()" style="cursor:pointer;" title="Clicca per aprire Notizie+">
           <div class="news-ticker-badge">News</div>
           <div class="news-ticker-viewport">
             <div class="news-ticker-track" id="newsTickerTrack">
@@ -799,6 +801,225 @@
       </div>
     </section>
 
+    <!-- Scheda Minigiochi con Classifica -->
+    <section id="tab-minigiochi" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>🎮 Minigiochi & Sfide Finanziarie</h3>
+            <p class="section-desc">Mettiti alla prova con simulazioni di trading, speed quiz su mercati ed economia, e memory finanziario. I migliori punteggi vengono salvati nella tua classifica personale!</p>
+          </div>
+        </div>
+
+        <!-- Selettore Minigiochi (Hub Navigation) -->
+        <div class="minigames-nav-row">
+          <button class="minigame-nav-chip active" id="btnMiniTrader" onclick="selezionaMinigioco('trader')">
+            <span>📈</span> Market Trader
+          </button>
+          <button class="minigame-nav-chip" id="btnMiniQuiz" onclick="selezionaMinigioco('speedquiz')">
+            <span>⚡</span> Speed Quiz 60s
+          </button>
+          <button class="minigame-nav-chip" id="btnMiniMemory" onclick="selezionaMinigioco('memory')">
+            <span>🧠</span> Memory Finanziario
+          </button>
+          <button class="minigame-nav-chip" id="btnMiniLeaderboard" onclick="selezionaMinigioco('leaderboard')">
+            <span>🏆</span> Classifica & Record
+          </button>
+        </div>
+
+        <!-- 1. GIOCO: MARKET TRADER (10 ROUND) -->
+        <div id="gameTraderPanel" class="minigame-view-panel active">
+          <div class="trader-arena-box">
+            <div class="trader-status-bar">
+              <div class="trader-stat-item">
+                <span class="stat-label">Turno</span>
+                <span class="stat-val highlight" id="traderRoundVal">1 / 10</span>
+              </div>
+              <div class="trader-stat-item">
+                <span class="stat-label">Capitale Cassa</span>
+                <span class="stat-val" id="traderCashVal">10.000 €</span>
+              </div>
+              <div class="trader-stat-item">
+                <span class="stat-label">Patrimonio Totale</span>
+                <span class="stat-val highlight-green" id="traderPortfolioVal">10.000 €</span>
+              </div>
+              <div class="trader-stat-item">
+                <span class="stat-label">Rendimento P&L</span>
+                <span class="stat-val" id="traderPnlVal">0.00%</span>
+              </div>
+            </div>
+
+            <!-- Asset Selector Bar -->
+            <div class="trader-assets-bar">
+              <button class="trader-asset-btn active" id="traderBtnBtc" onclick="selezionaAssetTrader('btc')">
+                <span class="asset-symbol">🪙 BTC</span>
+                <span class="asset-price" id="traderPriceBtc">62.450 €</span>
+              </button>
+              <button class="trader-asset-btn" id="traderBtnTech" onclick="selezionaAssetTrader('tech')">
+                <span class="asset-symbol">🍏 AAPL</span>
+                <span class="asset-price" id="traderPriceTech">220.30 €</span>
+              </button>
+              <button class="trader-asset-btn" id="traderBtnGold" onclick="selezionaAssetTrader('gold')">
+                <span class="asset-symbol">🥇 ORO</span>
+                <span class="asset-price" id="traderPriceGold">2.410 €</span>
+              </button>
+              <button class="trader-asset-btn" id="traderBtnOil" onclick="selezionaAssetTrader('oil')">
+                <span class="asset-symbol">🛢️ BRENT</span>
+                <span class="asset-price" id="traderPriceOil">78.50 €</span>
+              </button>
+            </div>
+
+            <!-- Catalizzatore Notizia Mercato del Round -->
+            <div class="trader-news-box" id="traderNewsBox">
+              <div class="trader-news-badge">FLASH NOTIZIA MERCATO</div>
+              <div class="trader-news-text" id="traderNewsText">
+                La Federal Reserve annuncia un possibile taglio dei tassi di interesse nel prossimo trimestre. Ottimismo generalizzato sui mercati azionari e crypto.
+              </div>
+            </div>
+
+            <!-- Dettaglio Posizione Attuale Asset -->
+            <div class="trader-position-row">
+              <div class="position-info">
+                <span>Posizione in portafoglio: </span>
+                <strong id="traderCurrentHoldings">0 quote (0.00 €)</strong>
+              </div>
+              <div class="position-info">
+                <span>Variazione ultimo turno: </span>
+                <strong id="traderCurrentVariation" class="color-green">+0.00%</strong>
+              </div>
+            </div>
+
+            <!-- Pulsanti di Trading -->
+            <div class="trader-actions-row">
+              <button class="trade-btn buy" onclick="eseguiAzioneTrader('buy')" id="btnTradeBuy">
+                <span class="trade-btn-main">🟢 COMPRA (50%)</span>
+                <span class="trade-btn-sub">Investe metà della cassa</span>
+              </button>
+              <button class="trade-btn sell" onclick="eseguiAzioneTrader('sell')" id="btnTradeSell">
+                <span class="trade-btn-main">🔴 VENDI (100%)</span>
+                <span class="trade-btn-sub">Liquida l'asset in cassa</span>
+              </button>
+              <button class="trade-btn hold" onclick="eseguiAzioneTrader('hold')" id="btnTradeHold">
+                <span class="trade-btn-main">⚪ PASSA / TIENI</span>
+                <span class="trade-btn-sub">Avanza al prossimo turno</span>
+              </button>
+            </div>
+
+            <!-- Cronologia Operazioni -->
+            <div class="trader-log-card">
+              <div class="trader-log-title">Registro Esecuzioni Flash:</div>
+              <div class="trader-log-list" id="traderLogList">
+                <div class="trader-log-item">Inizio sessione: Capitale iniziale 10.000 € allocato in liquidità.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. GIOCO: SPEED QUIZ 60S -->
+        <div id="gameSpeedquizPanel" class="minigame-view-panel">
+          <div class="speedquiz-arena-box">
+            <div class="speedquiz-top-bar">
+              <div class="speedquiz-timer-box">
+                <span class="timer-icon">⏱️</span>
+                <span class="timer-val" id="speedquizTimerVal">60s</span>
+              </div>
+              <div class="speedquiz-streak-box" id="speedquizStreakBadge">
+                🔥 Streak: x1 (0)
+              </div>
+              <div class="speedquiz-score-box">
+                <span class="score-label">Punteggio:</span>
+                <span class="score-val" id="speedquizScoreVal">0</span>
+              </div>
+            </div>
+
+            <div class="speedquiz-progress-bar-bg">
+              <div class="speedquiz-progress-bar-fill" id="speedquizProgressFill" style="width: 100%;"></div>
+            </div>
+
+            <div id="speedquizGameArea">
+              <div class="speedquiz-question-box">
+                <div class="speedquiz-cat-tag" id="speedquizCatTag">FINANZA & MERCATI</div>
+                <h4 class="speedquiz-question-text" id="speedquizQuestionText">Premi 'Avvia Speed Quiz' per iniziare la sfida da 60 secondi!</h4>
+              </div>
+
+              <div class="speedquiz-answers-grid" id="speedquizAnswersGrid">
+                <button class="speedquiz-ans-btn" onclick="rispondiSpeedQuiz(0)" disabled>Opzione A</button>
+                <button class="speedquiz-ans-btn" onclick="rispondiSpeedQuiz(1)" disabled>Opzione B</button>
+                <button class="speedquiz-ans-btn" onclick="rispondiSpeedQuiz(2)" disabled>Opzione C</button>
+                <button class="speedquiz-ans-btn" onclick="rispondiSpeedQuiz(3)" disabled>Opzione D</button>
+              </div>
+
+              <div class="speedquiz-start-cta" id="speedquizStartCta">
+                <button class="action-btn" id="btnStartSpeedQuiz" onclick="avviaSpeedQuiz()" style="max-width:280px; margin:0 auto; padding:12px 24px; font-size:1rem;">
+                  🚀 AVVIA SPEED QUIZ (60s)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. GIOCO: MEMORY FINANZIARIO -->
+        <div id="gameMemoryPanel" class="minigame-view-panel">
+          <div class="memory-arena-box">
+            <div class="memory-stats-bar">
+              <div class="memory-stat-item">
+                <span class="mem-label">Mosse</span>
+                <span class="mem-val" id="memoryMovesVal">0</span>
+              </div>
+              <div class="memory-stat-item">
+                <span class="mem-label">Coppie Trovate</span>
+                <span class="mem-val highlight" id="memoryPairsVal">0 / 6</span>
+              </div>
+              <div class="memory-stat-item">
+                <span class="mem-label">Tempo</span>
+                <span class="mem-val" id="memoryTimerVal">00:00</span>
+              </div>
+              <button class="memory-restart-btn" onclick="inizializzaMemoryGame()" title="Riavvia partita">
+                🔄 Nuova Partita
+              </button>
+            </div>
+
+            <div class="memory-grid-12" id="memoryGridContainer">
+              <!-- Carte generate via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. PANNELLO: CLASSIFICA & RECORD -->
+        <div id="gameLeaderboardPanel" class="minigame-view-panel">
+          <div class="leaderboard-arena-box">
+            <div class="leaderboard-header-row">
+              <div class="leaderboard-tabs">
+                <button class="leaderboard-tab-btn active" id="ltab-trader" onclick="mostraLeaderboardGioco('trader')">📈 Market Trader</button>
+                <button class="leaderboard-tab-btn" id="ltab-speedquiz" onclick="mostraLeaderboardGioco('speedquiz')">⚡ Speed Quiz</button>
+                <button class="leaderboard-tab-btn" id="ltab-memory" onclick="mostraLeaderboardGioco('memory')">🧠 Memory</button>
+              </div>
+              <button class="leaderboard-clear-btn" onclick="azzeraLeaderboardCorrente()">
+                🗑️ Azzera
+              </button>
+            </div>
+
+            <div class="leaderboard-table-wrapper">
+              <table class="leaderboard-table">
+                <thead>
+                  <tr>
+                    <th style="width:50px; text-align:center;">Pos.</th>
+                    <th>Giocatore</th>
+                    <th style="text-align:right;">Punteggio / Risultato</th>
+                    <th style="text-align:right;">Data</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTableBody">
+                  <!-- Righe generate via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
     <!-- Scheda 6: Info & Sicurezza Passkey -->
     <section id="tab-info" class="tab-content">
       <div class="section-card">
@@ -815,7 +1036,7 @@
           <div id="passkeyRestrictedWrapper" class="passkey-restricted-box">
             <div class="restricted-overlay-badge">
               <div class="restricted-badge-content">
-                <span>Non sei autorizzato ad accedere a questo servizio.</span>
+                <span>Accesso limitato: alcune funzioni non sono disponibili per la sua utenza.</span>
               </div>
             </div>
 
@@ -849,7 +1070,7 @@
           <div id="pushRestrictedWrapper" class="passkey-restricted-box" style="margin-top:16px;">
             <div class="restricted-overlay-badge">
               <div class="restricted-badge-content">
-                <span>Non sei autorizzato ad accedere a questo servizio.</span>
+                <span>Accesso limitato: alcune funzioni non sono disponibili per la sua utenza.</span>
               </div>
             </div>
 
@@ -1036,7 +1257,7 @@
 
             <div style="margin-top:16px; padding:12px 14px; background:rgba(239, 68, 68, 0.1); border:1px solid rgba(239, 68, 68, 0.25); border-radius:10px; font-size:0.82rem; color:#fca5a5; line-height:1.45; display:flex; align-items:center; gap:8px;">
               <span style="font-size:1.1rem;">🔒</span>
-              <span><strong>Accesso limitato:</strong> Non sei autorizzato ad accedere a questo servizio.</span>
+              <span><strong>Accesso limitato:</strong> alcune funzioni non sono disponibili per la sua utenza.</span>
             </div>
           </div>
         </div>
@@ -1130,6 +1351,16 @@
             <div class="menu-tile-icon">💼</div>
             <div class="menu-tile-name">Hub Finanziario</div>
             <div class="menu-tile-desc">Mercati, Quiz, Calcolatori, Flashcard, Report</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('minigiochi')">
+            <div class="menu-tile-icon">🎮</div>
+            <div class="menu-tile-name">Minigiochi</div>
+            <div class="menu-tile-desc">Trading Flash, Speed Quiz, Memory e Classifica</div>
+          </div>
+          <div class="menu-tile" onclick="apriNotiziePlus(); chiudiMenuDrawer();">
+            <div class="menu-tile-icon">📰</div>
+            <div class="menu-tile-name">Notizie+</div>
+            <div class="menu-tile-desc">Hub ANSA, Top Notizia 24h & Breaking News</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('voice')">
             <div class="menu-tile-icon">🎙️</div>
@@ -1263,8 +1494,50 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=8800"></script>
-  <script src="app.js?v=8800"></script>
+  <!-- Modal Notizie+ Hub Giornalistico ANSA & Mercati Live -->
+  <div id="notiziePlusModal" class="notizieplus-modal-overlay" style="display:none;" onclick="chiudiNotiziePlus(event)">
+    <div class="notizieplus-modal-box" onclick="event.stopPropagation()">
+      <div class="notizieplus-header">
+        <div class="notizieplus-title-group">
+          <div class="notizieplus-badge-live">HUB GIORNALISTICO REAL-TIME</div>
+          <h3 class="notizieplus-modal-title">📰 Notizie+ • Alberto Snidero</h3>
+          <p class="notizieplus-modal-subtitle">Feed ANSA & Il Sole 24 Ore in tempo reale • Notizia del giorno bloccata 24h</p>
+        </div>
+        <button class="notizieplus-close-btn" onclick="chiudiNotiziePlus()" title="Chiudi (✕)" aria-label="Chiudi">✕</button>
+      </div>
+
+      <!-- Filtro Categorie Notizie+ -->
+      <div class="notizieplus-cat-nav">
+        <button class="notizieplus-cat-pill active" id="npCatTutte" onclick="filtraCategoriaNotiziePlus('tutte')">🌟 Tutte le Notizie</button>
+        <button class="notizieplus-cat-pill" id="npCatBreaking" onclick="filtraCategoriaNotiziePlus('breaking')">🚨 Ultime Notizie</button>
+        <button class="notizieplus-cat-pill" id="npCatEconomia" onclick="filtraCategoriaNotiziePlus('economia')">📈 Economia & Finanza</button>
+        <button class="notizieplus-cat-pill" id="npCatItalia" onclick="filtraCategoriaNotiziePlus('italia')">🇮🇹 Italia & Politica</button>
+        <button class="notizieplus-cat-pill" id="npCatMondo" onclick="filtraCategoriaNotiziePlus('mondo')">🌐 Mondo & Esteri</button>
+      </div>
+
+      <!-- Corpo Notizie+ -->
+      <div class="notizieplus-body" id="notiziePlusBody">
+        <div class="loading-spinner">
+          <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+          <span>Caricamento notizie in tempo reale...</span>
+        </div>
+      </div>
+
+      <!-- Footer Notizie+ -->
+      <div class="notizieplus-footer">
+        <button class="notizieplus-refresh-btn" onclick="caricaNotiziePlus(true)">
+          🔄 Aggiorna Notizie Live
+        </button>
+        <span class="notizieplus-footer-info" id="notiziePlusUpdatedLabel">Aggiornato di recente</span>
+        <button class="action-btn" onclick="chiudiNotiziePlus()" style="max-width:120px; padding:8px 16px;">
+          Chiudi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="quiz_data.js?v=8900"></script>
+  <script src="app.js?v=8900"></script>
 </body>
 </html>
 

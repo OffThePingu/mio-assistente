@@ -1,8 +1,13 @@
-// Gestione Sicurezza Intelligente: PIN ad ogni accesso, 2FA solo la prima volta su nuovo dispositivo
+// Gestione Sicurezza Intelligente: Sessione persistente in localStorage, Logout solo tramite pulsante ESCI
 
 let memorizedPin = "";
 
 function esciVersoSitoPrincipale() {
+  try {
+    localStorage.removeItem('snd_session_active');
+    localStorage.removeItem('snd_saved_guest_code');
+    localStorage.removeItem('snd_saved_guest_folder');
+  } catch (e) {}
   window.location.href = 'https://albertosnidero.it/log-out-webapp';
 }
 
@@ -46,10 +51,25 @@ async function verificaSupportoPasskey() {
 }
 
 function controllaStatoPin() {
+  impostaSalutoDinamico();
+
+  // Controllo sessione persistente salvata in locale (Admin o Guest)
+  const savedSession = localStorage.getItem('snd_session_active');
+  if (savedSession === 'admin') {
+    sbloccaAppConSuccesso();
+    return;
+  } else if (savedSession === 'guest') {
+    const savedCode = localStorage.getItem('snd_saved_guest_code') || '';
+    const savedFolder = localStorage.getItem('snd_saved_guest_folder') || '';
+    if (savedCode) {
+      sbloccaAppPerOspiteCodice(savedCode, savedFolder);
+      return;
+    }
+  }
+
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
   
-  impostaSalutoDinamico();
   tornaAStep1();
   if (lockScreen) lockScreen.style.display = 'flex';
   if (mainApp) mainApp.style.display = 'none';
@@ -61,6 +81,11 @@ let isGuestMode = false;
 function sbloccaAppConSuccesso() {
   isGuestMode = false;
   currentGuestCode = "";
+
+  // Salva stato sessione persistente Admin
+  try {
+    localStorage.setItem('snd_session_active', 'admin');
+  } catch (e) {}
 
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
@@ -116,6 +141,13 @@ function sbloccaAppConSuccesso() {
 function sbloccaAppPerOspiteCodice(code, folderName) {
   isGuestMode = true;
   currentGuestCode = code;
+
+  // Salva stato sessione persistente Guest
+  try {
+    localStorage.setItem('snd_session_active', 'guest');
+    localStorage.setItem('snd_saved_guest_code', code || '');
+    localStorage.setItem('snd_saved_guest_folder', folderName || '');
+  } catch (e) {}
 
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
@@ -202,8 +234,8 @@ async function caricaFileGuestCode(arg1, arg2) {
   if (!container) return;
 
   if (refreshBtn) refreshBtn.classList.add('rotating');
-  if (isManual && (!container.children.length || container.querySelector('.loading-spinner'))) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Scansione file cartella in corso...</span></div>';
+  if (isManual || !container.children.length || container.querySelector('.loading-spinner')) {
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione documenti in corso...</span></div>';
   }
 
   try {
@@ -598,6 +630,7 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'calendar') caricaCalendario();
     if (tabName === 'viaweb') caricaFileViaWeb();
     if (tabName === 'hubfinanziario') apriModuloHub(currentHubModule || 'mercati');
+    if (tabName === 'minigiochi') inizializzaMinigiochi();
     if (tabName === 'voice') inizializzaVoiceHub();
     if (tabName === 'info') {
       if (!isGuestMode) {
@@ -742,13 +775,23 @@ function getSenderInitials(sender) {
 
 function formattaLinkNelTesto(text) {
   if (!text) return '';
-  const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
-  return text.replace(urlRegex, (match) => {
-    let url = match;
-    if (url.toLowerCase().startsWith('www.')) {
-      url = 'https://' + url;
+  const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"'\)]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi;
+  return text.replace(urlRegex, (match, urlMatch, emailMatch) => {
+    if (emailMatch) {
+      return `<a href="mailto:${emailMatch}" class="email-clickable-link" onclick="event.stopPropagation()">${emailMatch}</a>`;
     }
-    return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="email-clickable-link" onclick="event.stopPropagation()">${match}</a>`;
+    let url = urlMatch;
+    let trailing = '';
+    const punctMatch = url.match(/[.,;:!]+$/);
+    if (punctMatch) {
+      trailing = punctMatch[0];
+      url = url.slice(0, -trailing.length);
+    }
+    let href = url;
+    if (href.toLowerCase().startsWith('www.')) {
+      href = 'https://' + href;
+    }
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="email-clickable-link" onclick="event.stopPropagation()">${url}</a>${trailing}`;
   });
 }
 
@@ -3347,6 +3390,823 @@ caricaNotiziaDelGiorno();
 controllaNotificheConsole();
 avviaMenuQuiz();
 inizializzaHomeDashboard();
+
+// ========================================================
+// MODULO NOTIZIE+ (HUB GIORNALISTICO ANSA & LIVE STREAM)
+// ========================================================
+
+let notiziePlusCache = null;
+let currentNotiziePlusCategory = 'tutte';
+
+function apriNotiziePlus(categoria = 'tutte') {
+  if (isGuestMode) {
+    vaiACartellaGuest();
+    return;
+  }
+  const modal = document.getElementById('notiziePlusModal');
+  if (modal) {
+    modal.style.display = 'flex';
+  }
+  currentNotiziePlusCategory = categoria;
+  filtraCategoriaNotiziePlus(categoria);
+  caricaNotiziePlus();
+}
+
+function chiudiNotiziePlus(e) {
+  const modal = document.getElementById('notiziePlusModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function filtraCategoriaNotiziePlus(cat) {
+  currentNotiziePlusCategory = cat;
+  document.querySelectorAll('.notizieplus-cat-pill').forEach(pill => {
+    pill.classList.remove('active');
+  });
+
+  const catPillMap = {
+    'tutte': 'npCatTutte',
+    'breaking': 'npCatBreaking',
+    'economia': 'npCatEconomia',
+    'italia': 'npCatItalia',
+    'mondo': 'npCatMondo'
+  };
+
+  const activePillId = catPillMap[cat] || 'npCatTutte';
+  const targetPill = document.getElementById(activePillId);
+  if (targetPill) targetPill.classList.add('active');
+
+  if (notiziePlusCache) {
+    renderizzaNotiziePlusCorpo(notiziePlusCache);
+  }
+}
+
+async function caricaNotiziePlus(force = false) {
+  const body = document.getElementById('notiziePlusBody');
+  const updatedLabel = document.getElementById('notiziePlusUpdatedLabel');
+  if (!body) return;
+
+  if (force || !notiziePlusCache) {
+    body.innerHTML = `
+      <div class="loading-spinner">
+        <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+        <span>Scansione e aggregazione feed ANSA & Il Sole 24 Ore in corso...</span>
+      </div>
+    `;
+  }
+
+  try {
+    const res = await fetch(`/api/news/plus${force ? '?force=true&_t=' + Date.now() : ''}`);
+    if (!res.ok) throw new Error("Errore recupero Notizie+");
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Errore sconosciuto");
+
+    notiziePlusCache = data;
+    renderizzaNotiziePlusCorpo(data);
+
+    if (updatedLabel) {
+      updatedLabel.textContent = `Aggiornato alle ${data.updated_at || new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`;
+    }
+  } catch (err) {
+    console.error("Errore Notizie+:", err);
+    if (!body.querySelector('.notizieplus-card') && !body.querySelector('.notizieplus-top-card')) {
+      body.innerHTML = `
+        <div style="text-align:center; padding:30px 16px; color:#fca5a5;">
+          <div style="font-size:2rem; margin-bottom:8px;">⚠️</div>
+          <h4 style="color:#fff; margin-bottom:6px;">Impossibile recuperare i feed Notizie+</h4>
+          <p style="font-size:0.84rem; color:#94a3b8;">Verifica la connessione internet del server o riprova tra pochi secondi.</p>
+          <button class="action-btn" onclick="caricaNotiziePlus(true)" style="margin-top:14px; max-width:200px; margin-left:auto; margin-right:auto;">
+            🔄 Riprova
+          </button>
+        </div>
+      `;
+    }
+  }
+}
+
+function renderizzaNotiziePlusCorpo(data) {
+  const body = document.getElementById('notiziePlusBody');
+  if (!body) return;
+
+  const topNews = data.top_day_news || {};
+  const breakingList = data.breaking || [];
+  const categories = data.categories || {};
+
+  let itemsToRender = [];
+
+  if (currentNotiziePlusCategory === 'tutte') {
+    // Unisci breaking e tutte le categorie
+    itemsToRender = [...breakingList];
+    Object.keys(categories).forEach(k => {
+      categories[k].forEach(item => {
+        if (!itemsToRender.some(x => x.title === item.title)) {
+          itemsToRender.push(item);
+        }
+      });
+    });
+  } else if (currentNotiziePlusCategory === 'breaking') {
+    itemsToRender = breakingList;
+  } else if (categories[currentNotiziePlusCategory]) {
+    itemsToRender = categories[currentNotiziePlusCategory];
+  }
+
+  let html = '';
+
+  // 1. Mostra SEMPRE in evidenza la Notizia Principale del Giorno (bloccata 24h)
+  if (topNews && topNews.title) {
+    html += `
+      <div class="notizieplus-top-card">
+        <div class="notizieplus-top-header">
+          <div class="notizieplus-top-tag">⭐ NOTIZIA PRINCIPALE DELLA GIORNATA</div>
+          <div class="notizieplus-top-date">📅 ${topNews.date || 'Oggi'} • ${topNews.source || 'ANSA.it'}</div>
+        </div>
+        <h4 class="notizieplus-top-title">${topNews.title}</h4>
+        <div class="notizieplus-card-actions">
+          <button class="notizieplus-btn-ai" onclick="chiediNotiziaAi('${topNews.title.replace(/'/g, "\\'")}', '${topNews.source || 'ANSA.it'}')">
+            🤖 Analizza ed Esplora con SND BOT
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // 2. Griglia Notizie Filtrate
+  if (!itemsToRender || itemsToRender.length === 0) {
+    html += `
+      <div style="text-align:center; padding:30px; color:#94a3b8;">
+        <p>Nessun articolo disponibile per questa categoria al momento.</p>
+      </div>
+    `;
+  } else {
+    html += '<div class="notizieplus-cards-grid">';
+    itemsToRender.forEach(item => {
+      const isBreaking = (currentNotiziePlusCategory === 'breaking') || (breakingList.some(b => b.title === item.title));
+      html += `
+        <div class="notizieplus-card">
+          <div>
+            <div class="notizieplus-card-meta">
+              <span class="notizieplus-source-badge">${item.source || 'ANSA'}</span>
+              ${isBreaking ? '<span class="notizieplus-badge-breaking">🔴 LIVE FLASH</span>' : `<span class="notizieplus-time-badge">${item.time || 'Oggi'}</span>`}
+            </div>
+            <h4 class="notizieplus-card-title">${item.title}</h4>
+            ${item.desc ? `<p class="notizieplus-card-desc">${item.desc}</p>` : ''}
+          </div>
+          <div class="notizieplus-card-actions">
+            <button class="notizieplus-btn-ai" onclick="chiediNotiziaAi('${item.title.replace(/'/g, "\\'")}', '${item.source || 'ANSA'}')">
+              🤖 Chiedi all'Assistente
+            </button>
+            ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="notizieplus-link-btn" onclick="event.stopPropagation()">🔗 Leggi Fonte</a>` : ''}
+          </div>
+        </div>
+      `;
+    });
+    html += '</div>';
+  }
+
+  body.innerHTML = html;
+}
+
+function chiediNotiziaAi(titolo, fonte = 'ANSA') {
+  chiudiNotiziePlus();
+  const tabChat = document.querySelector('.nav-pill[data-tab="chat"]');
+  if (tabChat) tabChat.click();
+
+  const prompt = `Fornisci un'analisi giornalistica, macroeconomica e di contesto approfondita sulla seguente notizia (${fonte}):\n\n"${titolo}"\n\nQuali sono le cause, gli sviluppi attesi e il potenziale impatto per mercati e cittadini?`;
+  setTimeout(() => {
+    handleUserSend(prompt);
+  }, 150);
+}
+
+
+// ========================================================
+// MOTORE DEI MINIGIOCHI CON CLASSIFICA (LEADERBOARD)
+// ========================================================
+
+let currentMinigiocoTab = 'trader';
+
+function inizializzaMinigiochi() {
+  selezionaMinigioco(currentMinigiocoTab || 'trader');
+}
+
+function selezionaMinigioco(giocoId) {
+  if (isGuestMode) {
+    vaiACartellaGuest();
+    return;
+  }
+  currentMinigiocoTab = giocoId;
+
+  document.querySelectorAll('.minigame-nav-chip').forEach(chip => chip.classList.remove('active'));
+  document.querySelectorAll('.minigame-view-panel').forEach(panel => panel.classList.remove('active'));
+
+  const chipMap = {
+    'trader': 'btnMiniTrader',
+    'speedquiz': 'btnMiniQuiz',
+    'memory': 'btnMiniMemory',
+    'leaderboard': 'btnMiniLeaderboard'
+  };
+
+  const panelMap = {
+    'trader': 'gameTraderPanel',
+    'speedquiz': 'gameSpeedquizPanel',
+    'memory': 'gameMemoryPanel',
+    'leaderboard': 'gameLeaderboardPanel'
+  };
+
+  const chipEl = document.getElementById(chipMap[giocoId]);
+  const panelEl = document.getElementById(panelMap[giocoId]);
+
+  if (chipEl) chipEl.classList.add('active');
+  if (panelEl) panelEl.classList.add('active');
+
+  if (giocoId === 'trader') {
+    if (!traderInizializzato) avviaMarketTrader();
+  } else if (giocoId === 'speedquiz') {
+    // Pronto per iniziare
+  } else if (giocoId === 'memory') {
+    if (!memoryInizializzato) inizializzaMemoryGame();
+  } else if (giocoId === 'leaderboard') {
+    mostraLeaderboardGioco(currentLeaderboardTab || 'trader');
+  }
+}
+
+// --------------------------------------------------------
+// 1. MINIGIOCO: MARKET TRADER (TRADING FLASH 10 TURNI)
+// --------------------------------------------------------
+
+let traderInizializzato = false;
+let traderRound = 1;
+const TRADER_MAX_ROUNDS = 10;
+let traderCash = 10000;
+let traderSelectedAsset = 'btc';
+
+const TRADER_ASSETS = {
+  'btc': { name: 'Bitcoin (BTC)', symbol: '🪙 BTC', price: 62450, qty: 0, lastVar: 0 },
+  'tech': { name: 'Apple Inc. (AAPL)', symbol: '🍏 AAPL', price: 220.30, qty: 0, lastVar: 0 },
+  'gold': { name: 'Oro Fisico (XAU)', symbol: '🥇 ORO', price: 2410, qty: 0, lastVar: 0 },
+  'oil': { name: 'Petrolio Brent', symbol: '🛢️ BRENT', price: 78.50, qty: 0, lastVar: 0 }
+};
+
+const TRADER_NEWS_CATALYSTS = [
+  { text: "La Federal Reserve annuncia un possibile taglio dei tassi di 50 pb. Rally diffuso sui mercati azionari e crypto!", impacts: { btc: 0.08, tech: 0.06, gold: 0.03, oil: -0.01 } },
+  { text: "Tensioni geopolitiche nell'area mediorientale impattano le rotte marittime globali.", impacts: { btc: -0.02, tech: -0.03, gold: 0.05, oil: 0.09 } },
+  { text: "Approvazione ed afflussi record sui nuovi ETF istituzionali su asset digitali.", impacts: { btc: 0.12, tech: 0.02, gold: -0.01, oil: 0.00 } },
+  { text: "Dati sull'inflazione CPI USA superiori alle attese: tassi d'interesse fermi più a lungo.", impacts: { btc: -0.07, tech: -0.05, gold: -0.02, oil: -0.03 } },
+  { text: "Trimestrale da record dei leader mondiali dei semiconduttori e chip AI.", impacts: { btc: 0.04, tech: 0.09, gold: -0.01, oil: 0.01 } },
+  { text: "Accordo dei paesi produttori OPEC+ per un taglio concordato della produzione di barili.", impacts: { btc: -0.01, tech: -0.02, gold: 0.02, oil: 0.08 } },
+  { text: "Ondata di prese di beneficio sui mercati finanziari globali dopo massimi storici.", impacts: { btc: -0.06, tech: -0.04, gold: 0.03, oil: -0.02 } },
+  { text: "Rafforzamento dell'Euro e stabilità della crescita economica nei paesi dell'Eurozona.", impacts: { btc: 0.03, tech: 0.04, gold: 0.01, oil: 0.02 } },
+  { text: "Forte domanda di beni rifugio da parte delle banche centrali mondiali.", impacts: { btc: 0.02, tech: 0.00, gold: 0.07, oil: 0.01 } },
+  { text: "Svolta tecnologica sull'adozione di massa di sistemi fintech e intelligenza artificiale.", impacts: { btc: 0.09, tech: 0.07, gold: -0.02, oil: 0.00 } }
+];
+
+function avviaMarketTrader() {
+  traderInizializzato = true;
+  traderRound = 1;
+  traderCash = 10000;
+  traderSelectedAsset = 'btc';
+
+  TRADER_ASSETS.btc.price = 62450; TRADER_ASSETS.btc.qty = 0; TRADER_ASSETS.btc.lastVar = 0;
+  TRADER_ASSETS.tech.price = 220.30; TRADER_ASSETS.tech.qty = 0; TRADER_ASSETS.tech.lastVar = 0;
+  TRADER_ASSETS.gold.price = 2410; TRADER_ASSETS.gold.qty = 0; TRADER_ASSETS.gold.lastVar = 0;
+  TRADER_ASSETS.oil.price = 78.50; TRADER_ASSETS.oil.qty = 0; TRADER_ASSETS.oil.lastVar = 0;
+
+  const logList = document.getElementById('traderLogList');
+  if (logList) {
+    logList.innerHTML = '<div class="trader-log-item">🟢 Inizio partita: Capitale iniziale 10.000 € allocato in liquidità. Turno 1/10.</div>';
+  }
+
+  impostaNewsTrader(0);
+  aggiornaTraderUI();
+}
+
+function selezionaAssetTrader(assetKey) {
+  if (!TRADER_ASSETS[assetKey]) return;
+  traderSelectedAsset = assetKey;
+  
+  document.querySelectorAll('.trader-asset-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById(`traderBtn${assetKey.charAt(0).toUpperCase() + assetKey.slice(1)}`);
+  if (btn) btn.classList.add('active');
+
+  aggiornaTraderUI();
+}
+
+function impostaNewsTrader(roundIndex) {
+  const newsBox = document.getElementById('traderNewsText');
+  const cat = TRADER_NEWS_CATALYSTS[roundIndex % TRADER_NEWS_CATALYSTS.length];
+  if (newsBox && cat) {
+    newsBox.textContent = cat.text;
+  }
+}
+
+function calcolaPatrimonioTrader() {
+  let inv = 0;
+  Object.keys(TRADER_ASSETS).forEach(k => {
+    inv += TRADER_ASSETS[k].qty * TRADER_ASSETS[k].price;
+  });
+  return traderCash + inv;
+}
+
+function eseguiAzioneTrader(action) {
+  if (traderRound > TRADER_MAX_ROUNDS) {
+    avviaMarketTrader();
+    return;
+  }
+
+  const asset = TRADER_ASSETS[traderSelectedAsset];
+  const logList = document.getElementById('traderLogList');
+
+  if (action === 'buy') {
+    const importo = traderCash * 0.5; // Compra con il 50% della liquidità
+    if (importo >= 10) {
+      const quote = importo / asset.price;
+      asset.qty += quote;
+      traderCash -= importo;
+      if (logList) {
+        logList.insertAdjacentHTML('afterbegin', `<div class="trader-log-item">🛒 Turno ${traderRound}: COMPRATO ${asset.symbol} per ${importo.toLocaleString('it-IT', { maximumFractionDigits: 2 })} € (${quote.toFixed(4)} quote).</div>`);
+      }
+    } else {
+      mostraNotificaTemporanea("Liquidità insufficiente per acquistare quote.");
+      return;
+    }
+  } else if (action === 'sell') {
+    if (asset.qty > 0) {
+      const incasso = asset.qty * asset.price;
+      traderCash += incasso;
+      const quoteVendute = asset.qty;
+      asset.qty = 0;
+      if (logList) {
+        logList.insertAdjacentHTML('afterbegin', `<div class="trader-log-item">💰 Turno ${traderRound}: VENDUTO ${asset.symbol} per ${incasso.toLocaleString('it-IT', { maximumFractionDigits: 2 })} € (${quoteVendute.toFixed(4)} quote).</div>`);
+      }
+    } else {
+      mostraNotificaTemporanea("Nessuna quota disponibile di questo asset da liquidare.");
+      return;
+    }
+  } else if (action === 'hold') {
+    if (logList) {
+      logList.insertAdjacentHTML('afterbegin', `<div class="trader-log-item">⏸️ Turno ${traderRound}: PASSO / Mantenuta posizione invariata.</div>`);
+    }
+  }
+
+  // Avanzamento turno e variazione prezzi di mercato basati sul catalizzatore
+  const cat = TRADER_NEWS_CATALYSTS[(traderRound - 1) % TRADER_NEWS_CATALYSTS.length];
+  Object.keys(TRADER_ASSETS).forEach(k => {
+    const baseImpact = (cat.impacts && cat.impacts[k]) !== undefined ? cat.impacts[k] : 0;
+    const randomNoise = (Math.random() * 0.04) - 0.02; // +/- 2% noise
+    const totVar = baseImpact + randomNoise;
+    TRADER_ASSETS[k].lastVar = totVar;
+    TRADER_ASSETS[k].price = Math.max(1, TRADER_ASSETS[k].price * (1 + totVar));
+  });
+
+  traderRound++;
+
+  if (traderRound <= TRADER_MAX_ROUNDS) {
+    impostaNewsTrader(traderRound - 1);
+    aggiornaTraderUI();
+  } else {
+    // Partita conclusa!
+    terminaMarketTrader();
+  }
+}
+
+function aggiornaTraderUI() {
+  const roundEl = document.getElementById('traderRoundVal');
+  const cashEl = document.getElementById('traderCashVal');
+  const portEl = document.getElementById('traderPortfolioVal');
+  const pnlEl = document.getElementById('traderPnlVal');
+
+  const totPortfolio = calcolaPatrimonioTrader();
+  const pnlPct = ((totPortfolio - 10000) / 10000) * 100;
+  const pnlSign = pnlPct >= 0 ? '+' : '';
+
+  if (roundEl) roundEl.textContent = `${Math.min(traderRound, TRADER_MAX_ROUNDS)} / ${TRADER_MAX_ROUNDS}`;
+  if (cashEl) cashEl.textContent = `${traderCash.toLocaleString('it-IT', { maximumFractionDigits: 2 })} €`;
+  if (portEl) portEl.textContent = `${totPortfolio.toLocaleString('it-IT', { maximumFractionDigits: 2 })} €`;
+  if (pnlEl) {
+    pnlEl.textContent = `${pnlSign}${pnlPct.toFixed(2)}%`;
+    pnlEl.style.color = pnlPct >= 0 ? '#4ade80' : '#f87171';
+  }
+
+  // Prezzi e variazioni asset
+  ['btc', 'tech', 'gold', 'oil'].forEach(k => {
+    const el = document.getElementById(`traderPrice${k.charAt(0).toUpperCase() + k.slice(1)}`);
+    if (el) {
+      const sign = TRADER_ASSETS[k].lastVar >= 0 ? '+' : '';
+      el.textContent = `${TRADER_ASSETS[k].price.toLocaleString('it-IT', { maximumFractionDigits: 2 })} € (${sign}${(TRADER_ASSETS[k].lastVar * 100).toFixed(1)}%)`;
+      el.style.color = TRADER_ASSETS[k].lastVar >= 0 ? '#4ade80' : '#f87171';
+    }
+  });
+
+  // Asset selezionato
+  const curAsset = TRADER_ASSETS[traderSelectedAsset];
+  const holdEl = document.getElementById('traderCurrentHoldings');
+  const varEl = document.getElementById('traderCurrentVariation');
+  if (holdEl && curAsset) {
+    const valore = curAsset.qty * curAsset.price;
+    holdEl.textContent = `${curAsset.qty.toFixed(4)} quote (${valore.toLocaleString('it-IT', { maximumFractionDigits: 2 })} €)`;
+  }
+  if (varEl && curAsset) {
+    const sign = curAsset.lastVar >= 0 ? '+' : '';
+    varEl.textContent = `${sign}${(curAsset.lastVar * 100).toFixed(2)}%`;
+    varEl.className = curAsset.lastVar >= 0 ? 'color-green' : 'color-red';
+  }
+}
+
+function terminaMarketTrader() {
+  const totPortfolio = calcolaPatrimonioTrader();
+  const pnlPct = ((totPortfolio - 10000) / 10000) * 100;
+  const pnlSign = pnlPct >= 0 ? '+' : '';
+
+  aggiornaTraderUI();
+
+  const detailsStr = `${pnlSign}${pnlPct.toFixed(2)}% (${totPortfolio.toLocaleString('it-IT', { maximumFractionDigits: 2 })} €)`;
+  salvaPunteggioLeaderboard('trader', Math.round(totPortfolio), detailsStr);
+
+  const logList = document.getElementById('traderLogList');
+  if (logList) {
+    logList.insertAdjacentHTML('afterbegin', `
+      <div class="trader-log-item" style="background:rgba(37,99,235,0.25); padding:8px; border-radius:8px; margin-bottom:6px;">
+        🏆 <strong>SESSIONE COMPLETATA!</strong> Risultato Finale: <strong>${detailsStr}</strong>. Punteggio salvato nella tua Classifica!
+      </div>
+    `);
+  }
+
+  setTimeout(() => {
+    alert(`🎉 SESSIONE MARKET TRADER CONCLUSA!\n\nPatrimonio Finale: ${totPortfolio.toLocaleString('it-IT', { maximumFractionDigits: 2 })} €\nRendimento Totale: ${pnlSign}${pnlPct.toFixed(2)}%\n\nIl tuo risultato è stato registrato nella Classifica Record!`);
+  }, 300);
+}
+
+
+// --------------------------------------------------------
+// 2. MINIGIOCO: SPEED QUIZ 60S
+// --------------------------------------------------------
+
+let speedquizTimer = 60;
+let speedquizTimerInterval = null;
+let speedquizScore = 0;
+let speedquizStreak = 0;
+let speedquizCurrentQ = null;
+let speedquizActive = false;
+
+const SPEEDQUIZ_QUESTIONS = [
+  { q: "Qual è il principale bene rifugio tradizionale contro l'inflazione e le crisi?", a: ["Oro Fisico", "Azioni Growth", "Criptovalute Meme", "Titoli High Yield"], c: 0 },
+  { q: "Chi stabilisce i tassi ufficiali di interesse di riferimento per l'Eurozona?", a: ["BCE (Banca Centrale Europea)", "Federal Reserve", "Fondo Monetario Internazionale", "Commissione UE"], c: 0 },
+  { q: "Se i tassi di interesse di mercato salgono, cosa succede al prezzo dei bond a tasso fisso?", a: ["Il prezzo scende", "Il prezzo sale", "Il prezzo non cambia", "Raddoppia il valore nominale"], c: 0 },
+  { q: "Cosa misura la Duration modificata di un'obbligazione?", a: ["La sensibilità del prezzo a variazioni dei tassi", "La scadenza esatta", "Il rating di credito", "Il rendimento netto a scadenza"], c: 0 },
+  { q: "Quale indice azionario raggruppa le 500 maggiori società quotate negli Stati Uniti?", a: ["S&P 500", "FTSE MIB", "DAX 40", "Nikkei 225"], c: 0 },
+  { q: "Nella direttiva MiFID II, quale valutazione è richiesta per la consulenza in materia di investimenti?", a: ["Valutazione di Adeguatezza", "Solo Appropriattezza", "Nessuna verifica formale", "Autocertificazione"], c: 0 },
+  { q: "Cos'è lo Spread BTP-Bund?", a: ["Il differenziale di rendimento tra decennale italiano e tedesco", "Il tasso di cambio EUR/USD", "La commissione della banca", "Il rendimento del BOT a 12 mesi"], c: 0 },
+  { q: "Quale indicatore misura la volatilità annua di uno strumento finanziario?", a: ["Deviazione Standard (Volatilità)", "Indice di Sharpe", "Duration di Macaulay", "Beta di portafoglio"], c: 0 },
+  { q: "Cos'è un ETF (Exchange Traded Fund)?", a: ["Un fondo quotato a gestione passiva", "Un'obbligazione bancaria strutturata", "Una moneta digitale", "Un prestito tra privati"], c: 0 },
+  { q: "Cosa rappresenta il NAV (Net Asset Value) di un fondo comune?", a: ["Il valore netto della singola quota", "Il totale delle commissioni", "Il rendimento annuo garantito", "Il patrimonio minimo iniziale"], c: 0 },
+  { q: "Qual è l'organo di vigilanza dei mercati finanziari in Italia?", a: ["CONSOB", "Banca d'Italia", "AGCOM", "IVASS"], c: 0 },
+  { q: "Qual è il limite massimo per l'assicurazione dei depositi bancari per depositante (FITD)?", a: ["100.000 €", "50.000 €", "200.000 €", "Illimitato"], c: 0 }
+];
+
+function avviaSpeedQuiz() {
+  speedquizActive = true;
+  speedquizTimer = 60;
+  speedquizScore = 0;
+  speedquizStreak = 0;
+
+  const startCta = document.getElementById('speedquizStartCta');
+  if (startCta) startCta.style.display = 'none';
+
+  aggiornaSpeedquizTopBar();
+  prossimaDomandaSpeedquiz();
+
+  clearInterval(speedquizTimerInterval);
+  speedquizTimerInterval = setInterval(() => {
+    speedquizTimer--;
+    aggiornaSpeedquizTopBar();
+    if (speedquizTimer <= 0) {
+      terminaSpeedQuiz();
+    }
+  }, 1000);
+}
+
+function aggiornaSpeedquizTopBar() {
+  const timerEl = document.getElementById('speedquizTimerVal');
+  const streakEl = document.getElementById('speedquizStreakBadge');
+  const scoreEl = document.getElementById('speedquizScoreVal');
+  const fillEl = document.getElementById('speedquizProgressFill');
+
+  if (timerEl) timerEl.textContent = `${speedquizTimer}s`;
+  if (scoreEl) scoreEl.textContent = speedquizScore;
+  if (fillEl) fillEl.style.width = `${(speedquizTimer / 60) * 100}%`;
+
+  let mult = 1;
+  if (speedquizStreak >= 5) mult = 2.0;
+  else if (speedquizStreak >= 3) mult = 1.5;
+
+  if (streakEl) {
+    streakEl.textContent = `🔥 Streak: x${mult} (${speedquizStreak})`;
+  }
+}
+
+function prossimaDomandaSpeedquiz() {
+  const qText = document.getElementById('speedquizQuestionText');
+  const grid = document.getElementById('speedquizAnswersGrid');
+  if (!qText || !grid) return;
+
+  const randomQ = SPEEDQUIZ_QUESTIONS[Math.floor(Math.random() * SPEEDQUIZ_QUESTIONS.length)];
+  speedquizCurrentQ = randomQ;
+
+  qText.textContent = randomQ.q;
+
+  grid.innerHTML = randomQ.a.map((opt, idx) => `
+    <button class="speedquiz-ans-btn" onclick="rispondiSpeedQuiz(${idx})">${opt}</button>
+  `).join('');
+}
+
+function rispondiSpeedQuiz(choiceIdx) {
+  if (!speedquizActive || !speedquizCurrentQ) return;
+
+  const buttons = document.querySelectorAll('.speedquiz-ans-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  const isCorrect = choiceIdx === speedquizCurrentQ.c;
+
+  if (buttons[choiceIdx]) {
+    buttons[choiceIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+  }
+
+  if (isCorrect) {
+    speedquizStreak++;
+    let mult = 1.0;
+    if (speedquizStreak >= 5) mult = 2.0;
+    else if (speedquizStreak >= 3) mult = 1.5;
+
+    speedquizScore += Math.round(100 * mult);
+  } else {
+    speedquizStreak = 0;
+    if (buttons[speedquizCurrentQ.c]) {
+      buttons[speedquizCurrentQ.c].classList.add('correct');
+    }
+  }
+
+  aggiornaSpeedquizTopBar();
+
+  setTimeout(() => {
+    if (speedquizActive && speedquizTimer > 0) {
+      prossimaDomandaSpeedquiz();
+    }
+  }, 400);
+}
+
+function terminaSpeedQuiz() {
+  speedquizActive = false;
+  clearInterval(speedquizTimerInterval);
+
+  salvaPunteggioLeaderboard('speedquiz', speedquizScore, `${speedquizScore} punti`);
+
+  const qText = document.getElementById('speedquizQuestionText');
+  const grid = document.getElementById('speedquizAnswersGrid');
+  const startCta = document.getElementById('speedquizStartCta');
+
+  if (qText) qText.textContent = `⏱️ TEMPO SCADUTO! Punteggio Finale: ${speedquizScore} punti.`;
+  if (grid) grid.innerHTML = '';
+  if (startCta) {
+    startCta.style.display = 'block';
+    const btn = document.getElementById('btnStartSpeedQuiz');
+    if (btn) btn.textContent = "🔄 GIOCA DI NUOVO (60s)";
+  }
+
+  setTimeout(() => {
+    alert(`⚡ SPEED QUIZ CONCLUSO!\n\nPunteggio totalizzato: ${speedquizScore} punti!\nIl tuo record è stato registrato nella Classifica.`);
+  }, 250);
+}
+
+
+// --------------------------------------------------------
+// 3. MINIGIOCO: MEMORY FINANZIARIO
+// --------------------------------------------------------
+
+let memoryInizializzato = false;
+let memoryCards = [];
+let memoryFlipped = [];
+let memoryPairsFound = 0;
+let memoryMoves = 0;
+let memorySeconds = 0;
+let memoryTimerInterval = null;
+
+const MEMORY_SYMBOLS = [
+  { id: 1, icon: '🪙', label: 'Bitcoin' },
+  { id: 2, icon: '🍏', label: 'Apple Tech' },
+  { id: 3, icon: '🥇', label: 'Oro Fisico' },
+  { id: 4, icon: '🛢️', label: 'Petrolio WTI' },
+  { id: 5, icon: '🏛️', label: 'Banca BCE' },
+  { id: 6, icon: '🌍', label: 'MSCI World' }
+];
+
+function inizializzaMemoryGame() {
+  memoryInizializzato = true;
+  memoryPairsFound = 0;
+  memoryMoves = 0;
+  memorySeconds = 0;
+  memoryFlipped = [];
+
+  clearInterval(memoryTimerInterval);
+  memoryTimerInterval = setInterval(() => {
+    memorySeconds++;
+    const min = String(Math.floor(memorySeconds / 60)).padStart(2, '0');
+    const sec = String(memorySeconds % 60).padStart(2, '0');
+    const timerEl = document.getElementById('memoryTimerVal');
+    if (timerEl) timerEl.textContent = `${min}:${sec}`;
+  }, 1000);
+
+  // Duplica e mescola le 6 coppie (12 carte)
+  const deck = [...MEMORY_SYMBOLS, ...MEMORY_SYMBOLS].map((item, idx) => ({
+    uid: idx,
+    pairId: item.id,
+    icon: item.icon,
+    label: item.label,
+    flipped: false,
+    matched: false
+  }));
+
+  // Shuffle Fisher-Yates
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+
+  memoryCards = deck;
+  aggiornaMemoryUI();
+}
+
+function aggiornaMemoryUI() {
+  const container = document.getElementById('memoryGridContainer');
+  const movesEl = document.getElementById('memoryMovesVal');
+  const pairsEl = document.getElementById('memoryPairsVal');
+
+  if (movesEl) movesEl.textContent = memoryMoves;
+  if (pairsEl) pairsEl.textContent = `${memoryPairsFound} / 6`;
+
+  if (!container) return;
+
+  container.innerHTML = memoryCards.map((card, idx) => {
+    const isFlipped = card.flipped || card.matched;
+    return `
+      <div class="memory-card ${isFlipped ? 'flipped' : ''} ${card.matched ? 'matched' : ''}" onclick="giraCartaMemory(${idx})">
+        ${isFlipped ? `
+          <div class="memory-card-icon">${card.icon}</div>
+          <div class="memory-card-label">${card.label}</div>
+        ` : `
+          <div style="font-size:1.8rem; color:#60a5fa;">❓</div>
+        `}
+      </div>
+    `;
+  }).join('');
+}
+
+function giraCartaMemory(idx) {
+  const card = memoryCards[idx];
+  if (!card || card.matched || card.flipped || memoryFlipped.length >= 2) return;
+
+  card.flipped = true;
+  memoryFlipped.push(idx);
+  aggiornaMemoryUI();
+
+  if (memoryFlipped.length === 2) {
+    memoryMoves++;
+    const idx1 = memoryFlipped[0];
+    const idx2 = memoryFlipped[1];
+    const card1 = memoryCards[idx1];
+    const card2 = memoryCards[idx2];
+
+    if (card1.pairId === card2.pairId) {
+      card1.matched = true;
+      card2.matched = true;
+      memoryPairsFound++;
+      memoryFlipped = [];
+      aggiornaMemoryUI();
+
+      if (memoryPairsFound >= 6) {
+        terminaMemoryGame();
+      }
+    } else {
+      setTimeout(() => {
+        card1.flipped = false;
+        card2.flipped = false;
+        memoryFlipped = [];
+        aggiornaMemoryUI();
+      }, 700);
+    }
+  }
+}
+
+function terminaMemoryGame() {
+  clearInterval(memoryTimerInterval);
+  const min = String(Math.floor(memorySeconds / 60)).padStart(2, '0');
+  const sec = String(memorySeconds % 60).padStart(2, '0');
+  const timeStr = `${min}:${sec}`;
+
+  // Calcolo punteggio: più veloce e con meno mosse = punteggio più alto
+  const score = Math.max(100, Math.round(5000 - (memorySeconds * 25) - (memoryMoves * 40)));
+  const detailsStr = `${memoryMoves} mosse in ${timeStr} (${score} pt)`;
+
+  salvaPunteggioLeaderboard('memory', score, detailsStr);
+
+  setTimeout(() => {
+    alert(`🧠 MEMORY FINANZIARIO COMPLETATO!\n\nMosse: ${memoryMoves}\nTempo: ${timeStr}\nPunteggio: ${score} pt\n\nIl tuo risultato è stato salvato nella Classifica Record!`);
+  }, 250);
+}
+
+
+// --------------------------------------------------------
+// 4. SISTEMA CLASSIFICA RECORD (LEADERBOARD PERSISTENTE)
+// --------------------------------------------------------
+
+let currentLeaderboardTab = 'trader';
+
+function caricaLeaderboard(gioco) {
+  try {
+    const raw = localStorage.getItem('snd_minigames_leaderboard');
+    const all = raw ? JSON.parse(raw) : {};
+    return all[gioco] || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function salvaPunteggioLeaderboard(gioco, punteggio, dettagli) {
+  try {
+    const raw = localStorage.getItem('snd_minigames_leaderboard');
+    const all = raw ? JSON.parse(raw) : {};
+    if (!all[gioco]) all[gioco] = [];
+
+    const now = new Date();
+    const dateStr = `${now.getDate().toString().padStart(2, '0')}/${(now.getMonth() + 1).toString().padStart(2, '0')} ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+    all[gioco].push({
+      player: 'Alberto Snidero',
+      score: punteggio,
+      details: dettagli,
+      date: dateStr,
+      timestamp: Date.now()
+    });
+
+    // Ordina decrescente per punteggio
+    all[gioco].sort((a, b) => b.score - a.score);
+    all[gioco] = all[gioco].slice(0, 5); // Mantieni top 5
+
+    localStorage.setItem('snd_minigames_leaderboard', JSON.stringify(all));
+  } catch (e) {
+    console.error("Errore salvataggio leaderboard:", e);
+  }
+}
+
+function mostraLeaderboardGioco(gioco) {
+  currentLeaderboardTab = gioco;
+
+  document.querySelectorAll('.leaderboard-tab-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById(`ltab-${gioco}`);
+  if (btn) btn.classList.add('active');
+
+  const tbody = document.getElementById('leaderboardTableBody');
+  if (!tbody) return;
+
+  const records = caricaLeaderboard(gioco);
+
+  if (!records || records.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align:center; padding:24px; color:#94a3b8;">
+          Nessun record ancora registrato per questa categoria. Gioca una partita per comparire in classifica!
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  const trophies = ['🥇 1°', '🥈 2°', '🥉 3°', '4°', '5°'];
+
+  tbody.innerHTML = records.map((r, idx) => `
+    <tr>
+      <td style="text-align:center; font-weight:700; color:${idx === 0 ? '#fbbf24' : (idx === 1 ? '#cbd5e1' : (idx === 2 ? '#d97706' : '#94a3b8'))};">
+        ${trophies[idx] || (idx + 1) + '°'}
+      </td>
+      <td style="font-weight:600; color:#f8fafc;">${r.player || 'Alberto'}</td>
+      <td style="text-align:right; font-weight:700; color:#38bdf8;">${r.details || r.score}</td>
+      <td style="text-align:right; color:#94a3b8; font-size:0.78rem;">${r.date || 'Recente'}</td>
+    </tr>
+  `).join('');
+}
+
+function azzeraLeaderboardCorrente() {
+  if (!confirm(`Sei sicuro di voler azzerare la classifica per ${currentLeaderboardTab.toUpperCase()}?`)) return;
+
+  try {
+    const raw = localStorage.getItem('snd_minigames_leaderboard');
+    const all = raw ? JSON.parse(raw) : {};
+    all[currentLeaderboardTab] = [];
+    localStorage.setItem('snd_minigames_leaderboard', JSON.stringify(all));
+    mostraLeaderboardGioco(currentLeaderboardTab);
+    mostraNotificaTemporanea("Classifica azzerata con successo.");
+  } catch (e) {
+    console.error("Errore azzeramento leaderboard:", e);
+  }
+}
+
 
 
 
