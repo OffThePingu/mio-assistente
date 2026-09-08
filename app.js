@@ -631,6 +631,7 @@ document.querySelectorAll('.nav-pill').forEach(pill => {
     if (tabName === 'viaweb') caricaFileViaWeb();
     if (tabName === 'hubfinanziario') apriModuloHub(currentHubModule || 'mercati');
     if (tabName === 'minigiochi') inizializzaMinigiochi();
+    if (tabName === 'notizieplus') caricaNotiziePlus();
     if (tabName === 'voice') inizializzaVoiceHub();
     if (tabName === 'info') {
       if (!isGuestMode) {
@@ -3403,11 +3404,26 @@ function apriNotiziePlus(categoria = 'tutte') {
     vaiACartellaGuest();
     return;
   }
-  const modal = document.getElementById('notiziePlusModal');
-  if (modal) {
-    modal.style.display = 'flex';
-  }
   currentNotiziePlusCategory = categoria;
+
+  const lockScreen = document.getElementById('pinLockScreen');
+  const isLockScreenVisible = lockScreen && window.getComputedStyle(lockScreen).display !== 'none';
+
+  if (isLockScreenVisible) {
+    // Apri il modal a schermo intero sopra la lockscreen
+    const modal = document.getElementById('notiziePlusModal');
+    if (modal) modal.style.display = 'flex';
+  } else {
+    // Attiva la scheda Notizie+ nella navbar
+    const pill = document.getElementById('pill-notizieplus');
+    const tab = document.getElementById('tab-notizieplus');
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    if (pill) pill.classList.add('active');
+    if (tab) tab.classList.add('active');
+    aggiornaStatoBottomBar('notizieplus');
+  }
+
   filtraCategoriaNotiziePlus(categoria);
   caricaNotiziePlus();
 }
@@ -3419,21 +3435,24 @@ function chiudiNotiziePlus(e) {
 
 function filtraCategoriaNotiziePlus(cat) {
   currentNotiziePlusCategory = cat;
+
   document.querySelectorAll('.notizieplus-cat-pill').forEach(pill => {
     pill.classList.remove('active');
   });
 
   const catPillMap = {
-    'tutte': 'npCatTutte',
-    'breaking': 'npCatBreaking',
-    'economia': 'npCatEconomia',
-    'italia': 'npCatItalia',
-    'mondo': 'npCatMondo'
+    'tutte': ['npCatTutte', 'tabNpCatTutte'],
+    'breaking': ['npCatBreaking', 'tabNpCatBreaking'],
+    'economia': ['npCatEconomia', 'tabNpCatEconomia'],
+    'italia': ['npCatItalia', 'tabNpCatItalia'],
+    'mondo': ['npCatMondo', 'tabNpCatMondo']
   };
 
-  const activePillId = catPillMap[cat] || 'npCatTutte';
-  const targetPill = document.getElementById(activePillId);
-  if (targetPill) targetPill.classList.add('active');
+  const pillIds = catPillMap[cat] || ['npCatTutte', 'tabNpCatTutte'];
+  pillIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+  });
 
   if (notiziePlusCache) {
     renderizzaNotiziePlusCorpo(notiziePlusCache);
@@ -3441,17 +3460,20 @@ function filtraCategoriaNotiziePlus(cat) {
 }
 
 async function caricaNotiziePlus(force = false) {
-  const body = document.getElementById('notiziePlusBody');
+  const bodyModal = document.getElementById('notiziePlusBody');
+  const bodyTab = document.getElementById('tabNotiziePlusBody');
   const updatedLabel = document.getElementById('notiziePlusUpdatedLabel');
-  if (!body) return;
+
+  const loadingHtml = `
+    <div class="loading-spinner">
+      <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+      <span>Scansione feed ANSA & Il Sole 24 Ore in corso...</span>
+    </div>
+  `;
 
   if (force || !notiziePlusCache) {
-    body.innerHTML = `
-      <div class="loading-spinner">
-        <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
-        <span>Scansione e aggregazione feed ANSA & Il Sole 24 Ore in corso...</span>
-      </div>
-    `;
+    if (bodyModal) bodyModal.innerHTML = loadingHtml;
+    if (bodyTab) bodyTab.innerHTML = loadingHtml;
   }
 
   try {
@@ -3468,24 +3490,31 @@ async function caricaNotiziePlus(force = false) {
     }
   } catch (err) {
     console.error("Errore Notizie+:", err);
-    if (!body.querySelector('.notizieplus-card') && !body.querySelector('.notizieplus-top-card')) {
-      body.innerHTML = `
-        <div style="text-align:center; padding:30px 16px; color:#fca5a5;">
-          <div style="font-size:2rem; margin-bottom:8px;">⚠️</div>
-          <h4 style="color:#fff; margin-bottom:6px;">Impossibile recuperare i feed Notizie+</h4>
-          <p style="font-size:0.84rem; color:#94a3b8;">Verifica la connessione internet del server o riprova tra pochi secondi.</p>
-          <button class="action-btn" onclick="caricaNotiziePlus(true)" style="margin-top:14px; max-width:200px; margin-left:auto; margin-right:auto;">
-            🔄 Riprova
-          </button>
-        </div>
-      `;
+    const errorHtml = `
+      <div style="text-align:center; padding:30px 16px; color:#fca5a5;">
+        <div style="font-size:2rem; margin-bottom:8px;">⚠️</div>
+        <h4 style="color:#fff; margin-bottom:6px;">Impossibile recuperare i feed Notizie+</h4>
+        <p style="font-size:0.84rem; color:#94a3b8;">Verifica la connessione internet del server o riprova tra pochi secondi.</p>
+        <button class="action-btn" onclick="caricaNotiziePlus(true)" style="margin-top:14px; max-width:200px; margin-left:auto; margin-right:auto;">
+          🔄 Riprova
+        </button>
+      </div>
+    `;
+    if (bodyModal && (!bodyModal.querySelector('.notizieplus-card') && !bodyModal.querySelector('.notizieplus-top-card'))) {
+      bodyModal.innerHTML = errorHtml;
+    }
+    if (bodyTab && (!bodyTab.querySelector('.notizieplus-card') && !bodyTab.querySelector('.notizieplus-top-card'))) {
+      bodyTab.innerHTML = errorHtml;
     }
   }
 }
 
+let currentNotiziePlusItems = [];
+let currentNotiziePlusTopNews = null;
+
 function renderizzaNotiziePlusCorpo(data) {
-  const body = document.getElementById('notiziePlusBody');
-  if (!body) return;
+  const bodyModal = document.getElementById('notiziePlusBody');
+  const bodyTab = document.getElementById('tabNotiziePlusBody');
 
   const topNews = data.top_day_news || {};
   const breakingList = data.breaking || [];
@@ -3494,7 +3523,6 @@ function renderizzaNotiziePlusCorpo(data) {
   let itemsToRender = [];
 
   if (currentNotiziePlusCategory === 'tutte') {
-    // Unisci breaking e tutte le categorie
     itemsToRender = [...breakingList];
     Object.keys(categories).forEach(k => {
       categories[k].forEach(item => {
@@ -3509,19 +3537,24 @@ function renderizzaNotiziePlusCorpo(data) {
     itemsToRender = categories[currentNotiziePlusCategory];
   }
 
+  currentNotiziePlusItems = itemsToRender;
+  currentNotiziePlusTopNews = topNews;
+
   let html = '';
 
-  // 1. Mostra SEMPRE in evidenza la Notizia Principale del Giorno (bloccata 24h)
+  // 1. Notizia Principale del Giorno in Evidenza (bloccata 24h ed espandibile)
   if (topNews && topNews.title) {
     html += `
-      <div class="notizieplus-top-card">
+      <div class="notizieplus-top-card" onclick="toggleTopNotiziaCard(this)">
         <div class="notizieplus-top-header">
           <div class="notizieplus-top-tag">⭐ NOTIZIA PRINCIPALE DELLA GIORNATA</div>
           <div class="notizieplus-top-date">📅 ${topNews.date || 'Oggi'} • ${topNews.source || 'ANSA.it'}</div>
         </div>
         <h4 class="notizieplus-top-title">${topNews.title}</h4>
-        <div class="notizieplus-card-actions">
-          <button class="notizieplus-btn-ai" onclick="chiediNotiziaAi('${topNews.title.replace(/'/g, "\\'")}', '${topNews.source || 'ANSA.it'}')">
+        <div class="notizieplus-full-body" style="display:none;" data-loaded="false"></div>
+        <div class="notizieplus-expand-hint">📖 Clicca per leggere approfondimento completo</div>
+        <div class="notizieplus-card-actions" onclick="event.stopPropagation()">
+          <button class="notizieplus-btn-ai" onclick="event.stopPropagation(); chiediNotiziaAi(currentNotiziePlusTopNews?.title || '', currentNotiziePlusTopNews?.source || 'ANSA.it')">
             🤖 Analizza ed Esplora con SND BOT
           </button>
         </div>
@@ -3529,7 +3562,7 @@ function renderizzaNotiziePlusCorpo(data) {
     `;
   }
 
-  // 2. Griglia Notizie Filtrate
+  // 2. Griglia Notizie Filtrate (Espandibili direttamente sul sito come le email)
   if (!itemsToRender || itemsToRender.length === 0) {
     html += `
       <div style="text-align:center; padding:30px; color:#94a3b8;">
@@ -3538,20 +3571,24 @@ function renderizzaNotiziePlusCorpo(data) {
     `;
   } else {
     html += '<div class="notizieplus-cards-grid">';
-    itemsToRender.forEach(item => {
+    itemsToRender.forEach((item, idx) => {
       const isBreaking = (currentNotiziePlusCategory === 'breaking') || (breakingList.some(b => b.title === item.title));
+      const cleanDesc = item.desc ? item.desc.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() : '';
+
       html += `
-        <div class="notizieplus-card">
+        <div class="notizieplus-card" data-idx="${idx}" onclick="toggleNotiziaCard(this, ${idx})">
           <div>
             <div class="notizieplus-card-meta">
               <span class="notizieplus-source-badge">${item.source || 'ANSA'}</span>
               ${isBreaking ? '<span class="notizieplus-badge-breaking">🔴 LIVE FLASH</span>' : `<span class="notizieplus-time-badge">${item.time || 'Oggi'}</span>`}
             </div>
             <h4 class="notizieplus-card-title">${item.title}</h4>
-            ${item.desc ? `<p class="notizieplus-card-desc">${item.desc}</p>` : ''}
+            ${cleanDesc ? `<p class="notizieplus-card-desc">${cleanDesc}</p>` : ''}
+            <div class="notizieplus-full-body" style="display:none;" data-loaded="false"></div>
+            <div class="notizieplus-expand-hint">📖 Clicca per leggere testo completo</div>
           </div>
-          <div class="notizieplus-card-actions">
-            <button class="notizieplus-btn-ai" onclick="chiediNotiziaAi('${item.title.replace(/'/g, "\\'")}', '${item.source || 'ANSA'}')">
+          <div class="notizieplus-card-actions" onclick="event.stopPropagation()">
+            <button class="notizieplus-btn-ai" onclick="event.stopPropagation(); chiediNotiziaAiByIdx(${idx})">
               🤖 Chiedi all'Assistente
             </button>
             ${item.link ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="notizieplus-link-btn" onclick="event.stopPropagation()">🔗 Leggi Fonte</a>` : ''}
@@ -3562,10 +3599,119 @@ function renderizzaNotiziePlusCorpo(data) {
     html += '</div>';
   }
 
-  body.innerHTML = html;
+  if (bodyModal) bodyModal.innerHTML = html;
+  if (bodyTab) bodyTab.innerHTML = html;
+}
+
+async function toggleNotiziaCard(cardEl, idx) {
+  if (!cardEl) return;
+  const item = (currentNotiziePlusItems && currentNotiziePlusItems[idx]) ? currentNotiziePlusItems[idx] : {};
+  const link = item.link || '';
+  const title = item.title || (cardEl.querySelector('.notizieplus-card-title')?.textContent) || '';
+  const source = item.source || 'ANSA';
+
+  const isOpen = cardEl.classList.toggle('open');
+  const hint = cardEl.querySelector('.notizieplus-expand-hint');
+  const fullBody = cardEl.querySelector('.notizieplus-full-body');
+
+  if (isOpen) {
+    if (hint) hint.textContent = '▲ Riduci articolo';
+    if (fullBody) {
+      fullBody.style.display = 'block';
+      if (fullBody.dataset.loaded !== 'true') {
+        fullBody.innerHTML = `
+          <div class="loading-spinner" style="padding:10px 0; justify-content:flex-start;">
+            <img src="loading1.gif" alt="Caricamento" class="spinner-gif" style="width:18px; height:18px;">
+            <span style="font-size:0.82rem; color:#93c5fd;">Caricamento articolo completo in corso...</span>
+          </div>
+        `;
+        try {
+          const params = new URLSearchParams({ url: link, title: title, source: source });
+          const res = await fetch('/api/news/article?' + params.toString());
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.paragraphs && data.paragraphs.length > 0) {
+              fullBody.dataset.loaded = 'true';
+              fullBody.innerHTML = data.paragraphs.map(p => `<p class="notizieplus-paragraph">${p}</p>`).join('');
+              return;
+            }
+          }
+        } catch (e) {
+          console.error("Errore recupero articolo completo:", e);
+        }
+        const descEl = cardEl.querySelector('.notizieplus-card-desc');
+        let fallbackText = descEl ? descEl.textContent : title;
+        fallbackText = fallbackText.replace(/[\.\s…]+$/, '');
+        fullBody.innerHTML = `<p class="notizieplus-paragraph">${fallbackText}.</p>`;
+        fullBody.dataset.loaded = 'true';
+      }
+    }
+  } else {
+    if (hint) hint.textContent = '📖 Clicca per leggere testo completo';
+    if (fullBody) fullBody.style.display = 'none';
+  }
+}
+
+async function toggleTopNotiziaCard(cardEl) {
+  if (!cardEl) return;
+  const item = currentNotiziePlusTopNews || {};
+  const link = item.link || '';
+  const title = item.title || (cardEl.querySelector('.notizieplus-top-title')?.textContent) || '';
+  const source = item.source || 'ANSA.it';
+
+  const isOpen = cardEl.classList.toggle('open');
+  const hint = cardEl.querySelector('.notizieplus-expand-hint');
+  const fullBody = cardEl.querySelector('.notizieplus-full-body');
+
+  if (isOpen) {
+    if (hint) hint.textContent = '▲ Riduci approfondimento';
+    if (fullBody) {
+      fullBody.style.display = 'block';
+      if (fullBody.dataset.loaded !== 'true') {
+        fullBody.innerHTML = `
+          <div class="loading-spinner" style="padding:10px 0; justify-content:flex-start;">
+            <img src="loading1.gif" alt="Caricamento" class="spinner-gif" style="width:18px; height:18px;">
+            <span style="font-size:0.82rem; color:#f59e0b;">Caricamento approfondimento completo in corso...</span>
+          </div>
+        `;
+        try {
+          const params = new URLSearchParams({ url: link, title: title, source: source });
+          const res = await fetch('/api/news/article?' + params.toString());
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success && data.paragraphs && data.paragraphs.length > 0) {
+              fullBody.dataset.loaded = 'true';
+              fullBody.innerHTML = data.paragraphs.map(p => `<p class="notizieplus-paragraph">${p}</p>`).join('');
+              return;
+            }
+          }
+        } catch (e) {
+          console.error("Errore recupero top news articolo:", e);
+        }
+        fullBody.innerHTML = `<p class="notizieplus-paragraph">${title}. La redazione sta monitorando gli sviluppi in tempo reale.</p>`;
+        fullBody.dataset.loaded = 'true';
+      }
+    }
+  } else {
+    if (hint) hint.textContent = '📖 Clicca per leggere approfondimento completo';
+    if (fullBody) fullBody.style.display = 'none';
+  }
+}
+
+function chiediNotiziaAiByIdx(idx) {
+  const item = (currentNotiziePlusItems && currentNotiziePlusItems[idx]) ? currentNotiziePlusItems[idx] : {};
+  chiediNotiziaAi(item.title || '', item.source || 'ANSA');
 }
 
 function chiediNotiziaAi(titolo, fonte = 'ANSA') {
+  const lockScreen = document.getElementById('pinLockScreen');
+  const isLockScreenVisible = lockScreen && window.getComputedStyle(lockScreen).display !== 'none';
+
+  if (isLockScreenVisible || isGuestMode) {
+    alert("Devi essere loggato per utilizzare questo servizio.");
+    return;
+  }
+
   chiudiNotiziePlus();
   const tabChat = document.querySelector('.nav-pill[data-tab="chat"]');
   if (tabChat) tabChat.click();
@@ -3847,18 +3993,26 @@ let speedquizCurrentQ = null;
 let speedquizActive = false;
 
 const SPEEDQUIZ_QUESTIONS = [
-  { q: "Qual è il principale bene rifugio tradizionale contro l'inflazione e le crisi?", a: ["Oro Fisico", "Azioni Growth", "Criptovalute Meme", "Titoli High Yield"], c: 0 },
-  { q: "Chi stabilisce i tassi ufficiali di interesse di riferimento per l'Eurozona?", a: ["BCE (Banca Centrale Europea)", "Federal Reserve", "Fondo Monetario Internazionale", "Commissione UE"], c: 0 },
-  { q: "Se i tassi di interesse di mercato salgono, cosa succede al prezzo dei bond a tasso fisso?", a: ["Il prezzo scende", "Il prezzo sale", "Il prezzo non cambia", "Raddoppia il valore nominale"], c: 0 },
-  { q: "Cosa misura la Duration modificata di un'obbligazione?", a: ["La sensibilità del prezzo a variazioni dei tassi", "La scadenza esatta", "Il rating di credito", "Il rendimento netto a scadenza"], c: 0 },
-  { q: "Quale indice azionario raggruppa le 500 maggiori società quotate negli Stati Uniti?", a: ["S&P 500", "FTSE MIB", "DAX 40", "Nikkei 225"], c: 0 },
-  { q: "Nella direttiva MiFID II, quale valutazione è richiesta per la consulenza in materia di investimenti?", a: ["Valutazione di Adeguatezza", "Solo Appropriattezza", "Nessuna verifica formale", "Autocertificazione"], c: 0 },
-  { q: "Cos'è lo Spread BTP-Bund?", a: ["Il differenziale di rendimento tra decennale italiano e tedesco", "Il tasso di cambio EUR/USD", "La commissione della banca", "Il rendimento del BOT a 12 mesi"], c: 0 },
-  { q: "Quale indicatore misura la volatilità annua di uno strumento finanziario?", a: ["Deviazione Standard (Volatilità)", "Indice di Sharpe", "Duration di Macaulay", "Beta di portafoglio"], c: 0 },
-  { q: "Cos'è un ETF (Exchange Traded Fund)?", a: ["Un fondo quotato a gestione passiva", "Un'obbligazione bancaria strutturata", "Una moneta digitale", "Un prestito tra privati"], c: 0 },
-  { q: "Cosa rappresenta il NAV (Net Asset Value) di un fondo comune?", a: ["Il valore netto della singola quota", "Il totale delle commissioni", "Il rendimento annuo garantito", "Il patrimonio minimo iniziale"], c: 0 },
-  { q: "Qual è l'organo di vigilanza dei mercati finanziari in Italia?", a: ["CONSOB", "Banca d'Italia", "AGCOM", "IVASS"], c: 0 },
-  { q: "Qual è il limite massimo per l'assicurazione dei depositi bancari per depositante (FITD)?", a: ["100.000 €", "50.000 €", "200.000 €", "Illimitato"], c: 0 }
+  { q: "Qual è il principale bene rifugio tradizionale contro l'inflazione e le crisi geopolitiche?", a: ["Oro fisico da investimento", "Azioni tecnologiche growth", "Criptovalute speculative", "Obbligazioni societarie high yield"], c: 0 },
+  { q: "Chi stabilisce i tassi ufficiali di interesse di riferimento per l'Eurozona?", a: ["BCE (Banca Centrale Europea)", "Federal Reserve statunitense", "Fondo Monetario Internazionale", "Commissione Europea"], c: 0 },
+  { q: "Se i tassi di interesse di mercato salgono, cosa accade al prezzo dei bond a tasso fisso?", a: ["Il prezzo del bond scende", "Il prezzo del bond sale", "Il prezzo rimane invariato", "Raddoppia il valore nominale"], c: 0 },
+  { q: "Cosa misura la Duration modificata di un'obbligazione?", a: ["La sensibilità del prezzo ai tassi", "La vita residua anagrafica", "Il merito di credito dell'emittente", "Il rendimento netto a scadenza"], c: 0 },
+  { q: "Quale indice azionario raggruppa le 500 maggiori società a larga capitalizzazione negli USA?", a: ["S&P 500 Index", "FTSE MIB Milano", "DAX 40 Francoforte", "Nikkei 225 Tokyo"], c: 0 },
+  { q: "Nella direttiva MiFID II, quale verifica è obbligatoria per la consulenza in materia di investimenti?", a: ["Valutazione di Adeguatezza", "Valutazione di sola Appropriatezza", "Nessuna verifica formale", "Autocertificazione del cliente"], c: 0 },
+  { q: "Cos'è lo Spread BTP-Bund decennale?", a: ["Differenziale di rendimento Italia-Germania", "Tasso di cambio ufficiale EUR/USD", "Commissione di gestione bancaria", "Rendimento del BOT a dodici mesi"], c: 0 },
+  { q: "Quale indicatore statistico misura la volatilità storica dei rendimenti di un titolo?", a: ["Deviazione Standard (Volatilità)", "Indice di Sharpe del fondo", "Duration media di Macaulay", "Beta di correlazione al mercato"], c: 0 },
+  { q: "Cos'è un ETF (Exchange Traded Fund)?", a: ["Fondo passivo indicizzato e quotato", "Obbligazione strutturata a capitale garantito", "Certificato derivato non regolamentato", "Polizza assicurativa di ramo primo"], c: 0 },
+  { q: "Cosa rappresenta il NAV (Net Asset Value) di un fondo comune di investimento?", a: ["Valore unitario della singola quota", "Totale delle commissioni prelevate", "Rendimento annuo garantito", "Capitale minimo iniziale del gestore"], c: 0 },
+  { q: "Qual è l'autorità pubblica di vigilanza sui mercati finanziari e intermediari in Italia?", a: ["CONSOB", "Banca d'Italia", "AGCM Antitrust", "IVASS Assicurazioni"], c: 0 },
+  { q: "Qual è il limite di tutela per depositante garantito dal Fondo Interbancario (FITD)?", a: ["100.000 euro per banca", "50.000 euro per banca", "200.000 euro per banca", "Copertura totale illimitata"], c: 0 },
+  { q: "Quale tipologia di ordine di borsa viene eseguita immediatamente al miglior prezzo disponibile?", a: ["Ordine al meglio (Market order)", "Ordine con limite di prezzo fissato", "Ordine stop loss condizionato", "Ordine valido fino a cancellazione"], c: 0 },
+  { q: "Cosa si intende per 'Execution Only' nei servizi di investimento?", a: ["Mera esecuzione di ordini impartiti", "Consulenza avanzata personalizzata", "Gestione patrimoniale discrezionale", "Collocamento di prestiti sindacati"], c: 0 },
+  { q: "Cosa misura il rapporto Price/Earnings (P/E) di un titolo azionario?", a: ["Rapporto tra prezzo e utile per azione", "Rapporto tra fatturato e debiti a breve", "Dividendo diviso per il patrimonio", "Crescita dei margini operativi"], c: 0 },
+  { q: "Che tipo di strumento finanziario è un BTP Futura o BTP Valore?", a: ["Titolo di Stato per risparmiatori retail", "Fondo comune bilanciato globale", "Azione priva di diritto di voto", "Derivato di copertura sui tassi"], c: 0 },
+  { q: "Come viene definita la diversificazione di portafoglio secondo la teoria di Markowitz?", a: ["Riduzione del rischio a parità di rendimento", "Massimizzazione delle commissioni", "Concentrazione su un unico asset vincente", "Investimento solo in titoli privi di rischio"], c: 0 },
+  { q: "Cosa misura il coefficiente Beta di un titolo azionario?", a: ["La reattività rispetto al mercato", "La probabilità di default dell'emittente", "La cedola trimestrale staccata", "Il tempo di rimborso del capitale"], c: 0 },
+  { q: "Quale tasso interbancario di riferimento nell'Eurozona ha sostituito il vecchio EONIA?", a: ["€STR (Euro Short-Term Rate)", "Euribor a tre mesi", "SOFR statunitense", "LIBOR londinese"], c: 0 },
+  { q: "Cosa determina l'Euribor a 3 mesi nei mutui ipotecari a tasso variabile?", a: ["La quota interessi periodica", "Il capitale residuo da rimborsare", "Azzera le spese di istruttoria", "Il tetto massimo alla rata futura"], c: 0 }
 ];
 
 function avviaSpeedQuiz() {
@@ -3907,12 +4061,41 @@ function prossimaDomandaSpeedquiz() {
   const grid = document.getElementById('speedquizAnswersGrid');
   if (!qText || !grid) return;
 
-  const randomQ = SPEEDQUIZ_QUESTIONS[Math.floor(Math.random() * SPEEDQUIZ_QUESTIONS.length)];
-  speedquizCurrentQ = randomQ;
+  // Unifica SPEEDQUIZ_QUESTIONS e QUIZ_DATABASE se disponibile
+  let pool = SPEEDQUIZ_QUESTIONS;
+  if (typeof QUIZ_DATABASE !== 'undefined' && Array.isArray(QUIZ_DATABASE) && QUIZ_DATABASE.length > 0) {
+    const formattedQuizData = QUIZ_DATABASE.map(item => ({
+      q: item.q,
+      a: [...item.options],
+      c: item.correct
+    }));
+    pool = [...SPEEDQUIZ_QUESTIONS, ...formattedQuizData];
+  }
 
-  qText.textContent = randomQ.q;
+  const rawQ = pool[Math.floor(Math.random() * pool.length)];
 
-  grid.innerHTML = randomQ.a.map((opt, idx) => `
+  // Mescola le opzioni dinamicamente per randomizzare la posizione della risposta esatta
+  const optionsWithMeta = rawQ.a.map((optText, origIdx) => ({
+    text: optText,
+    isCorrect: origIdx === rawQ.c
+  }));
+
+  for (let i = optionsWithMeta.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [optionsWithMeta[i], optionsWithMeta[j]] = [optionsWithMeta[j], optionsWithMeta[i]];
+  }
+
+  const newCorrectIdx = optionsWithMeta.findIndex(o => o.isCorrect);
+
+  speedquizCurrentQ = {
+    q: rawQ.q,
+    a: optionsWithMeta.map(o => o.text),
+    c: newCorrectIdx
+  };
+
+  qText.textContent = rawQ.q;
+
+  grid.innerHTML = speedquizCurrentQ.a.map((opt, idx) => `
     <button class="speedquiz-ans-btn" onclick="rispondiSpeedQuiz(${idx})">${opt}</button>
   `).join('');
 }

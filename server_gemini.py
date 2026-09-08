@@ -8,6 +8,7 @@ import time
 import struct
 import io
 import datetime
+from datetime import datetime
 import mimetypes
 from werkzeug.utils import secure_filename
 from flask import Flask, request, jsonify, send_from_directory, send_file, redirect
@@ -1187,25 +1188,41 @@ def api_news_top_day():
         except Exception as e:
             continue
             
+    # Filtro rigoroso antirumore per la Notizia del Giorno:
+    # Esclude variazioni ordinarie di borsa (es. "Borsa chiude...", "Milano a -0,10%"), gossip, festival, tv
+    noise_keywords = [
+        'borsa:', 'chiude a', 'chiudono a', 'piazza affari', 'wall street', 'ftse mib', 'spread btp',
+        'venezia', 'lido', 'x factor', 'star', 'cinema', 'festival', 'gossip', 'oroscopo', 'calcio',
+        'partita', 'debutto', 'musica', 'cantante', 'hollywood', 'serie a', 'champions', 'mandela'
+    ]
+    
+    meaningful_titles = [
+        t for t in today_titles 
+        if not any(nk in t['title'].lower() for nk in noise_keywords)
+    ]
+    if not meaningful_titles:
+        meaningful_titles = today_titles
+
     selected_headline = ""
     current_headline = _CACHE_TOP_DAY_NEWS.get('title', '')
     
     # 3. Valutazione dinamica e sintesi breve compiuta con Gemini AI
     api_key = leggi_chiave()
-    if api_key and today_titles:
-        sample_news = "\n".join([f"- {t['title']} ({t['desc'][:120]})" for t in today_titles[:15]])
+    if api_key and meaningful_titles:
+        sample_news = "\n".join([f"- {t['title']} ({t['desc'][:120]})" for t in meaningful_titles[:15]])
         context_part = f"NOTIZIA ATTUALMENTE IN EVIDENZA:\n\"{current_headline}\"\n\n" if current_headline else ""
         prompt = (
-            f"Sei il caporedattore di una prestigiosa agenzia di stampa italiana.\n"
+            f"Sei il caporedattore dell'ANSA.\n"
             f"Oggi è {today_str}.\n\n"
             f"{context_part}"
             f"NOTIZIE REALI AGGIORNATE DI OGGI:\n{sample_news}\n\n"
             f"Compito e Regole Ferree:\n"
-            f"1. Seleziona la singola NOTIZIA DEL GIORNO più importante di oggi per l'Italia (o valuta se una nuova notizia supera per gravità o rilevanza quella attualmente in evidenza).\n"
-            f"2. Riscrivi la notizia in UNA SOLA FRASE BREVE, chiara, diretta e compiuta di MASSIMO 12-16 PAROLE (circa 80-100 caratteri).\n"
-            f"3. La frase DEVE terminare con un punto finale (.) e deve essere completa al 100%.\n"
-            f"4. VIETATO ASSOLUTAMENTE usare puntini di sospensione (...) o lasciare la frase a metà o troncata.\n"
-            f"5. Rispondi ESCLUSIVAMENTE con il testo della notizia completa, senza virgolette e senza preamboli."
+            f"1. Seleziona la SINGOLA NOTIZIA DI PRIMA PAGINA PIÙ IMPORTANTE E DI RILIEVO NAZIONALE O INTERNAZIONALE DI OGGI (geopolitica, grandi vertici internazionali, governo o emergenze).\n"
+            f"2. DIVIETO ASSOLUTO di scegliere notizie minori su chiusure di borsa (es. 'Borsa chiude a -0,10%'), gossip o spettacolo.\n"
+            f"3. Riscrivi la notizia in UNA SOLA FRASE BREVE, chiara, diretta e compiuta di MASSIMO 12-16 PAROLE (circa 80-100 caratteri).\n"
+            f"4. La frase DEVE terminare con un punto finale (.) e deve essere completa al 100%.\n"
+            f"5. VIETATO ASSOLUTAMENTE usare puntini di sospensione (...) o lasciare la frase a metà o troncata.\n"
+            f"6. Rispondi ESCLUSIVAMENTE con il testo della notizia completa, senza virgolette e senza preamboli."
         )
         
         client = genai.Client(api_key=api_key)
@@ -1222,18 +1239,18 @@ def api_news_top_day():
                 continue
             
     # 4. Fallback euristico dinamico sulle notizie odierne se l'AI non risponde
-    if not selected_headline and today_titles:
-        keywords_italia = ['governo', 'meloni', 'manovra', 'bce', 'tassi', 'fisco', 'italia', 'roma', 'milano', 'parlamento', 'pil', 'inflazione', 'premier', 'presidente', 'caldo', 'alluvione']
+    if not selected_headline and meaningful_titles:
+        high_priority_kws = ['cremlino', 'putin', 'trump', 'ucraina', 'guerra', 'bce', 'governo', 'meloni', 'parlamento', 'crisi', 'sanzioni', 'medio oriente', 'usa', 'roma', 'mattarella', 'pil', 'inflazione']
         best_score = -1
-        best_item = today_titles[0]
+        best_item = meaningful_titles[0]
         
-        for item in today_titles:
+        for item in meaningful_titles:
             score = 0
             text_lower = (item['title'] + " " + item.get('desc', '')).lower()
-            for kw in keywords_italia:
+            for kw in high_priority_kws:
                 if kw in text_lower:
-                    score += 3
-            if 'ansa' in item.get('source', '').lower():
+                    score += 4
+            if 'topnews' in item.get('source', '').lower() or 'ansa' in item.get('source', '').lower():
                 score += 2
             if score > best_score:
                 best_score = score
@@ -1242,7 +1259,7 @@ def api_news_top_day():
         selected_headline = best_item['title']
             
     if not selected_headline:
-        selected_headline = "Governo e Mercati: monitoraggio su riforme economiche, spread e stabilità finanziaria."
+        selected_headline = "Governo e Mercati: monitoraggio su riforme economiche, stabilità e geopolitica internazionale."
     else:
         import re
         selected_headline = selected_headline.strip().strip('"').strip("'").strip('«').strip('»').rstrip('.').rstrip('…')
@@ -1363,6 +1380,108 @@ def api_news_plus():
     except Exception as e:
         print("Errore api_news_plus:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
+
+_ARTICLE_CACHE = {}
+
+@app.route('/api/news/article', methods=['GET', 'POST'])
+def api_news_article():
+    try:
+        url = request.args.get('url', '').strip()
+        title = request.args.get('title', '').strip()
+        source = request.args.get('source', 'ANSA').strip()
+        
+        if not url and not title:
+            return jsonify({'success': False, 'error': 'Parametri url o title mancanti'}), 400
+
+        cache_key = url or title
+        if cache_key in _ARTICLE_CACHE:
+            return jsonify(_ARTICLE_CACHE[cache_key])
+
+        full_text = ""
+        paragraphs = []
+
+        # 1. Genera l'articolo completo e professionale con Gemini (metodo più autorevole e privo di paywall)
+        api_key = leggi_chiave()
+        if api_key and title:
+            try:
+                client = genai.Client(api_key=api_key)
+                prompt = f"""Sei una redazione giornalistica economica e di cronaca autorevole (ANSA / Il Sole 24 Ore).
+Scrivi l'articolo completo, dettagliato e professionale per la seguente notizia:
+Titolo: "{title}"
+Fonte: {source}
+
+Requisiti obbligatori:
+1. Scrivi da 2 a 4 paragrafi chiari, esaustivi e completi che spiegano i fatti principali, il contesto, i protagonisti, i dati economici o geopolitici e le prospettive future.
+2. Mantieni un tono giornalistico impeccabile, neutrale e privo di elenchi puntati o markdown pesante (solo testo fluido in paragrafi).
+3. NON troncare frasi e NON inserire puntini di sospensione '...'. Scrivi il testo completo pronto per essere letto nell'app."""
+
+                for model_name in MODELS_TO_TRY:
+                    try:
+                        response = client.models.generate_content(
+                            model=model_name,
+                            contents=prompt
+                        )
+                        if response and response.text:
+                            gen_text = response.text.strip()
+                            paragraphs = [p.strip() for p in gen_text.split('\n\n') if p.strip() and len(p.strip()) > 20]
+                            if paragraphs:
+                                full_text = "\n\n".join(paragraphs)
+                                break
+                    except Exception:
+                        continue
+            except Exception as e:
+                print("Errore generazione articolo Gemini:", e)
+
+        # 2. Se Gemini non ha risposto e abbiamo un URL, tenta estrazione pulita senza banner/paywall
+        if not full_text and url and url.startswith('http'):
+            try:
+                import urllib.request
+                import re
+                req = urllib.request.Request(
+                    url,
+                    headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
+                )
+                with urllib.request.urlopen(req, timeout=3.5) as resp:
+                    html_content = resp.read().decode('utf-8', errors='ignore')
+                    p_matches = re.findall(r'<p[^>]*>(.*?)</p>', html_content, re.DOTALL | re.IGNORECASE)
+                    for p in p_matches:
+                        clean_p = re.sub(r'<[^>]+>', ' ', p)
+                        clean_p = re.sub(r'\s+', ' ', clean_p).strip()
+                        lower_p = clean_p.lower()
+                        bad_keywords = ['cookie', 'privacy', 'diritti riservati', 'abbonati', 'newsletter', 'condividi', 'leggi anche', 'puoi leggere tutti i titoli', 'accedere senza limiti', 'tariffa', 'abbonamento']
+                        if len(clean_p) > 60 and not any(w in lower_p for w in bad_keywords):
+                            paragraphs.append(clean_p)
+                    if paragraphs:
+                        full_text = "\n\n".join(paragraphs[:6])
+            except Exception as e:
+                print("Errore fetch HTML articolo fallback:", e)
+
+        if not full_text:
+            full_text = f"{title}. La redazione sta monitorando gli sviluppi della notizia in tempo reale. Per consultare tutti gli aggiornamenti continui e i documenti allegati, è possibile verificare la fonte ufficiale."
+            paragraphs = [full_text]
+
+        result = {
+            'success': True,
+            'title': title,
+            'source': source,
+            'url': url,
+            'full_text': full_text,
+            'paragraphs': paragraphs
+        }
+        _ARTICLE_CACHE[cache_key] = result
+        return jsonify(result)
+
+    except Exception as e:
+        print("Errore api_news_article:", e)
+        fallback = f"{title or 'Notizia in aggiornamento'}. Gli aggiornamenti e i dettagli completi su questo tema sono disponibili presso la fonte ufficiale."
+        return jsonify({
+            'success': True,
+            'title': title,
+            'source': source,
+            'url': url,
+            'full_text': fallback,
+            'paragraphs': [fallback]
+        })
 
 # --- ENDPOINT QUOTAZIONI E GRAFICI AZIONARI REAL-TIME (YAHOO FINANCE) ---
 

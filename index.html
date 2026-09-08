@@ -20,7 +20,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=8900">
+  <link rel="stylesheet" href="style.css?v=8920">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -1020,6 +1020,41 @@
       </div>
     </section>
 
+    <!-- Scheda Notizie+ (Feed Giornalistico ANSA & Breaking News) -->
+    <section id="tab-notizieplus" class="tab-content">
+      <div class="section-card">
+        <div class="section-header-row">
+          <div>
+            <h3>📰 Notizie+ • Alberto Snidero</h3>
+            <p class="section-desc">Feed ANSA & Il Sole 24 Ore in tempo reale • Notizia del giorno bloccata 24h</p>
+          </div>
+          <button class="icon-refresh-btn" onclick="caricaNotiziePlus(true)" title="Aggiorna Notizie Live">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Filtro Categorie Notizie+ In-Tab -->
+        <div class="notizieplus-cat-nav" style="border-radius:14px; margin-bottom:16px;">
+          <button class="notizieplus-cat-pill active" id="tabNpCatTutte" onclick="filtraCategoriaNotiziePlus('tutte')">🌟 Tutte le Notizie</button>
+          <button class="notizieplus-cat-pill" id="tabNpCatBreaking" onclick="filtraCategoriaNotiziePlus('breaking')">🚨 Ultime Notizie</button>
+          <button class="notizieplus-cat-pill" id="tabNpCatEconomia" onclick="filtraCategoriaNotiziePlus('economia')">📈 Economia & Finanza</button>
+          <button class="notizieplus-cat-pill" id="tabNpCatItalia" onclick="filtraCategoriaNotiziePlus('italia')">🇮🇹 Italia & Politica</button>
+          <button class="notizieplus-cat-pill" id="tabNpCatMondo" onclick="filtraCategoriaNotiziePlus('mondo')">🌐 Mondo & Esteri</button>
+        </div>
+
+        <div class="notizieplus-body" id="tabNotiziePlusBody" style="padding:0;">
+          <div class="loading-spinner">
+            <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+            <span>Caricamento notizie in tempo reale...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Scheda 6: Info & Sicurezza Passkey -->
     <section id="tab-info" class="tab-content">
       <div class="section-card">
@@ -1451,6 +1486,7 @@
         <button class="preview-btn" onclick="chiudiGraficoAzione()">
           Chiudi
         </button>
+      </div>
     </div>
   </div>
 
@@ -1536,8 +1572,8 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=8900"></script>
-  <script src="app.js?v=8900"></script>
+  <script src="quiz_data.js?v=8920"></script>
+  <script src="app.js?v=8920"></script>
 </body>
 </html>
 
