@@ -1585,8 +1585,7 @@ function mostraPunteggioFinale() {
 }
 
 function chiediAnalisiErrori(corrette, totale, percentuale) {
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
   const text = `Ho completato la simulazione dell'esame EFPA EIP con un punteggio di ${corrette}/${totale} (${percentuale}%). Quali argomenti chiave dovrei approfondire e ripassare per consolidare la preparazione?`;
   handleUserSend(text);
 }
@@ -1667,8 +1666,7 @@ function aggiornaDatiMercato(forceNotify = false) {
 }
 
 function chiediCommentoMercato() {
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
   const text = `Fornisci un commento macroeconomico sintetico e professionale sul quadro attuale dei mercati: Spread BTP/Bund a 128 pb, tassi BCE al 3.75%, Euribor 3M al 3.48% e andamento degli indici azionari. Quali sono gli impatti per la pianificazione finanziaria e la duration dei portafogli obbligazionari?`;
   handleUserSend(text);
 }
@@ -3149,8 +3147,7 @@ function renderRealStockSvgChart(data) {
 
 function chiediAnalisiAzioneABot() {
   chiudiGraficoAzione();
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
 
   if (!currentStockData) {
     vaiAChatConRicerca(`Fornisci un'analisi finanziaria approfondita sul titolo ${currentStockSymbol}`);
@@ -3165,57 +3162,6 @@ function chiediAnalisiAzioneABot() {
   }, 150);
 }
 
-function vaiAChatConRicerca(customText) {
-  const pillChat = document.querySelector('.nav-pill[data-tab="chat"]');
-  if (pillChat) pillChat.click();
-
-  setTimeout(() => {
-    const input = document.getElementById('userInput');
-    if (input) {
-      if (customText) input.value = customText;
-      input.focus();
-    }
-  }, 120);
-}
-
-function vaiAHome() {
-  if (isGuestMode) {
-    vaiACartellaGuest();
-    return;
-  }
-  const pillHome = document.querySelector('.nav-pill[data-tab="home"]');
-  if (pillHome) pillHome.click();
-}
-
-function vaiACartellaGuest() {
-  const pillGuest = document.getElementById('pill-guestfolder');
-  if (pillGuest) pillGuest.click();
-}
-
-function vaiAInfo() {
-  const tabInfo = document.getElementById('tab-info');
-  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  if (tabInfo) tabInfo.classList.add('active');
-  if (!isGuestMode) {
-    aggiornaStatoInfoPasskey();
-    aggiornaStatoPushInInfo();
-    inizializzaInfoWidgetSelects();
-  }
-  aggiornaStatoBottomBar('info');
-}
-
-function apriMenuDrawer() {
-  if (isGuestMode) return;
-  const drawer = document.getElementById('fullMenuDrawer');
-  if (drawer) drawer.style.display = 'flex';
-}
-
-function chiudiMenuDrawer() {
-  const drawer = document.getElementById('fullMenuDrawer');
-  if (drawer) drawer.style.display = 'none';
-}
-
 let currentHubModule = 'mercati';
 
 function vaiAHubFinanziario(modulo = 'mercati') {
@@ -3224,10 +3170,7 @@ function vaiAHubFinanziario(modulo = 'mercati') {
     return;
   }
   currentHubModule = modulo;
-  const pillHub = document.getElementById('pill-hubfinanziario');
-  if (pillHub) {
-    pillHub.click();
-  }
+  selezionaTabDaMenu('hubfinanziario');
   apriModuloHub(modulo);
 }
 
@@ -3332,8 +3275,7 @@ function chiediApprofondimentoNotiziaDelGiorno() {
   const headline = currentTopDayNews || (document.getElementById('homeTopDayNewsText')?.textContent) || '';
   if (!headline || headline.includes('Caricamento')) return;
 
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
 
   const prompt = `Fornisci un commento e un'analisi approfondita sulla Notizia del Giorno di oggi (${currentTopDayNewsSource}):\n\n"${headline}"\n\nQuali sono i principali risvolti, i contesti chiave e le implicazioni?`;
   setTimeout(() => {
@@ -4099,8 +4041,7 @@ function chiediNotiziaAi(titolo, fonte = 'ANSA') {
   }
 
   chiudiNotiziePlus();
-  const tabChat = document.querySelector('.nav-pill[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
 
   const prompt = `Fornisci un'analisi giornalistica, macroeconomica e di contesto approfondita sulla seguente notizia (${fonte}):\n\n"${titolo}"\n\nQuali sono le cause, gli sviluppi attesi e il potenziale impatto per mercati e cittadini?`;
   setTimeout(() => {
