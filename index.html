@@ -20,7 +20,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=8920">
+  <link rel="stylesheet" href="style.css?v=9000">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -192,7 +192,7 @@
   <!-- Applicazione Principale (Nascosta prima del login) -->
   <div class="app-container" id="mainApp" style="display:none;">
     
-    <!-- Header Verde con Tasto ESCI e Logo X -->
+    <!-- Header Verde Originale con Tasto ESCI (Invariato al 100%) -->
     <header class="app-header-green">
       <div class="header-inner">
         <div class="header-left-brand">
@@ -203,9 +203,10 @@
             <div class="brand-author-header">Alberto Snidero</div>
           </div>
         </div>
+
         <button class="esci-btn" onclick="esciVersoSitoPrincipale()" title="Esci dall'applicazione">
           <span>Esci</span>
-          <svg class="esci-arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="esci-arrow-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="5" y1="12" x2="19" y2="12"></line>
             <polyline points="12 5 19 12 12 19"></polyline>
           </svg>
@@ -213,35 +214,88 @@
       </div>
     </header>
 
-    <!-- Sottomenu Barra Blu con Frecce di Scorrimento -->
-    <nav class="nav-pills-blue">
-      <div class="nav-wrapper">
-        <button class="nav-scroll-btn nav-scroll-left" onclick="scolliSottomenu(-200)" aria-label="Scorri a sinistra" title="Scorri a sinistra">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-        </button>
+    <!-- Corpo Workspace Desktop OS con Sidebar a Sinistra e Master-Detail Panes -->
+    <div class="apple-workspace-body">
+      
+      <!-- Sidebar Verticale a Sinistra (Fedele all'immagine di riferimento) -->
+      <aside class="apple-sidebar" id="appleSidebar">
+        <div class="sidebar-nav-list" id="sidebarNavList">
+          <button class="sidebar-nav-item active" id="side-home" onclick="selezionaTabDaMenu('home')" title="Dashboard">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+            </div>
+            <span class="sidebar-label">Dashboard</span>
+          </button>
+          
+          <button class="sidebar-nav-item" id="side-notizieplus" onclick="selezionaTabDaMenu('notizieplus')" title="Notizie">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>
+            </div>
+            <span class="sidebar-label">Notizie</span>
+          </button>
 
-        <div class="nav-inner" id="navInnerPills">
-          <button class="nav-pill" id="pill-guestfolder" data-tab="guestfolder" style="display:none;">Documenti Condivisi</button>
-          <button class="nav-pill active" id="pill-home" data-tab="home">🏠 Home Dashboard</button>
-          <button class="nav-pill" id="pill-chat" data-tab="chat">Chat & Assistente</button>
-          <button class="nav-pill" id="pill-email" data-tab="email">Posta Gmail</button>
-          <button class="nav-pill" id="pill-calendar" data-tab="calendar">Agenda Google</button>
-          <button class="nav-pill" id="pill-viaweb" data-tab="viaweb">Archivio VIA-WEB</button>
-          <button class="nav-pill" id="pill-hubfinanziario" data-tab="hubfinanziario">💼 Hub Finanziario</button>
-          <button class="nav-pill" id="pill-minigiochi" data-tab="minigiochi">🎮 Minigiochi</button>
-          <button class="nav-pill" id="pill-notizieplus" data-tab="notizieplus" onclick="apriNotiziePlus()">📰 Notizie+</button>
-          <button class="nav-pill" id="pill-voice" data-tab="voice">Note Vocali & Voice AI</button>
+          <button class="sidebar-nav-item" id="side-email" onclick="selezionaTabDaMenu('email')" title="Posta Gmail">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            </div>
+            <span class="sidebar-label">Gmail</span>
+          </button>
+
+          <button class="sidebar-nav-item" id="side-calendar" onclick="selezionaTabDaMenu('calendar')" title="Agenda Google">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+            </div>
+            <span class="sidebar-label">Calendar</span>
+          </button>
+
+          <button class="sidebar-nav-item" id="side-viaweb" onclick="selezionaTabDaMenu('viaweb')" title="Archivio Documenti Drive">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+            </div>
+            <span class="sidebar-label">Archivio</span>
+          </button>
+
+          <button class="sidebar-nav-item" id="side-chat" onclick="selezionaTabDaMenu('chat')" title="SND BOT Assistente AI">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path><path d="M5 3v4"></path><path d="M19 17v4"></path><path d="M3 5h4"></path><path d="M17 19h4"></path></svg>
+            </div>
+            <span class="sidebar-label">AI Chat</span>
+          </button>
+
+          <button class="sidebar-nav-item" id="side-hubfinanziario" onclick="selezionaTabDaMenu('hubfinanziario')" title="Hub Finanziario">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="20" y2="10"></line><line x1="18" x2="18" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="16"></line></svg>
+            </div>
+            <span class="sidebar-label">Finanza</span>
+          </button>
+
+          <button class="sidebar-nav-item" id="side-minigiochi" onclick="selezionaTabDaMenu('minigiochi')" title="Minigiochi">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" x2="10" y1="12" y2="12"></line><line x1="8" x2="8" y1="10" y2="14"></line><line x1="15" x2="15.01" y1="13" y2="13"></line><line x1="18" x2="18.01" y1="11" y2="11"></line><rect width="20" height="12" x="2" y="6" rx="6"></rect></svg>
+            </div>
+            <span class="sidebar-label">Minigiochi</span>
+          </button>
+
+          <button class="sidebar-nav-item" id="side-voice" onclick="selezionaTabDaMenu('voice')" title="Voice AI">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+            </div>
+            <span class="sidebar-label">Voice AI</span>
+          </button>
+
+          <button class="sidebar-nav-item" id="side-guestfolder" onclick="selezionaTabDaMenu('guestfolder')" style="display:none;" title="File Condivisi">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            </div>
+            <span class="sidebar-label">Guest</span>
+          </button>
         </div>
+      </aside>
 
-        <button class="nav-scroll-btn nav-scroll-right" onclick="scolliSottomenu(200)" aria-label="Scorri a destra" title="Scorri a destra">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="9 18 15 12 9 6"></polyline>
-          </svg>
-        </button>
-      </div>
-    </nav>
+      <!-- Area Principale di Lavoro -->
+      <div class="apple-main-workspace">
+        <!-- Finestra Applicativa Apple Glass (Contenitore Schede) -->
+        <div class="apple-workspace-card">
 
     <!-- Banner Notifiche Live da webApp CONSOLE -->
     <div id="appNotificationBanner" class="console-live-banner" style="display:none;"></div>
@@ -274,54 +328,108 @@
       <button class="passkey-banner-btn" onclick="creaPasskey()">Configura ora</button>
     </div>
 
-    <!-- Scheda 0: HOME Dashboard a Widget (Vista Principale) -->
+    <!-- Scheda 0: HOME Dashboard (Apple Workspace Split Layout con Feed & Mercati Live) -->
     <section id="tab-home" class="tab-content active">
-      <div class="home-dashboard-layout">
+      <div class="workspace-split-layout">
         
-        <!-- Riga Widget Superiori (Slot 1 e Slot 2) -->
-        <div class="home-widgets-row">
-          <div class="home-widget-box" id="homeWidgetSlot0" onclick="cliccaWidgetSlot(0)">
-            <div class="widget-loading">Caricamento widget...</div>
+        <!-- Colonna Sinistra: Master Activity Feed & Moduli -->
+        <div class="workspace-master-col">
+          <div class="master-header-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <h2 class="master-app-title">Dashboard</h2>
+              <span class="live-status-pill">Live</span>
+            </div>
+            <button class="master-compose-btn" onclick="apriPersonalizzaDashboard()" title="Personalizza Home Screen">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              <span>Personalizza</span>
+            </button>
           </div>
-          <div class="home-widget-box" id="homeWidgetSlot1" onclick="cliccaWidgetSlot(1)">
-            <div class="widget-loading">Caricamento widget...</div>
-          </div>
-        </div>
 
-        <!-- Barra di Ricerca Dimostrativa Centrale AI -->
-        <div class="home-search-container" onclick="vaiAChatConRicerca()" title="Clicca per chattare con l'Assistente AI">
-          <div class="home-search-bar">
-            <span class="home-search-text">Chiedi qualsiasi cosa a SND BOT...</span>
-            <div class="home-search-btn-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
+          <!-- Filtri Categorie Feed -->
+          <div class="master-subnav-row feed-filter-bar" id="homeFeedFilterRow">
+            <button class="subnav-pill-btn active" id="homeFilter-tutto" onclick="filtraDashboardFeed('tutto')">
+              <span>🌟 Tutto</span>
+            </button>
+            <button class="subnav-pill-btn" id="homeFilter-notizie" onclick="filtraDashboardFeed('notizie')">
+              <span>📰 Notizie</span>
+            </button>
+            <button class="subnav-pill-btn" id="homeFilter-email" onclick="filtraDashboardFeed('email')">
+              <span>✉️ Email</span>
+            </button>
+            <button class="subnav-pill-btn" id="homeFilter-calendar" onclick="filtraDashboardFeed('calendar')">
+              <span>📅 Agenda</span>
+            </button>
+            <button class="subnav-pill-btn" id="homeFilter-mercati" onclick="filtraDashboardFeed('mercati')">
+              <span>📈 Mercati</span>
+            </button>
+          </div>
+
+          <!-- Lista Feed Dinamica Personalizzabile -->
+          <div id="dashboardFeedList" class="master-items-list">
+            <div class="loading-spinner">
+              <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+              <span>Sincronizzazione feed personalizzato in corso...</span>
             </div>
           </div>
+
+          <!-- Barra Scorciatoie Rapide ai Moduli -->
+          <div class="quick-nav-chips-row">
+            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('email')" title="Apri Gmail">✉️ Gmail</button>
+            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('calendar')" title="Apri Calendar">📅 Agenda</button>
+            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('viaweb')" title="Apri Drive">📂 Drive</button>
+            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('hubfinanziario')" title="Apri Finanza">📈 Finanza</button>
+            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('minigiochi')" title="Apri Minigiochi">🎮 Giochi</button>
+          </div>
         </div>
 
-        <!-- Riga Widget Inferiori (Slot 3 e Slot 4) -->
-        <div class="home-widgets-row">
-          <div class="home-widget-box" id="homeWidgetSlot2" onclick="cliccaWidgetSlot(2)">
-            <div class="widget-loading">Caricamento widget...</div>
+        <!-- Colonna Destra: Dettaglio, Grafico Interattivo Mercati & Live Insights -->
+        <div class="workspace-detail-col" id="dashboardDetailPane">
+          <div class="detail-header-group">
+            <span class="detail-cat-badge" id="dashDetailBadge">LIVE INSIGHT & MERCATI</span>
+            <h2 class="detail-main-title" id="dashDetailTitle">Panoramica Finanziaria & Notizie Flash</h2>
+            <div class="detail-meta-line" id="dashDetailMeta">SND BOT • Aggiornamento in tempo reale</div>
           </div>
-          <div class="home-widget-box" id="homeWidgetSlot3" onclick="cliccaWidgetSlot(3)">
-            <div class="widget-loading">Caricamento widget...</div>
-          </div>
-        </div>
 
-        <!-- Banner Verde con Notizie Live (Ticker Scorrevole Ultima Ora) -->
-        <div class="news-ticker-green" onclick="apriNotiziePlus()" style="cursor:pointer;" title="Clicca per aprire Notizie+">
-          <div class="news-ticker-badge">News</div>
-          <div class="news-ticker-viewport">
-            <div class="news-ticker-track" id="newsTickerTrack">
-              <span class="news-ticker-item">Caricamento ultime notizie di cronaca ed economia...</span>
+          <!-- Grafico Mercato Live Interattivo Integrato -->
+          <div class="detail-chart-box" id="homeDetailChartBox">
+            <div class="detail-chart-header">
+              <div class="dch-title" id="homeChartTitle">MSCI World Index (URTH)</div>
+              <div class="dch-metrics">
+                <span class="dch-val" id="homeChartVal">---</span>
+                <span class="dch-delta" id="homeChartDelta">---</span>
+              </div>
+            </div>
+            
+            <!-- Timeframe selector -->
+            <div class="home-chart-tf-row">
+              <button class="msci-tf-btn" id="homeTf-1d" onclick="cambiaHomeChartTf('1d')">1G</button>
+              <button class="msci-tf-btn" id="homeTf-5d" onclick="cambiaHomeChartTf('5d')">1S</button>
+              <button class="msci-tf-btn active" id="homeTf-1mo" onclick="cambiaHomeChartTf('1mo')">1M</button>
+              <button class="msci-tf-btn" id="homeTf-1y" onclick="cambiaHomeChartTf('1y')">1A</button>
+              <button class="msci-tf-btn" id="homeTf-5y" onclick="cambiaHomeChartTf('5y')">5A</button>
+            </div>
+
+            <div class="detail-svg-chart" id="homeChartSvgContainer">
+              <!-- Render dinamico SVG grafico reale via JS -->
             </div>
           </div>
+
+          <!-- Testo e Approfondimenti / Lettore Dettaglio -->
+          <div class="detail-body-text" id="dashDetailBody">
+            <p>Seleziona una notizia, un'email o un evento dal feed a sinistra per visualizzarne i dettagli e richiedere un'analisi immediata a SND BOT.</p>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="dash-detail-actions" id="dashDetailActions">
+            <button class="dash-action-btn primary" onclick="chiediAnalisiHomeItem()">
+              🤖 Chiedi analisi a SND BOT
+            </button>
+            <button class="dash-action-btn secondary" onclick="apriGraficoAzione(currentHomeStockSymbol || 'URTH')">
+              📊 Apri Grafico Completo
+            </button>
+          </div>
+
         </div>
-
-
 
       </div>
     </section>
@@ -374,29 +482,101 @@
       </div>
     </main>
 
-    <!-- Scheda 2: Email Live -->
+    <!-- Scheda 2: Email Live (Gmail Master-Detail come nel Mockup Apple) -->
     <section id="tab-email" class="tab-content">
-      <div class="section-card">
-        <div class="section-header-row">
-          <div>
-            <h3>Posta in arrivo</h3>
-            <p class="section-desc">Messaggi sincronizzati dal tuo account Google Gmail</p>
-          </div>
-          <button class="icon-refresh-btn" onclick="caricaEmail(true)" title="Aggiorna messaggi">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <polyline points="1 20 1 14 7 14"></polyline>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-            </svg>
-          </button>
-        </div>
+      <div class="workspace-split-layout">
         
-        <div id="emailContainer" class="email-list">
-          <div class="loading-spinner">
-            <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
-            <span>Sincronizzazione messaggi di posta...</span>
+        <!-- Colonna Sinistra: Lista Messaggi Gmail -->
+        <div class="workspace-master-col">
+          <div class="master-header-row">
+            <h2 class="master-app-title">Gmail</h2>
+            <button class="master-compose-btn" onclick="apriComponiEmail()" title="Nuovo Messaggio">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              <span>Compose</span>
+            </button>
+          </div>
+
+          <div class="master-subnav-row">
+            <button class="subnav-pill-btn active" id="filterGmailInbox" onclick="filtraGmailCartella('inbox')">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+              <span>Inbox</span>
+            </button>
+            <button class="subnav-pill-btn" id="filterGmailSent" onclick="filtraGmailCartella('sent')">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              <span>Sent</span>
+            </button>
+            <button class="subnav-pill-btn" id="filterGmailDrafts" onclick="filtraGmailCartella('drafts')">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <span>Drafts</span>
+            </button>
+          </div>
+
+          <div id="emailContainer" class="master-items-list">
+            <div class="loading-spinner">
+              <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+              <span>Sincronizzazione messaggi di posta...</span>
+            </div>
           </div>
         </div>
+
+        <!-- Colonna Destra: Lettore Dettaglio & Analisi Mercati (Fedele al Mockup) -->
+        <div class="workspace-detail-col" id="emailDetailPane">
+          <div class="detail-header-group">
+            <span class="detail-cat-badge">Notizie - Mercati</span>
+            <h2 class="detail-main-title" id="detailPaneTitle">Analisi di Mercato: Q4 e Previsioni 2024</h2>
+            <div class="detail-meta-line" id="detailPaneMeta">by Alberto Snidero • 14 Set 2026</div>
+          </div>
+
+          <!-- Grafico Finanziario Interattivo Integrato (come nel Mockup) -->
+          <div class="detail-chart-box" id="detailChartBox">
+            <div class="detail-chart-header">
+              <div class="dch-title">Andamento Finanziario Trimestrale</div>
+              <div class="dch-metrics">
+                <span class="dch-val">14,2B</span>
+                <span class="dch-delta">+8.5%</span>
+              </div>
+            </div>
+            <div class="detail-svg-chart" id="detailChartSvg">
+              <!-- SVG Curva Mercato con Punti Interattivi -->
+              <svg viewBox="0 0 500 160" width="100%" height="150" style="overflow:visible;">
+                <defs>
+                  <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 20 130 Q 140 110 240 90 T 460 30 L 460 145 L 20 145 Z" fill="url(#chartGrad)"/>
+                <path d="M 20 130 Q 140 110 240 90 T 460 30" fill="none" stroke="#3b82f6" stroke-width="3" stroke-linecap="round"/>
+                <!-- Punti -->
+                <circle cx="20" cy="130" r="4" fill="#3b82f6"/>
+                <circle cx="130" cy="115" r="4" fill="#3b82f6"/>
+                <circle cx="240" cy="90" r="4" fill="#3b82f6"/>
+                <circle cx="350" cy="65" r="4" fill="#3b82f6"/>
+                <circle cx="460" cy="30" r="6" fill="#60a5fa" stroke="#ffffff" stroke-width="2"/>
+                <!-- Label Asse X -->
+                <text x="20" y="155" fill="#64748b" font-size="11">Lug</text>
+                <text x="130" y="155" fill="#64748b" font-size="11">Ago</text>
+                <text x="240" y="155" fill="#64748b" font-size="11">Set</text>
+                <text x="350" y="155" fill="#64748b" font-size="11">Ott</text>
+                <text x="460" y="155" fill="#64748b" font-size="11">Nov</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Testo e Approfondimenti con Tag Performance -->
+          <div class="detail-body-text" id="detailPaneBody">
+            <p>Il contesto macroeconomico e l'andamento dei mercati globali mostrano segnali di crescita selettiva sui principali indici e titoli guida, trainati dalla politica monetaria e dagli utili societari:</p>
+            <ul class="detail-bullet-list">
+              <li>Crescita degli indici tecnologici con forte momentum (<span class="perf-tag green">AAPL +5.2%</span>).</li>
+              <li>Performance stabile del comparto software e cloud enterprise (<span class="perf-tag green">MSFT +3.1%</span>).</li>
+              <li>Previsioni sui tassi BCE e Federal Reserve con scenario di stabilizzazione nel medio termine.</li>
+            </ul>
+            <p style="margin-top:14px; font-size:0.84rem; color:#94a3b8;">
+              <em>Seleziona un'email dalla lista a sinistra per leggerne il contenuto completo e richiedere un'analisi contestuale a SND BOT.</em>
+            </p>
+          </div>
+        </div>
+
       </div>
     </section>
 
@@ -1300,7 +1480,11 @@
       </div>
     </section>
 
-    <!-- Barra di Navigazione Inferiore Fissa Ciano (MENU, HOME, INFO) -->
+        </div> <!-- .apple-workspace-card -->
+      </div> <!-- .apple-main-workspace -->
+    </div> <!-- .apple-workspace-body -->
+
+    <!-- Barra di Navigazione Inferiore Fissa (Solo Mobile) -->
     <nav class="app-bottom-bar">
       <button class="bottom-nav-btn" id="btnBottomMenu" onclick="apriMenuDrawer()" title="Apri Menu Completo">
         <div class="bottom-nav-icon">
@@ -1358,49 +1542,67 @@
 
         <div class="menu-tiles-grid">
           <div class="menu-tile" onclick="selezionaTabDaMenu('home')">
-            <div class="menu-tile-icon">🏠</div>
-            <div class="menu-tile-name">Home Dashboard</div>
-            <div class="menu-tile-desc">Widget e Notizie di Attualità</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+            </div>
+            <div class="menu-tile-name">Dashboard</div>
+            <div class="menu-tile-desc">Widget interattivi e Attualità</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('chat')">
-            <div class="menu-tile-icon">🤖</div>
-            <div class="menu-tile-name">Chat & Assistente</div>
-            <div class="menu-tile-desc">Interroga SND BOT con memoria</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"></path><path d="M4 11a8 8 0 0 1 16 0v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7z"></path><circle cx="9" cy="15" r="1"></circle><circle cx="15" cy="15" r="1"></circle><path d="M9 19h6"></path></svg>
+            </div>
+            <div class="menu-tile-name">Assistente AI</div>
+            <div class="menu-tile-desc">SND BOT con memoria e contesto live</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('email')">
-            <div class="menu-tile-icon">📧</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"></rect><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path></svg>
+            </div>
             <div class="menu-tile-name">Posta Gmail</div>
             <div class="menu-tile-desc">Email in arrivo e notifiche</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('calendar')">
-            <div class="menu-tile-icon">📅</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"></rect><line x1="16" x2="16" y1="2" y2="6"></line><line x1="8" x2="8" y1="2" y2="6"></line><line x1="3" x2="21" y1="10" y2="10"></line></svg>
+            </div>
             <div class="menu-tile-name">Agenda Google</div>
-            <div class="menu-tile-desc">Appuntamenti e scadenze</div>
+            <div class="menu-tile-desc">Appuntamenti e scadenze live</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('viaweb')">
-            <div class="menu-tile-icon">📁</div>
-            <div class="menu-tile-name">Archivio VIA-WEB</div>
-            <div class="menu-tile-desc">Documenti Cloud e file Drive</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+            </div>
+            <div class="menu-tile-name">Archivio Drive</div>
+            <div class="menu-tile-desc">Documenti Cloud VIA-WEB</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('hubfinanziario')">
-            <div class="menu-tile-icon">💼</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"></line><line x1="18" x2="18" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="16"></line></svg>
+            </div>
             <div class="menu-tile-name">Hub Finanziario</div>
-            <div class="menu-tile-desc">Mercati, Quiz, Calcolatori, Flashcard, Report</div>
+            <div class="menu-tile-desc">Mercati, Grafici, Formule & Report</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('minigiochi')">
-            <div class="menu-tile-icon">🎮</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="12" y2="12"></line><line x1="8" x2="8" y1="10" y2="14"></line><line x1="15" x2="15.01" y1="13" y2="13"></line><line x1="18" x2="18.01" y1="11" y2="11"></line><rect width="20" height="12" x="2" y="6" rx="6"></rect></svg>
+            </div>
             <div class="menu-tile-name">Minigiochi</div>
-            <div class="menu-tile-desc">Trading Flash, Speed Quiz, Memory e Classifica</div>
+            <div class="menu-tile-desc">Trading Flash, Speed Quiz & Classifiche</div>
           </div>
           <div class="menu-tile" onclick="apriNotiziePlus(); chiudiMenuDrawer();">
-            <div class="menu-tile-icon">📰</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>
+            </div>
             <div class="menu-tile-name">Notizie+</div>
-            <div class="menu-tile-desc">Hub ANSA, Top Notizia 24h & Breaking News</div>
+            <div class="menu-tile-desc">ANSA & Sole 24 Ore in tempo reale</div>
           </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('voice')">
-            <div class="menu-tile-icon">🎙️</div>
-            <div class="menu-tile-name">Note Vocali & Voice AI</div>
-            <div class="menu-tile-desc">In Lavorazione</div>
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+            </div>
+            <div class="menu-tile-name">Voice AI</div>
+            <div class="menu-tile-desc">Note Vocali e assistente vocale</div>
           </div>
         </div>
       </div>
@@ -1572,8 +1774,90 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=8920"></script>
-  <script src="app.js?v=8920"></script>
+  <!-- Modal Personalizzazione Dashboard Home (Apple Style) -->
+  <div id="customizeDashboardModal" class="preview-modal-overlay" style="display:none;" onclick="chiudiPersonalizzaDashboard(event)">
+    <div class="customize-dash-modal-box" onclick="event.stopPropagation()">
+      <div class="customize-modal-header">
+        <div class="customize-modal-title-wrap">
+          <div class="custom-badge-icon">⚙️</div>
+          <div>
+            <h3 class="customize-modal-title">Personalizza Dashboard Home</h3>
+            <p class="customize-modal-subtitle">Scegli i flussi di dati e gli indicatori da visualizzare nel tuo feed</p>
+          </div>
+        </div>
+        <button class="preview-close-btn" onclick="chiudiPersonalizzaDashboard()" title="Chiudi">✕</button>
+      </div>
+
+      <div class="customize-modal-body">
+        <div class="custom-section-label">Flussi di Contenuto Attivi</div>
+        
+        <label class="custom-toggle-card">
+          <div class="custom-toggle-info">
+            <span class="custom-toggle-icon">📰</span>
+            <div>
+              <div class="custom-toggle-name">Notizie ANSA & Economia Live</div>
+              <div class="custom-toggle-desc">Ultima ora, cronaca, mercati e rassegna stampa</div>
+            </div>
+          </div>
+          <input type="checkbox" id="chkCustNews" class="apple-switch" checked>
+        </label>
+
+        <label class="custom-toggle-card">
+          <div class="custom-toggle-info">
+            <span class="custom-toggle-icon">✉️</span>
+            <div>
+              <div class="custom-toggle-name">Posta in Arrivo Gmail</div>
+              <div class="custom-toggle-desc">Sincronizzazione degli ultimi messaggi ricevuti</div>
+            </div>
+          </div>
+          <input type="checkbox" id="chkCustEmail" class="apple-switch" checked>
+        </label>
+
+        <label class="custom-toggle-card">
+          <div class="custom-toggle-info">
+            <span class="custom-toggle-icon">📅</span>
+            <div>
+              <div class="custom-toggle-name">Agenda Google Calendar</div>
+              <div class="custom-toggle-desc">Prossimi appuntamenti, lezioni e scadenze</div>
+            </div>
+          </div>
+          <input type="checkbox" id="chkCustCalendar" class="apple-switch" checked>
+        </label>
+
+        <label class="custom-toggle-card">
+          <div class="custom-toggle-info">
+            <span class="custom-toggle-icon">📈</span>
+            <div>
+              <div class="custom-toggle-name">Segnali di Mercato & Spread</div>
+              <div class="custom-toggle-desc">Indicatori di borsa, BTP/Bund ed indici azionari</div>
+            </div>
+          </div>
+          <input type="checkbox" id="chkCustMarket" class="apple-switch" checked>
+        </label>
+
+        <div class="custom-section-label" style="margin-top:16px;">Indice Predefinito Grafico Destro</div>
+        <div class="custom-select-wrap">
+          <select id="selCustStock" class="custom-select-input">
+            <option value="URTH">MSCI World Index (URTH)</option>
+            <option value="FTSEMIB.MI">FTSE MIB (Piazza Affari)</option>
+            <option value="^GSPC">S&P 500 (Wall Street)</option>
+            <option value="AAPL">Apple Inc. (AAPL)</option>
+            <option value="AMZN">Amazon.com, Inc. (AMZN)</option>
+            <option value="MSFT">Microsoft Corporation (MSFT)</option>
+            <option value="NVDA">NVIDIA Corporation (NVDA)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="customize-modal-footer">
+        <button class="preview-btn" onclick="chiudiPersonalizzaDashboard()">Annulla</button>
+        <button class="action-btn" onclick="salvaPersonalizzaDashboard()">Salva Preferenze</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="quiz_data.js?v=9000"></script>
+  <script src="app.js?v=9000"></script>
 </body>
 </html>
 

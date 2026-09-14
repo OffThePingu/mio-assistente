@@ -606,45 +606,98 @@ if (guestCodeInputField) {
   });
 }
 
-// Gestione Schede di Navigazione
-document.querySelectorAll('.nav-pill').forEach(pill => {
-  pill.addEventListener('click', (e) => {
-    const tabName = pill.dataset.tab;
-    
-    // Protezione rigida: se in modalità ospite, blocca qualunque scheda diversa da guestfolder e info
-    if (isGuestMode && tabName !== 'guestfolder' && tabName !== 'info') {
-      if (e) e.preventDefault();
-      vaiACartellaGuest();
-      return;
-    }
+// Gestione Schede di Navigazione Apple Workspace & Responsive
+function selezionaTabDaMenu(tabName) {
+  // Protezione rigida: se in modalità ospite, blocca qualunque scheda diversa da guestfolder e info
+  if (isGuestMode && tabName !== 'guestfolder' && tabName !== 'info') {
+    vaiACartellaGuest();
+    return;
+  }
 
-    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-    
-    pill.classList.add('active');
-    const target = document.getElementById('tab-' + tabName);
-    if (target) target.classList.add('active');
-    
-    if (tabName === 'home') inizializzaHomeDashboard();
-    if (tabName === 'email') caricaEmail();
-    if (tabName === 'calendar') caricaCalendario();
-    if (tabName === 'viaweb') caricaFileViaWeb();
-    if (tabName === 'hubfinanziario') apriModuloHub(currentHubModule || 'mercati');
-    if (tabName === 'minigiochi') inizializzaMinigiochi();
-    if (tabName === 'notizieplus') caricaNotiziePlus();
-    if (tabName === 'voice') inizializzaVoiceHub();
-    if (tabName === 'info') {
-      if (!isGuestMode) {
-        aggiornaStatoInfoPasskey();
-        inizializzaInfoWidgetSelects();
-      }
-    }
-    if (tabName === 'guestfolder') caricaFileGuestCode(currentGuestCode);
-    
-    // Sincronizza lo stato attivo della bottom bar
-    aggiornaStatoBottomBar(tabName);
+  // Se drawer aperto, chiudilo
+  const drawer = document.getElementById('fullMenuDrawer');
+  if (drawer) drawer.style.display = 'none';
+
+  // Aggiorna bottoni sidebar dock Apple
+  document.querySelectorAll('.sidebar-nav-item').forEach(btn => {
+    btn.classList.remove('active');
   });
-});
+  const sideBtn = document.getElementById('side-' + tabName);
+  if (sideBtn) sideBtn.classList.add('active');
+
+  // Aggiorna pills sottomenu se presenti
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  const pill = document.getElementById('pill-' + tabName);
+  if (pill) pill.classList.add('active');
+
+  // Aggiorna contenuti tab
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  const target = document.getElementById('tab-' + tabName);
+  if (target) target.classList.add('active');
+
+  if (tabName === 'home') inizializzaHomeDashboard();
+  if (tabName === 'email') caricaEmail();
+  if (tabName === 'calendar') caricaCalendario();
+  if (tabName === 'viaweb') caricaFileViaWeb();
+  if (tabName === 'hubfinanziario') apriModuloHub(currentHubModule || 'mercati');
+  if (tabName === 'minigiochi') inizializzaMinigiochi();
+  if (tabName === 'notizieplus') caricaNotiziePlus();
+  if (tabName === 'voice') inizializzaVoiceHub();
+  if (tabName === 'info') {
+    if (!isGuestMode) {
+      aggiornaStatoInfoPasskey();
+      inizializzaInfoWidgetSelects();
+    }
+  }
+  if (tabName === 'guestfolder') caricaFileGuestCode(currentGuestCode);
+
+  aggiornaStatoBottomBar(tabName);
+}
+
+function vaiAHome() {
+  selezionaTabDaMenu('home');
+}
+
+function vaiACartellaGuest() {
+  selezionaTabDaMenu('guestfolder');
+}
+
+function vaiAInfo() {
+  selezionaTabDaMenu('info');
+}
+
+function vaiAChatConRicerca() {
+  selezionaTabDaMenu('chat');
+  const chatInput = document.getElementById('userInput');
+  if (chatInput) {
+    setTimeout(() => chatInput.focus(), 100);
+  }
+}
+
+function apriMenuDrawer() {
+  const drawer = document.getElementById('fullMenuDrawer');
+  if (drawer) drawer.style.display = 'flex';
+}
+
+function chiudiMenuDrawer(e) {
+  if (e && e.target !== e.currentTarget && !e.target.classList.contains('menu-drawer-close')) return;
+  const drawer = document.getElementById('fullMenuDrawer');
+  if (drawer) drawer.style.display = 'none';
+}
+
+function aggiornaStatoBottomBar(tabName) {
+  document.querySelectorAll('.bottom-nav-btn').forEach(b => b.classList.remove('active'));
+  if (tabName === 'home') {
+    const btn = document.getElementById('btnBottomHome');
+    if (btn) btn.classList.add('active');
+  } else if (tabName === 'info') {
+    const btn = document.getElementById('btnBottomInfo');
+    if (btn) btn.classList.add('active');
+  } else if (tabName === 'guestfolder') {
+    const btn = document.getElementById('btnBottomGuestFolder');
+    if (btn) btn.classList.add('active');
+  }
+}
 
 // Funzione per scorrimento orizzontale del sottomenu con le freccette
 function scolliSottomenu(offset) {
@@ -705,7 +758,7 @@ function removeTypingIndicator() {
 }
 
 function sendSuggestion(text) {
-  document.querySelector('[data-tab="chat"]').click();
+  selezionaTabDaMenu('chat');
   handleUserSend(text);
 }
 
@@ -796,7 +849,9 @@ function formattaLinkNelTesto(text) {
   });
 }
 
-// Caricamento LIVE di Gmail
+let cachedEmailsList = [];
+
+// Caricamento LIVE di Gmail (Apple Master-Detail Layout)
 async function caricaEmail(force = false) {
   const container = document.getElementById('emailContainer');
   const refreshBtn = document.querySelector('#tab-email .icon-refresh-btn');
@@ -812,7 +867,7 @@ async function caricaEmail(force = false) {
     const res = await fetch(url, { cache: 'no-store' });
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
-      if (!container.querySelector('.email-item')) {
+      if (!container.querySelector('.master-email-item')) {
         container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
       }
       return;
@@ -824,22 +879,23 @@ async function caricaEmail(force = false) {
       return;
     }
     
+    cachedEmailsList = data.emails;
+
     container.innerHTML = data.emails.map(em => `
-      <div class="email-item" onclick="toggleEmailDetail(this, '${em.id}')">
-        <div class="email-header">
-          <div class="email-sender-wrap">
-            <span class="sender-initials">${getSenderInitials(em.sender)}</span>
-            <span class="email-sender">${em.sender.replace(/<.*>/, '').replace(/["']/g, '').trim()}</span>
+      <div class="master-email-item" id="mail-item-${em.id}" onclick="apriDettaglioEmail('${em.id}', this)">
+        <div class="master-email-avatar">${getSenderInitials(em.sender)}</div>
+        <div class="master-email-content">
+          <div class="master-email-top">
+            <span class="master-email-sender">${em.sender.replace(/<.*>/, '').replace(/["']/g, '').trim()}</span>
+            <span class="master-email-time">${em.date.split(' ').slice(1, 4).join(' ')}</span>
           </div>
-          <span class="email-time">${em.date.split(' ').slice(1, 4).join(' ')}</span>
+          <div class="master-email-subject">${em.subject}</div>
+          <div class="master-email-snippet">${em.snippet}</div>
         </div>
-        <div class="email-subject">${em.subject}</div>
-        <div class="email-snippet">${formattaLinkNelTesto(em.snippet)}</div>
-        <div class="email-full-body" id="body-${em.id}">Caricamento del testo del messaggio...</div>
       </div>
     `).join('');
   } catch (err) {
-    if (!container.querySelector('.email-item')) {
+    if (!container.querySelector('.master-email-item')) {
       container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura dei messaggi: ${err.message}</span></div>`;
     }
   } finally {
@@ -847,23 +903,93 @@ async function caricaEmail(force = false) {
   }
 }
 
-async function toggleEmailDetail(el, msgId) {
-  el.classList.toggle('open');
-  const bodyEl = document.getElementById('body-' + msgId);
-  if (el.classList.contains('open') && bodyEl && bodyEl.textContent === 'Caricamento del testo del messaggio...') {
-    try {
-      const res = await fetch('/api/email/' + msgId);
-      const contentType = res.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        bodyEl.textContent = 'Errore di risposta dal server.';
-        return;
-      }
-      const data = await res.json();
-      bodyEl.innerHTML = formattaLinkNelTesto(data.body || '(Testo non disponibile)').replace(/\n/g, '<br>');
-    } catch (e) {
-      bodyEl.textContent = 'Errore nel recupero del testo del messaggio.';
-    }
+async function apriDettaglioEmail(msgId, el) {
+  document.querySelectorAll('.master-email-item').forEach(item => item.classList.remove('active'));
+  if (el) el.classList.add('active');
+
+  const detailPane = document.getElementById('emailDetailPane');
+  const titleEl = document.getElementById('detailPaneTitle');
+  const metaEl = document.getElementById('detailPaneMeta');
+  const bodyEl = document.getElementById('detailPaneBody');
+  const chartBox = document.getElementById('detailChartBox');
+
+  if (!detailPane) return;
+
+  const em = cachedEmailsList.find(e => e.id === msgId);
+  if (titleEl) titleEl.textContent = em ? em.subject : 'Caricamento email...';
+  if (metaEl) metaEl.textContent = em ? `Da: ${em.sender} • ${em.date}` : '';
+  if (chartBox) chartBox.style.display = 'none';
+
+  if (bodyEl) {
+    bodyEl.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Recupero contenuto integrale...</span></div>';
   }
+
+  try {
+    const res = await fetch('/api/email/' + msgId);
+    const data = await res.json();
+    if (data.body) {
+      if (bodyEl) {
+        bodyEl.innerHTML = `
+          <div class="email-reading-view">
+            <div class="email-reading-body" style="line-height:1.7; font-size:0.92rem; color:#cbd5e1; white-space:pre-wrap;">${formattaLinkNelTesto(data.body)}</div>
+            <div class="email-reading-actions" style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="action-btn" onclick="chiediAnalisiEmailABot('${msgId}')">💬 Chiedi riassunto a SND BOT</button>
+              <button class="preview-btn" onclick="ripristinaGraficoMercatiEmail()">📈 Mostra Grafico Mercati</button>
+            </div>
+          </div>
+        `;
+      }
+    } else {
+      if (bodyEl) bodyEl.innerHTML = `<p style="color:#cbd5e1;">${formattaLinkNelTesto(em ? em.snippet : 'Nessun testo disponibile.')}</p>`;
+    }
+  } catch (err) {
+    if (bodyEl) bodyEl.innerHTML = `<p style="color:#f87171;">Errore caricamento email: ${err.message}</p>`;
+  }
+}
+
+function ripristinaGraficoMercatiEmail() {
+  const chartBox = document.getElementById('detailChartBox');
+  const titleEl = document.getElementById('detailPaneTitle');
+  const metaEl = document.getElementById('detailPaneMeta');
+  const bodyEl = document.getElementById('detailPaneBody');
+  if (chartBox) chartBox.style.display = 'block';
+  if (titleEl) titleEl.textContent = 'Analisi di Mercato: Q4 e Previsioni 2024';
+  if (metaEl) metaEl.textContent = 'by Alberto Snidero • 14 Set 2026';
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <p>Il contesto macroeconomico e l'andamento dei mercati globali mostrano segnali di crescita selettiva sui principali indici e titoli guida, trainati dalla politica monetaria e dagli utili societari:</p>
+      <ul class="detail-bullet-list">
+        <li>Crescita degli indici tecnologici con forte momentum (<span class="perf-tag green">AAPL +5.2%</span>).</li>
+        <li>Performance stabile del comparto software e cloud enterprise (<span class="perf-tag green">MSFT +3.1%</span>).</li>
+        <li>Previsioni sui tassi BCE e Federal Reserve con scenario di stabilizzazione nel medio termine.</li>
+      </ul>
+      <p style="margin-top:14px; font-size:0.84rem; color:#94a3b8;">
+        <em>Seleziona un'email dalla lista a sinistra per leggerne il contenuto completo e richiedere un'analisi contestuale a SND BOT.</em>
+      </p>
+    `;
+  }
+  document.querySelectorAll('.master-email-item').forEach(item => item.classList.remove('active'));
+}
+
+function apriComponiEmail() {
+  selezionaTabDaMenu('chat');
+  const prompt = "Vorrei comporre una nuova email formale. Aiutami a redigerla:";
+  handleUserSend(prompt);
+}
+
+function filtraGmailCartella(cartella) {
+  document.querySelectorAll('.subnav-pill-btn').forEach(btn => btn.classList.remove('active'));
+  const targetBtn = document.getElementById('filterGmail' + cartella.charAt(0).toUpperCase() + cartella.slice(1));
+  if (targetBtn) targetBtn.classList.add('active');
+  caricaEmail(true);
+}
+
+function chiediAnalisiEmailABot(msgId) {
+  const em = cachedEmailsList.find(e => e.id === msgId);
+  const subject = em ? em.subject : 'questa email';
+  selezionaTabDaMenu('chat');
+  const prompt = `Analizza e riassumi in punti chiave l'email con oggetto "${subject}" ricevuta su Gmail:`;
+  handleUserSend(prompt);
 }
 
 // =======================================================
@@ -2259,8 +2385,7 @@ function caricaMemoInArea(encodedText) {
 
 function inviaMemoABot(encodedText) {
   const text = decodeURIComponent(encodedText);
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
   handleUserSend(text);
 }
 
@@ -2271,8 +2396,7 @@ function inviaVoceABot() {
     alert("Inserisci o registra prima del testo vocale!");
     return;
   }
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
   handleUserSend(text);
 }
 
@@ -2283,8 +2407,7 @@ function sintetizzaVoceInPunti() {
     alert("Inserisci o registra prima del testo vocale!");
     return;
   }
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
   const prompt = `Analizza la seguente trascrizione vocale ed estrai un riassunto esecutivo strutturato con: 1) Punti chiave e concetti salienti, 2) Eventuali azioni / to-do da compiere, 3) Date o promemoria importanti:\n\n"${text}"`;
   handleUserSend(prompt);
 }
@@ -2343,8 +2466,7 @@ function compilaReportConAi() {
   const topic = prompt("Inserisci l'argomento del report da generare (es: 'Regime fiscale dei Fondi Pensione e deducibilità' oppure 'Calcolo del WACC e struttura finanziaria'):");
   if (!topic) return;
 
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
+  selezionaTabDaMenu('chat');
   const promptText = `Genera una relazione tecnica formattata per il Generatore di Report PDF sull'argomento: "${topic}".\nFornisci: Titolo sintetico, Sintesi esecutiva in 3 righe, e un'analisi dettagliata a punti con riferimenti normativi e formule.`;
   handleUserSend(promptText);
 }
@@ -2355,55 +2477,473 @@ function stampaReportPdf() {
 }
 
 // =======================================================
-// SCHEDA 0: HOME DASHBOARD, WIDGET ENGINE & NEWS LIVE
+// SCHEDA 0: APPLE WORKSPACE CUSTOMIZABLE HOME DASHBOARD
 // =======================================================
+
+let dashboardFeedItems = [];
+let currentHomeFilter = 'tutto';
+let currentHomeStockSymbol = 'URTH';
+let currentHomeStockTimeframe = '1mo';
+let currentHomeDetailItem = null;
+
+const DEFAULT_DASHBOARD_CONFIG = {
+  showNews: true,
+  showEmail: true,
+  showCalendar: true,
+  showMarket: true,
+  defaultStock: 'URTH'
+};
 
 const DEFAULT_HOME_WIDGETS = ['msci', 'mercati', 'quiz', 'calcolatori'];
 
-function inizializzaHomeDashboard() {
-  inizializzaHomeWidgets();
-  caricaNewsLive();
+function getDashboardConfig() {
+  try {
+    const raw = localStorage.getItem('snd_dashboard_config');
+    if (raw) return { ...DEFAULT_DASHBOARD_CONFIG, ...JSON.parse(raw) };
+  } catch (e) {}
+  return { ...DEFAULT_DASHBOARD_CONFIG };
 }
 
-async function caricaNewsLive() {
-  const track = document.getElementById('newsTickerTrack');
-  if (!track) return;
+async function inizializzaHomeDashboard() {
+  const config = getDashboardConfig();
+  currentHomeStockSymbol = config.defaultStock || 'URTH';
 
-  try {
-    const res = await fetch('/api/news?t=' + Date.now());
-    if (res.ok) {
-      const data = await res.json();
-      if (data.news && data.news.length > 0) {
-        const newsHtml = data.news.map(item => {
-          return `<span class="news-ticker-item" onclick="apriNotiziaOPoniDomanda('${encodeURIComponent(item.title)}', '${encodeURIComponent(item.source)}')"><strong>[${item.source}]</strong> ${item.title}</span>`;
-        }).join(' &nbsp;•&nbsp; ');
+  // Inizia caricamento grafico mercati destro
+  caricaHomeChart(currentHomeStockSymbol, currentHomeStockTimeframe);
 
-        // Raddoppia per scroll continuo senza salti visivi
-        track.innerHTML = newsHtml + ' &nbsp;•&nbsp; ' + newsHtml;
-        return;
-      }
-    }
-  } catch (err) {
-    console.error("Errore caricamento news live:", err);
+  // Carica i dati di feed in parallelo
+  await caricaDatiDashboardFeed();
+}
+
+async function caricaDatiDashboardFeed() {
+  const config = getDashboardConfig();
+  const container = document.getElementById('dashboardFeedList');
+  if (container && (!dashboardFeedItems.length || container.querySelector('.loading-spinner'))) {
+    container.innerHTML = `
+      <div class="loading-spinner">
+        <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+        <span>Sincronizzazione feed personalizzato in corso...</span>
+      </div>
+    `;
   }
 
-  // Fallback con notizie di attualità
-  track.innerHTML = `
-    <span class="news-ticker-item"><strong>[ANSA]</strong> Spread BTP/Bund a 128 punti base, rendimento governativo stabile</span> &nbsp;•&nbsp; 
-    <span class="news-ticker-item"><strong>[Il Sole 24 Ore]</strong> Piazza Affari e i principali indici europei in territorio positivo</span> &nbsp;•&nbsp; 
-    <span class="news-ticker-item"><strong>[BCE]</strong> Monitoraggio su inflazione e prospettive sui tassi d'interesse</span>
+  const items = [];
+
+  // Fetch in parallelo ad alte prestazioni
+  const [newsRes, emailRes, calRes] = await Promise.allSettled([
+    config.showNews ? fetch('/api/news?t=' + Date.now()).then(r => r.json()) : Promise.resolve(null),
+    config.showEmail ? fetch('/api/emails?t=' + Date.now()).then(r => r.json()) : Promise.resolve(null),
+    config.showCalendar ? fetch('/api/calendar?t=' + Date.now()).then(r => r.json()) : Promise.resolve(null)
+  ]);
+
+  // 1. Notizie ANSA
+  if (config.showNews && newsRes.status === 'fulfilled' && newsRes.value && newsRes.value.news) {
+    newsRes.value.news.slice(0, 6).forEach((n, idx) => {
+      items.push({
+        id: 'news-' + idx,
+        type: 'notizie',
+        category: n.source || 'ANSA',
+        badgeClass: 'badge-news',
+        icon: '📰',
+        title: n.title,
+        subtitle: `${n.source || 'ANSA'} • Notizia in tempo reale`,
+        snippet: n.title,
+        date: 'Oggi',
+        fullBody: `<p style="font-size:0.95rem; line-height:1.7; color:#f1f5f9;">${n.title}</p><p style="font-size:0.84rem; color:#94a3b8; margin-top:12px;">Fonte: <strong>${n.source || 'ANSA'}</strong>. Clicca sui pulsanti sottostanti per leggere l'articolo completo su Notizie+ o chiedere un commento a SND BOT.</p>`,
+        actionType: 'news'
+      });
+    });
+  }
+
+  // 2. Email Gmail
+  if (config.showEmail && emailRes.status === 'fulfilled' && emailRes.value && emailRes.value.emails) {
+    emailRes.value.emails.slice(0, 4).forEach((em) => {
+      const senderClean = (em.sender || 'Gmail').replace(/<.*>/, '').replace(/["']/g, '').trim();
+      items.push({
+        id: 'email-' + em.id,
+        type: 'email',
+        category: 'GMAIL',
+        badgeClass: 'badge-email',
+        icon: '✉️',
+        title: em.subject || '(Senza oggetto)',
+        subtitle: `Da: ${senderClean} • ${em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente'}`,
+        snippet: em.snippet || '',
+        date: em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente',
+        emailId: em.id,
+        fullBody: `<p style="font-size:0.92rem; line-height:1.6; color:#cbd5e1;"><strong>Mittente:</strong> ${em.sender}<br><strong>Oggetto:</strong> ${em.subject}</p><div style="margin-top:14px; padding:14px; background:rgba(255,255,255,0.03); border-radius:10px; border:1px solid rgba(255,255,255,0.06); font-size:0.88rem; line-height:1.6; color:#cbd5e1;">${em.snippet}</div>`,
+        actionType: 'email'
+      });
+    });
+  }
+
+  // 3. Google Calendar
+  if (config.showCalendar && calRes.status === 'fulfilled' && calRes.value && calRes.value.events) {
+    calRes.value.events.slice(0, 4).forEach((ev, idx) => {
+      items.push({
+        id: 'cal-' + idx,
+        type: 'calendar',
+        category: 'AGENDA',
+        badgeClass: 'badge-cal',
+        icon: '📅',
+        title: ev.summary || 'Impegno in calendario',
+        subtitle: `${ev.date_label || 'Data'} alle ${ev.start_time || ''}`,
+        snippet: ev.description || (ev.location ? `Luogo: ${ev.location}` : 'Evento confermato su Google Calendar'),
+        date: ev.date_label || 'In programma',
+        fullBody: `<p style="font-size:0.95rem; font-weight:600; color:#fff;">${ev.summary}</p><p style="color:#60a5fa; font-size:0.86rem; margin-top:4px;">${ev.date_label} • Orario: ${ev.start_time}</p>${ev.location ? `<p style="font-size:0.84rem; color:#94a3b8; margin-top:8px;">📍 ${ev.location}</p>` : ''}${ev.description ? `<div style="margin-top:12px; font-size:0.86rem; color:#cbd5e1; line-height:1.6;">${ev.description}</div>` : ''}`,
+        actionType: 'calendar'
+      });
+    });
+  }
+
+  // 4. Indicatori di Mercato
+  if (config.showMarket) {
+    items.push(
+      {
+        id: 'mkt-urth',
+        type: 'mercati',
+        category: 'MERCATI',
+        badgeClass: 'badge-mkt',
+        icon: '📈',
+        title: 'MSCI World Index (URTH)',
+        subtitle: 'Indice Azionario Globale Sviluppato',
+        snippet: 'Quotazione real-time e andamento storico.',
+        date: 'Live',
+        symbol: 'URTH',
+        fullBody: `<p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6;">L'indice MSCI World misura la performance dei mercati azionari su scala globale. Clicca sui selettori di periodo in alto a destra per visualizzare l'andamento storico (1G, 1S, 1M, 1A, 5A).</p>`,
+        actionType: 'market'
+      },
+      {
+        id: 'mkt-ftsemib',
+        type: 'mercati',
+        category: 'MERCATI',
+        badgeClass: 'badge-mkt',
+        icon: '🇮🇹',
+        title: 'FTSE MIB (Piazza Affari)',
+        subtitle: 'Principale Indice Borsa Italiana',
+        snippet: 'Benchmark azionario italiano: banche, energia e industria.',
+        date: 'Live',
+        symbol: 'FTSEMIB.MI',
+        fullBody: `<p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6;">Il FTSE MIB racchiude le 40 società a maggiore capitalizzazione quotate su Borsa Italiana. Clicca sul grafico per esaminare la dinamica dei prezzi.</p>`,
+        actionType: 'market'
+      },
+      {
+        id: 'mkt-sp500',
+        type: 'mercati',
+        category: 'MERCATI',
+        badgeClass: 'badge-mkt',
+        icon: '🇺🇸',
+        title: 'S&P 500 Index (Wall Street)',
+        subtitle: 'Benchmark USA 500 Top Companies',
+        snippet: 'Indice guida della finanza mondiale ed innovazione tecnologica.',
+        date: 'Live',
+        symbol: '^GSPC',
+        fullBody: `<p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6;">L'indice S&P 500 raccoglie le 500 aziende leader degli Stati Uniti, trainato dai colossi tech ed enterprise.</p>`,
+        actionType: 'market'
+      }
+    );
+  }
+
+  dashboardFeedItems = items;
+  renderDashboardFeed(currentHomeFilter);
+
+  // Seleziona il primo elemento o mostra la panoramica generale
+  if (items.length > 0 && !currentHomeDetailItem) {
+    apriDettaglioFeedDashboard(items[0].id);
+  }
+}
+
+function filtraDashboardFeed(filter) {
+  currentHomeFilter = filter;
+  document.querySelectorAll('#homeFeedFilterRow .subnav-pill-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  const activeBtn = document.getElementById('homeFilter-' + filter);
+  if (activeBtn) activeBtn.classList.add('active');
+  renderDashboardFeed(filter);
+}
+
+function renderDashboardFeed(filter) {
+  const container = document.getElementById('dashboardFeedList');
+  if (!container) return;
+
+  let filtered = dashboardFeedItems;
+  if (filter && filter !== 'tutto') {
+    filtered = dashboardFeedItems.filter(item => item.type === filter);
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state-box" style="padding:28px 16px; text-align:center;">
+        <div style="font-size:2rem; margin-bottom:8px;">📋</div>
+        <h4 style="font-size:0.95rem; color:#fff; margin-bottom:4px;">Nessun elemento per questo filtro</h4>
+        <p style="font-size:0.8rem; color:#94a3b8;">Puoi personalizzare i flussi visibili cliccando sul tasto ⚙️ Personalizza in alto.</p>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => `
+    <div class="master-feed-item ${currentHomeDetailItem && currentHomeDetailItem.id === item.id ? 'active' : ''}" id="feed-card-${item.id}" onclick="apriDettaglioFeedDashboard('${item.id}')">
+      <div class="feed-avatar ${item.badgeClass}">${item.icon}</div>
+      <div class="feed-content">
+        <div class="feed-top-row">
+          <span class="feed-badge-pill ${item.badgeClass}">${item.category}</span>
+          <span class="feed-time">${item.date}</span>
+        </div>
+        <div class="feed-title">${item.title}</div>
+        <div class="feed-snippet">${item.snippet}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function apriDettaglioFeedDashboard(itemId) {
+  const item = dashboardFeedItems.find(it => it.id === itemId);
+  if (!item) return;
+
+  currentHomeDetailItem = item;
+
+  // Highlight card nella lista
+  document.querySelectorAll('.master-feed-item').forEach(el => el.classList.remove('active'));
+  const card = document.getElementById('feed-card-' + itemId);
+  if (card) card.classList.add('active');
+
+  // Aggiorna pannello destro
+  const badgeEl = document.getElementById('dashDetailBadge');
+  const titleEl = document.getElementById('dashDetailTitle');
+  const metaEl = document.getElementById('dashDetailMeta');
+  const bodyEl = document.getElementById('dashDetailBody');
+  const chartBox = document.getElementById('homeDetailChartBox');
+  const actionsEl = document.getElementById('dashDetailActions');
+
+  if (badgeEl) badgeEl.textContent = `${item.category} • DETTAGLIO`;
+  if (titleEl) titleEl.textContent = item.title;
+  if (metaEl) metaEl.textContent = item.subtitle;
+  if (bodyEl) bodyEl.innerHTML = item.fullBody || `<p>${item.snippet}</p>`;
+
+  // Se l'elemento ha un simbolo azionario, carica quel grafico
+  if (item.symbol) {
+    if (chartBox) chartBox.style.display = 'block';
+    currentHomeStockSymbol = item.symbol;
+    caricaHomeChart(item.symbol, currentHomeStockTimeframe);
+  } else {
+    // Mantieni il grafico visibile ma con il default
+    if (chartBox) chartBox.style.display = 'block';
+  }
+
+  // Configura pulsanti di azione
+  if (actionsEl) {
+    if (item.type === 'notizie') {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="chiediAnalisiHomeNotizia('${encodeURIComponent(item.title)}')">
+          🤖 Chiedi commento a SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="selezionaTabDaMenu('notizieplus')">
+          📰 Apri Notizie+ Hub
+        </button>
+      `;
+    } else if (item.type === 'email') {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="chiediAnalisiEmailABot('${item.emailId}')">
+          💬 Chiedi riassunto a SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="selezionaTabDaMenu('email')">
+          ✉️ Apri in Gmail
+        </button>
+      `;
+    } else if (item.type === 'calendar') {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="sendSuggestion('Mostrami tutti gli impegni e le lezioni in programma su Google Calendar')">
+          🤖 Pianifica con SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="selezionaTabDaMenu('calendar')">
+          📅 Apri Agenda
+        </button>
+      `;
+    } else if (item.type === 'mercati') {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="chiediAnalisiAzioneABot('${item.symbol || currentHomeStockSymbol}')">
+          💬 Chiedi analisi a SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="apriGraficoAzione('${item.symbol || currentHomeStockSymbol}')">
+          📊 Grafico a schermo intero
+        </button>
+      `;
+    }
+  }
+}
+
+function chiediAnalisiHomeItem() {
+  if (!currentHomeDetailItem) {
+    chiediAnalisiAzioneABot(currentHomeStockSymbol || 'URTH');
+    return;
+  }
+  if (currentHomeDetailItem.type === 'notizie') {
+    chiediAnalisiHomeNotizia(encodeURIComponent(currentHomeDetailItem.title));
+  } else if (currentHomeDetailItem.type === 'email') {
+    chiediAnalisiEmailABot(currentHomeDetailItem.emailId);
+  } else if (currentHomeDetailItem.type === 'calendar') {
+    sendSuggestion(`Fornisci un promemoria e un'analisi per l'evento: "${currentHomeDetailItem.title}"`);
+  } else {
+    chiediAnalisiAzioneABot(currentHomeDetailItem.symbol || currentHomeStockSymbol);
+  }
+}
+
+function chiediAnalisiHomeNotizia(encodedTitle) {
+  const title = decodeURIComponent(encodedTitle);
+  selezionaTabDaMenu('chat');
+  const prompt = `Fornisci un commento e un'analisi approfondita sulla seguente notizia di attualità ed economia:\n\n"${title}"\n\nQuali sono i principali risvolti economici, finanziari o normativi da considerare?`;
+  setTimeout(() => handleUserSend(prompt), 100);
+}
+
+// MOTORE GRAFICO LIVE PER LA HOME DASHBOARD
+async function caricaHomeChart(symbol, timeframe) {
+  currentHomeStockSymbol = symbol || currentHomeStockSymbol || 'URTH';
+  currentHomeStockTimeframe = timeframe || currentHomeStockTimeframe || '1mo';
+
+  const titleEl = document.getElementById('homeChartTitle');
+  const valEl = document.getElementById('homeChartVal');
+  const deltaEl = document.getElementById('homeChartDelta');
+  const svgContainer = document.getElementById('homeChartSvgContainer');
+
+  if (titleEl) titleEl.textContent = `${currentHomeStockSymbol} Live Chart`;
+  if (svgContainer) {
+    svgContainer.innerHTML = '<div style="display:flex; justify-content:center; align-items:center; height:120px; color:#94a3b8;"><img src="loading1.gif" alt="Caricamento" style="width:24px; height:24px; margin-right:8px;"><span>Recupero quotazione live...</span></div>';
+  }
+
+  try {
+    const res = await fetch(`/api/stock/chart?symbol=${encodeURIComponent(currentHomeStockSymbol)}&range=${currentHomeStockTimeframe}`);
+    const data = await res.json();
+
+    if (data.name && titleEl) titleEl.textContent = `${data.name} (${data.symbol})`;
+    const priceNum = typeof data.price === 'number' ? data.price : (parseFloat(data.price) || 0);
+    if (valEl) valEl.textContent = `${priceNum.toLocaleString('it-IT', { minimumFractionDigits: 2 })} ${data.currency || 'USD'}`;
+    if (deltaEl) {
+      const changePct = typeof data.changePercent === 'number' ? data.changePercent : (parseFloat(data.changePercent) || 0);
+      const isPos = changePct >= 0;
+      deltaEl.textContent = `${isPos ? '+' : ''}${changePct}%`;
+      deltaEl.style.color = isPos ? '#22c55e' : '#ef4444';
+      deltaEl.style.background = isPos ? 'rgba(34, 197, 94, 0.12)' : 'rgba(239, 68, 68, 0.12)';
+    }
+
+    if (svgContainer && data.points && data.points.length > 1) {
+      svgContainer.innerHTML = generaSvgLineChart(data.points, data.isPositive !== false);
+    }
+  } catch (err) {
+    console.error("Errore grafico home:", err);
+  }
+}
+
+function cambiaHomeChartTf(tf) {
+  currentHomeStockTimeframe = tf;
+  document.querySelectorAll('.home-chart-tf-row .msci-tf-btn').forEach(b => {
+    b.classList.toggle('active', b.id === `homeTf-${tf}`);
+  });
+  caricaHomeChart(currentHomeStockSymbol, tf);
+}
+
+function generaSvgLineChart(points, isPositive = true) {
+  const validPoints = (points || []).filter(p => p && typeof p.price === 'number' && !isNaN(p.price));
+  if (validPoints.length < 2) return '';
+
+  const width = 480;
+  const height = 140;
+  const padTop = 15;
+  const padBottom = 25;
+  const padLeft = 10;
+  const padRight = 10;
+
+  const prices = validPoints.map(p => p.price);
+  const minP = Math.min(...prices);
+  const maxP = Math.max(...prices);
+  const rangeP = (maxP - minP) || 1;
+
+  const strokeColor = isPositive ? '#22c55e' : '#ef4444';
+  const gradId = 'homeChartGrad_' + Math.floor(Math.random() * 10000);
+
+  const coords = validPoints.map((p, idx) => {
+    const x = padLeft + (idx / (validPoints.length - 1)) * (width - padLeft - padRight);
+    const y = height - padBottom - ((p.price - minP) / rangeP) * (height - padTop - padBottom);
+    return { x, y, price: p.price, date: p.date };
+  });
+
+  const pathD = coords.reduce((acc, c, idx) => `${acc} ${idx === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`, '');
+  const areaD = `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${height - padBottom} L ${coords[0].x.toFixed(1)} ${height - padBottom} Z`;
+
+  // Seleziona fino a 5 label per l'asse X
+  const step = Math.max(1, Math.floor(coords.length / 4));
+  const labels = coords.filter((c, idx) => idx % step === 0 || idx === coords.length - 1).map(c => `
+    <text x="${c.x.toFixed(1)}" y="${height - 6}" fill="#64748b" font-size="10" text-anchor="middle">${c.date}</text>
+  `).join('');
+
+  const lastPt = coords[coords.length - 1];
+
+  return `
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="135" style="overflow:visible;">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#${gradId})"/>
+      <path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.y.toFixed(1)}" r="5" fill="${strokeColor}" stroke="#ffffff" stroke-width="2"/>
+      ${labels}
+    </svg>
   `;
 }
 
-function apriNotiziaOPoniDomanda(encodedTitle, encodedSource) {
-  const title = decodeURIComponent(encodedTitle);
-  const source = decodeURIComponent(encodedSource);
-  const tabChat = document.querySelector('[data-tab="chat"]');
-  if (tabChat) tabChat.click();
-  const prompt = `Fornisci un commento e un'analisi approfondita sulla seguente notizia di attualità (${source}):\n\n"${title}"\n\nQuali sono i principali risvolti economici, finanziari o normativi?`;
-  setTimeout(() => {
-    handleUserSend(prompt);
-  }, 150);
+// GESTIONE MODAL PERSONALIZZAZIONE DASHBOARD
+function apriPersonalizzaDashboard() {
+  const config = getDashboardConfig();
+  const chkNews = document.getElementById('chkCustNews');
+  const chkEmail = document.getElementById('chkCustEmail');
+  const chkCal = document.getElementById('chkCustCalendar');
+  const chkMkt = document.getElementById('chkCustMarket');
+  const selStock = document.getElementById('selCustStock');
+
+  if (chkNews) chkNews.checked = config.showNews !== false;
+  if (chkEmail) chkEmail.checked = config.showEmail !== false;
+  if (chkCal) chkCal.checked = config.showCalendar !== false;
+  if (chkMkt) chkMkt.checked = config.showMarket !== false;
+  if (selStock && config.defaultStock) selStock.value = config.defaultStock;
+
+  const modal = document.getElementById('customizeDashboardModal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function chiudiPersonalizzaDashboard(e) {
+  if (e && e.target !== e.currentTarget && !e.target.classList.contains('preview-close-btn') && !e.target.classList.contains('preview-btn')) return;
+  const modal = document.getElementById('customizeDashboardModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function salvaPersonalizzaDashboard() {
+  const chkNews = document.getElementById('chkCustNews');
+  const chkEmail = document.getElementById('chkCustEmail');
+  const chkCal = document.getElementById('chkCustCalendar');
+  const chkMkt = document.getElementById('chkCustMarket');
+  const selStock = document.getElementById('selCustStock');
+
+  const newConfig = {
+    showNews: chkNews ? chkNews.checked : true,
+    showEmail: chkEmail ? chkEmail.checked : true,
+    showCalendar: chkCal ? chkCal.checked : true,
+    showMarket: chkMkt ? chkMkt.checked : true,
+    defaultStock: selStock ? selStock.value : 'URTH'
+  };
+
+  try {
+    localStorage.setItem('snd_dashboard_config', JSON.stringify(newConfig));
+  } catch (e) {}
+
+  currentHomeStockSymbol = newConfig.defaultStock;
+  const modal = document.getElementById('customizeDashboardModal');
+  if (modal) modal.style.display = 'none';
+
+  mostraNotificaTemporanea("Preferenze Dashboard salvate!");
+  inizializzaHomeDashboard();
 }
 
 function getHomeWidgetsConfig() {
@@ -2417,130 +2957,10 @@ function getHomeWidgetsConfig() {
   return [...DEFAULT_HOME_WIDGETS];
 }
 
-function inizializzaHomeWidgets() {
-  const widgets = getHomeWidgetsConfig();
-  for (let i = 0; i < 4; i++) {
-    const slot = document.getElementById('homeWidgetSlot' + i);
-    if (slot) {
-      slot.innerHTML = renderWidgetContent(i, widgets[i]);
-    }
-  }
-}
-
-function renderWidgetContent(slotIndex, type) {
-  switch (type) {
-    case 'msci':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">🌍 MSCI World</span>
-            <span class="widget-icon-mini" style="color:#4ade80; font-size:0.76rem; font-weight:700;">▲ +0.48%</span>
-          </div>
-          <div class="widget-main-text">3.468,20 <span style="font-size:0.75rem; font-weight:500; color:#93c5fd;">USD</span></div>
-          <div class="widget-sub-text">Indice Azionario Globale • Clicca per Grafico</div>
-        </div>
-      `;
-    case 'mercati':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">📈 Mercati & Tassi</span>
-            <span class="widget-icon-mini">🟢</span>
-          </div>
-          <div class="widget-main-text">Spread 128 pb</div>
-          <div class="widget-sub-text">BTP 10Y: 3.58% • Euribor 3M: 3.48%</div>
-        </div>
-      `;
-    case 'email':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">📧 Posta Gmail</span>
-            <span class="widget-icon-mini">📬</span>
-          </div>
-          <div class="widget-main-text">Posta in Arrivo</div>
-          <div class="widget-sub-text">Sincronizzazione Live con Google Gmail</div>
-        </div>
-      `;
-    case 'calendar':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">📅 Agenda Google</span>
-            <span class="widget-icon-mini">🗓️</span>
-          </div>
-          <div class="widget-main-text">Prossimi Eventi</div>
-          <div class="widget-sub-text">Consulta gli appuntamenti e le scadenze</div>
-        </div>
-      `;
-    case 'quiz':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">🎓 Esame EFPA EIP</span>
-            <span class="widget-icon-mini">⚡</span>
-          </div>
-          <div class="widget-main-text">Simulatore 100 Q</div>
-          <div class="widget-sub-text">Avvia test rapido d'esame in 10 quesiti</div>
-        </div>
-      `;
-    case 'calcolatori':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">🧮 Calcolatori</span>
-            <span class="widget-icon-mini">📊</span>
-          </div>
-          <div class="widget-main-text">Duration & Mutui</div>
-          <div class="widget-sub-text">Simulatore Ammortamento e Indici AFM</div>
-        </div>
-      `;
-    case 'flashcards':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">🃏 Flashcard 3D</span>
-            <span class="widget-icon-mini">💡</span>
-          </div>
-          <div class="widget-main-text">Schemi di Ripasso</div>
-          <div class="widget-sub-text">MiFID II, Derivati, Previdenza ed ESG</div>
-        </div>
-      `;
-    case 'viaweb':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">📁 Archivio Cloud</span>
-            <span class="widget-icon-mini">☁️</span>
-          </div>
-          <div class="widget-main-text">Documenti Drive</div>
-          <div class="widget-sub-text">Accedi all'archivio cloud sicuro</div>
-        </div>
-      `;
-    case 'report':
-      return `
-        <div class="widget-content-wrap">
-          <div class="widget-header-row">
-            <span class="widget-tag-label">📄 Report PDF</span>
-            <span class="widget-icon-mini">🖨️</span>
-          </div>
-          <div class="widget-main-text">Generatore A4</div>
-          <div class="widget-sub-text">Crea sintesi formattate e stampa in PDF</div>
-        </div>
-      `;
-    default:
-      return `
-        <div class="widget-empty-card">
-          <div style="font-size:1.5rem;">➕</div>
-          <div>AGGIUNGI WIDGET</div>
-        </div>
-      `;
-  }
-}
-
 function cliccaWidgetSlot(slotIndex) {
   const widgets = getHomeWidgetsConfig();
   const targetType = widgets[slotIndex];
+  if (!targetType) return;
   if (targetType === 'msci') {
     apriGraficoAzione('URTH');
     return;
@@ -2549,14 +2969,7 @@ function cliccaWidgetSlot(slotIndex) {
     vaiAHubFinanziario(targetType);
     return;
   }
-  if (targetType) {
-    const pill = document.querySelector(`.nav-pill[data-tab="${targetType}"]`);
-    if (pill) {
-      pill.click();
-      return;
-    }
-  }
-  vaiAInfo();
+  selezionaTabDaMenu(targetType);
 }
 
 // =======================================================
@@ -2848,38 +3261,6 @@ function apriModuloHub(modulo = 'mercati') {
   }
 }
 
-function selezionaTabDaMenu(tabName) {
-  chiudiMenuDrawer();
-  if (isGuestMode && tabName !== 'guestfolder' && tabName !== 'info') {
-    vaiACartellaGuest();
-    return;
-  }
-  if (['quiz', 'mercati', 'calcolatori', 'flashcards', 'report'].includes(tabName)) {
-    vaiAHubFinanziario(tabName);
-    return;
-  }
-  const pill = document.querySelector(`.nav-pill[data-tab="${tabName}"]`);
-  if (pill) {
-    pill.click();
-  }
-}
-
-function aggiornaStatoBottomBar(tabName) {
-  const btnMenu = document.getElementById('btnBottomMenu');
-  const btnHome = document.getElementById('btnBottomHome');
-  const btnGuest = document.getElementById('btnBottomGuestFolder');
-  const btnInfo = document.getElementById('btnBottomInfo');
-
-  if (isGuestMode) {
-    if (btnGuest) btnGuest.classList.toggle('active', tabName === 'guestfolder');
-    if (btnInfo) btnInfo.classList.toggle('active', tabName === 'info');
-  } else {
-    if (btnHome) btnHome.classList.toggle('active', tabName === 'home');
-    if (btnInfo) btnInfo.classList.toggle('active', tabName === 'info');
-    if (btnMenu) btnMenu.classList.toggle('active', tabName !== 'home' && tabName !== 'info');
-  }
-}
-
 function inizializzaInfoWidgetSelects() {
   const widgets = getHomeWidgetsConfig();
   for (let i = 0; i < 4; i++) {
@@ -3055,9 +3436,6 @@ function inviaNotificaBrowserSePermesso(notif) {
     Notification.requestPermission();
   }
 }
-
-// Auto-aggiornamento continuo delle Notizie di Attualità Live Scorrevoli ogni 90 secondi
-setInterval(caricaNewsLive, 90000);
 
 // Controllo periodico cambio data della Notizia del Giorno ogni 5 minuti (300 secondi)
 setInterval(caricaNotiziaDelGiorno, 300000);
@@ -3386,11 +3764,19 @@ async function sincronizzaSubscriptionSilenziosa() {
 }
 
 // Avvio applicazione
-controllaStatoPin();
-caricaNotiziaDelGiorno();
-controllaNotificheConsole();
-avviaMenuQuiz();
-inizializzaHomeDashboard();
+function avvioApplicazione() {
+  impostaSalutoDinamico();
+  controllaStatoPin();
+  caricaNotiziaDelGiorno();
+  controllaNotificheConsole();
+  avviaMenuQuiz();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', avvioApplicazione);
+} else {
+  avvioApplicazione();
+}
 
 // ========================================================
 // MODULO NOTIZIE+ (HUB GIORNALISTICO ANSA & LIVE STREAM)
