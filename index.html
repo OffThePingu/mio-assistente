@@ -283,6 +283,13 @@
             <span class="sidebar-label">Voice AI</span>
           </button>
 
+          <button class="sidebar-nav-item" id="side-info" onclick="selezionaTabDaMenu('info')" title="Specifiche & Info">
+            <div class="sidebar-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            </div>
+            <span class="sidebar-label">Info</span>
+          </button>
+
           <button class="sidebar-nav-item" id="side-guestfolder" onclick="selezionaTabDaMenu('guestfolder')" style="display:none;" title="File Condivisi">
             <div class="sidebar-icon">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
@@ -1590,7 +1597,7 @@
             <div class="menu-tile-name">Minigiochi</div>
             <div class="menu-tile-desc">Trading Flash, Speed Quiz & Classifiche</div>
           </div>
-          <div class="menu-tile" onclick="apriNotiziePlus(); chiudiMenuDrawer();">
+          <div class="menu-tile" onclick="selezionaTabDaMenu('notizieplus')">
             <div class="menu-tile-icon">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8V6Z"></path></svg>
             </div>
@@ -1603,6 +1610,13 @@
             </div>
             <div class="menu-tile-name">Voice AI</div>
             <div class="menu-tile-desc">Note Vocali e assistente vocale</div>
+          </div>
+          <div class="menu-tile" onclick="selezionaTabDaMenu('info')">
+            <div class="menu-tile-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            </div>
+            <div class="menu-tile-name">Specifiche & Info</div>
+            <div class="menu-tile-desc">Sicurezza, Passkey e Parametri</div>
           </div>
         </div>
       </div>
@@ -1852,6 +1866,22 @@
       <div class="customize-modal-footer">
         <button class="preview-btn" onclick="chiudiPersonalizzaDashboard()">Annulla</button>
         <button class="action-btn" onclick="salvaPersonalizzaDashboard()">Salva Preferenze</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Bottom Sheet Dettaglio Feed Mobile -->
+  <div id="mobileFeedDetailModal" class="preview-modal-overlay" style="display:none;" onclick="chiudiMobileFeedDetail(event)">
+    <div class="mobile-feed-modal-sheet" onclick="event.stopPropagation()">
+      <div class="mobile-feed-modal-header">
+        <span class="feed-badge-pill" id="mobDetailBadge">DETTAGLIO</span>
+        <button class="menu-drawer-close" onclick="chiudiMobileFeedDetail()">✕</button>
+      </div>
+      <div class="mobile-feed-modal-body">
+        <h3 class="detail-reading-title" id="mobDetailTitle" style="font-size:1.15rem; margin-bottom:6px; color:#fff;">Titolo</h3>
+        <div class="detail-reading-meta" id="mobDetailMeta" style="margin-bottom:14px; font-size:0.8rem; color:#94a3b8;">Fonte • Data</div>
+        <div class="detail-body-text" id="mobDetailBody" style="font-size:0.9rem; line-height:1.6; color:#cbd5e1;"></div>
+        <div class="dash-detail-actions" id="mobDetailActions" style="margin-top:20px; display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </div>
   </div>

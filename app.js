@@ -2516,86 +2516,14 @@ async function inizializzaHomeDashboard() {
 async function caricaDatiDashboardFeed() {
   const config = getDashboardConfig();
   const container = document.getElementById('dashboardFeedList');
-  if (container && (!dashboardFeedItems.length || container.querySelector('.loading-spinner'))) {
-    container.innerHTML = `
-      <div class="loading-spinner">
-        <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
-        <span>Sincronizzazione feed personalizzato in corso...</span>
-      </div>
-    `;
-  }
+  
+  let newsItems = [];
+  let emailItems = [];
+  let calItems = [];
+  let marketItems = [];
 
-  const items = [];
-
-  // Fetch in parallelo ad alte prestazioni
-  const [newsRes, emailRes, calRes] = await Promise.allSettled([
-    config.showNews ? fetch('/api/news?t=' + Date.now()).then(r => r.json()) : Promise.resolve(null),
-    config.showEmail ? fetch('/api/emails?t=' + Date.now()).then(r => r.json()) : Promise.resolve(null),
-    config.showCalendar ? fetch('/api/calendar?t=' + Date.now()).then(r => r.json()) : Promise.resolve(null)
-  ]);
-
-  // 1. Notizie ANSA
-  if (config.showNews && newsRes.status === 'fulfilled' && newsRes.value && newsRes.value.news) {
-    newsRes.value.news.slice(0, 6).forEach((n, idx) => {
-      items.push({
-        id: 'news-' + idx,
-        type: 'notizie',
-        category: n.source || 'ANSA',
-        badgeClass: 'badge-news',
-        icon: '📰',
-        title: n.title,
-        subtitle: `${n.source || 'ANSA'} • Notizia in tempo reale`,
-        snippet: n.title,
-        date: 'Oggi',
-        fullBody: `<p style="font-size:0.95rem; line-height:1.7; color:#f1f5f9;">${n.title}</p><p style="font-size:0.84rem; color:#94a3b8; margin-top:12px;">Fonte: <strong>${n.source || 'ANSA'}</strong>. Clicca sui pulsanti sottostanti per leggere l'articolo completo su Notizie+ o chiedere un commento a SND BOT.</p>`,
-        actionType: 'news'
-      });
-    });
-  }
-
-  // 2. Email Gmail
-  if (config.showEmail && emailRes.status === 'fulfilled' && emailRes.value && emailRes.value.emails) {
-    emailRes.value.emails.slice(0, 4).forEach((em) => {
-      const senderClean = (em.sender || 'Gmail').replace(/<.*>/, '').replace(/["']/g, '').trim();
-      items.push({
-        id: 'email-' + em.id,
-        type: 'email',
-        category: 'GMAIL',
-        badgeClass: 'badge-email',
-        icon: '✉️',
-        title: em.subject || '(Senza oggetto)',
-        subtitle: `Da: ${senderClean} • ${em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente'}`,
-        snippet: em.snippet || '',
-        date: em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente',
-        emailId: em.id,
-        fullBody: `<p style="font-size:0.92rem; line-height:1.6; color:#cbd5e1;"><strong>Mittente:</strong> ${em.sender}<br><strong>Oggetto:</strong> ${em.subject}</p><div style="margin-top:14px; padding:14px; background:rgba(255,255,255,0.03); border-radius:10px; border:1px solid rgba(255,255,255,0.06); font-size:0.88rem; line-height:1.6; color:#cbd5e1;">${em.snippet}</div>`,
-        actionType: 'email'
-      });
-    });
-  }
-
-  // 3. Google Calendar
-  if (config.showCalendar && calRes.status === 'fulfilled' && calRes.value && calRes.value.events) {
-    calRes.value.events.slice(0, 4).forEach((ev, idx) => {
-      items.push({
-        id: 'cal-' + idx,
-        type: 'calendar',
-        category: 'AGENDA',
-        badgeClass: 'badge-cal',
-        icon: '📅',
-        title: ev.summary || 'Impegno in calendario',
-        subtitle: `${ev.date_label || 'Data'} alle ${ev.start_time || ''}`,
-        snippet: ev.description || (ev.location ? `Luogo: ${ev.location}` : 'Evento confermato su Google Calendar'),
-        date: ev.date_label || 'In programma',
-        fullBody: `<p style="font-size:0.95rem; font-weight:600; color:#fff;">${ev.summary}</p><p style="color:#60a5fa; font-size:0.86rem; margin-top:4px;">${ev.date_label} • Orario: ${ev.start_time}</p>${ev.location ? `<p style="font-size:0.84rem; color:#94a3b8; margin-top:8px;">📍 ${ev.location}</p>` : ''}${ev.description ? `<div style="margin-top:12px; font-size:0.86rem; color:#cbd5e1; line-height:1.6;">${ev.description}</div>` : ''}`,
-        actionType: 'calendar'
-      });
-    });
-  }
-
-  // 4. Indicatori di Mercato
   if (config.showMarket) {
-    items.push(
+    marketItems = [
       {
         id: 'mkt-urth',
         type: 'mercati',
@@ -2638,15 +2566,107 @@ async function caricaDatiDashboardFeed() {
         fullBody: `<p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6;">L'indice S&P 500 raccoglie le 500 aziende leader degli Stati Uniti, trainato dai colossi tech ed enterprise.</p>`,
         actionType: 'market'
       }
-    );
+    ];
   }
 
-  dashboardFeedItems = items;
-  renderDashboardFeed(currentHomeFilter);
+  const syncFeed = () => {
+    dashboardFeedItems = [...newsItems, ...emailItems, ...calItems, ...marketItems];
+    renderDashboardFeed(currentHomeFilter);
+    if (dashboardFeedItems.length > 0 && !currentHomeDetailItem) {
+      apriDettaglioFeedDashboard(dashboardFeedItems[0].id);
+    }
+  };
 
-  // Seleziona il primo elemento o mostra la panoramica generale
-  if (items.length > 0 && !currentHomeDetailItem) {
-    apriDettaglioFeedDashboard(items[0].id);
+  // Render immediato con indicatori di mercato
+  syncFeed();
+
+  // Se non c'è ancora nulla, mostra spinner temporaneo fino al primo fetch
+  if (!dashboardFeedItems.length && container) {
+    container.innerHTML = `
+      <div class="loading-spinner">
+        <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+        <span>Sincronizzazione feed personalizzato in corso...</span>
+      </div>
+    `;
+  }
+
+  // 1. Fetch Notizie ANSA (Veloce)
+  if (config.showNews) {
+    fetch('/api/news?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.news) {
+          newsItems = data.news.slice(0, 6).map((n, idx) => ({
+            id: 'news-' + idx,
+            type: 'notizie',
+            category: n.source || 'ANSA',
+            badgeClass: 'badge-news',
+            icon: '📰',
+            title: n.title,
+            subtitle: `${n.source || 'ANSA'} • Notizia in tempo reale`,
+            snippet: n.title,
+            date: 'Oggi',
+            fullBody: `<p style="font-size:0.95rem; line-height:1.7; color:#f1f5f9;">${n.title}</p><p style="font-size:0.84rem; color:#94a3b8; margin-top:12px;">Fonte: <strong>${n.source || 'ANSA'}</strong>. Clicca sui pulsanti sottostanti per leggere l'articolo completo su Notizie+ o chiedere un commento a SND BOT.</p>`,
+            actionType: 'news'
+          }));
+          syncFeed();
+        }
+      })
+      .catch(e => console.log('News feed fetch:', e));
+  }
+
+  // 2. Fetch Email Gmail
+  if (config.showEmail) {
+    fetch('/api/emails?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.emails) {
+          emailItems = data.emails.slice(0, 4).map(em => {
+            const senderClean = (em.sender || 'Gmail').replace(/<.*>/, '').replace(/["']/g, '').trim();
+            return {
+              id: 'email-' + em.id,
+              type: 'email',
+              category: 'GMAIL',
+              badgeClass: 'badge-email',
+              icon: '✉️',
+              title: em.subject || '(Senza oggetto)',
+              subtitle: `Da: ${senderClean} • ${em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente'}`,
+              snippet: em.snippet || '',
+              date: em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente',
+              emailId: em.id,
+              fullBody: `<p style="font-size:0.92rem; line-height:1.6; color:#cbd5e1;"><strong>Mittente:</strong> ${em.sender}<br><strong>Oggetto:</strong> ${em.subject}</p><div style="margin-top:14px; padding:14px; background:rgba(255,255,255,0.03); border-radius:10px; border:1px solid rgba(255,255,255,0.06); font-size:0.88rem; line-height:1.6; color:#cbd5e1;">${em.snippet}</div>`,
+              actionType: 'email'
+            };
+          });
+          syncFeed();
+        }
+      })
+      .catch(e => console.log('Email feed fetch:', e));
+  }
+
+  // 3. Fetch Google Calendar
+  if (config.showCalendar) {
+    fetch('/api/calendar?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.events) {
+          calItems = data.events.slice(0, 4).map((ev, idx) => ({
+            id: 'cal-' + idx,
+            type: 'calendar',
+            category: 'AGENDA',
+            badgeClass: 'badge-cal',
+            icon: '📅',
+            title: ev.summary || 'Impegno in calendario',
+            subtitle: `${ev.date_label || 'Data'} alle ${ev.start_time || ''}`,
+            snippet: ev.description || (ev.location ? `Luogo: ${ev.location}` : 'Evento confermato su Google Calendar'),
+            date: ev.date_label || 'In programma',
+            fullBody: `<p style="font-size:0.95rem; font-weight:600; color:#fff;">${ev.summary}</p><p style="color:#60a5fa; font-size:0.86rem; margin-top:4px;">${ev.date_label} • Orario: ${ev.start_time}</p>${ev.location ? `<p style="font-size:0.84rem; color:#94a3b8; margin-top:8px;">📍 ${ev.location}</p>` : ''}${ev.description ? `<div style="margin-top:12px; font-size:0.86rem; color:#cbd5e1; line-height:1.6;">${ev.description}</div>` : ''}`,
+            actionType: 'calendar'
+          }));
+          syncFeed();
+        }
+      })
+      .catch(e => console.log('Calendar feed fetch:', e));
   }
 }
 
@@ -2681,7 +2701,7 @@ function renderDashboardFeed(filter) {
   }
 
   container.innerHTML = filtered.map(item => `
-    <div class="master-feed-item ${currentHomeDetailItem && currentHomeDetailItem.id === item.id ? 'active' : ''}" id="feed-card-${item.id}" onclick="apriDettaglioFeedDashboard('${item.id}')">
+    <div class="master-feed-item ${currentHomeDetailItem && currentHomeDetailItem.id === item.id ? 'active' : ''}" id="feed-card-${item.id}" onclick="apriDettaglioFeedDashboard('${item.id}', true)">
       <div class="feed-avatar ${item.badgeClass}">${item.icon}</div>
       <div class="feed-content">
         <div class="feed-top-row">
@@ -2695,7 +2715,7 @@ function renderDashboardFeed(filter) {
   `).join('');
 }
 
-function apriDettaglioFeedDashboard(itemId) {
+function apriDettaglioFeedDashboard(itemId, isUserClick = false) {
   const item = dashboardFeedItems.find(it => it.id === itemId);
   if (!item) return;
 
@@ -2769,6 +2789,78 @@ function apriDettaglioFeedDashboard(itemId) {
       `;
     }
   }
+
+  // Se su smartphone / viewport mobile (<= 768px), apri il mobile modal sheet SOLO se scatenato da click utente
+  if (isUserClick && window.innerWidth <= 768) {
+    apriMobileFeedModal(item);
+  }
+}
+
+function apriMobileFeedModal(item) {
+  const modal = document.getElementById('mobileFeedDetailModal');
+  const badgeEl = document.getElementById('mobDetailBadge');
+  const titleEl = document.getElementById('mobDetailTitle');
+  const metaEl = document.getElementById('mobDetailMeta');
+  const bodyEl = document.getElementById('mobDetailBody');
+  const actionsEl = document.getElementById('mobDetailActions');
+
+  if (!modal) return;
+
+  if (badgeEl) {
+    badgeEl.className = `feed-badge-pill ${item.badgeClass || ''}`;
+    badgeEl.textContent = `${item.category} • DETTAGLIO`;
+  }
+  if (titleEl) titleEl.textContent = item.title;
+  if (metaEl) metaEl.textContent = item.subtitle;
+  if (bodyEl) bodyEl.innerHTML = item.fullBody || `<p>${item.snippet}</p>`;
+
+  if (actionsEl) {
+    if (item.type === 'notizie') {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="chiudiMobileFeedDetail(); chiediAnalisiHomeNotizia('${encodeURIComponent(item.title)}')">
+          🤖 Chiedi commento a SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="chiudiMobileFeedDetail(); selezionaTabDaMenu('notizieplus')">
+          📰 Apri Notizie+ Hub
+        </button>
+      `;
+    } else if (item.type === 'email') {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="chiudiMobileFeedDetail(); chiediAnalisiEmailABot('${item.emailId}')">
+          💬 Chiedi riassunto a SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="chiudiMobileFeedDetail(); selezionaTabDaMenu('email')">
+          ✉️ Apri in Gmail
+        </button>
+      `;
+    } else if (item.type === 'calendar') {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="chiudiMobileFeedDetail(); sendSuggestion('Mostrami tutti gli impegni e le lezioni in programma su Google Calendar')">
+          🤖 Pianifica con SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="chiudiMobileFeedDetail(); selezionaTabDaMenu('calendar')">
+          📅 Apri Agenda
+        </button>
+      `;
+    } else {
+      actionsEl.innerHTML = `
+        <button class="dash-action-btn primary" onclick="chiudiMobileFeedDetail(); chiediAnalisiAzioneABot('${item.symbol || currentHomeStockSymbol}')">
+          💬 Chiedi analisi a SND BOT
+        </button>
+        <button class="dash-action-btn secondary" onclick="chiudiMobileFeedDetail(); selezionaTabDaMenu('hubfinanziario')">
+          📈 Apri Hub Finanziario
+        </button>
+      `;
+    }
+  }
+
+  modal.style.display = 'flex';
+}
+
+function chiudiMobileFeedDetail(e) {
+  if (e && e.target !== e.currentTarget && !e.target.classList.contains('menu-drawer-close')) return;
+  const modal = document.getElementById('mobileFeedDetailModal');
+  if (modal) modal.style.display = 'none';
 }
 
 function chiediAnalisiHomeItem() {
