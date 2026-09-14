@@ -8,7 +8,7 @@ import time
 import struct
 import io
 import datetime
-from datetime import datetime
+from datetime import datetime, date, timedelta, timezone
 import mimetypes
 from werkzeug.utils import secure_filename
 from flask import Flask, request, jsonify, send_from_directory, send_file, redirect
@@ -202,7 +202,7 @@ def ottieni_eventi_calendar(use_cache=True):
     if cal_service:
         try:
             # Inizia da oggi a mezzanotte
-            now_iso = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=12)).isoformat()
+            now_iso = (datetime.now(timezone.utc) - timedelta(hours=12)).isoformat()
             
             # Cerca eventi nel calendario primario e negli altri calendari dell'utente
             calendars_to_check = ['primary']
@@ -216,8 +216,8 @@ def ottieni_eventi_calendar(use_cache=True):
                 print("Nota calendario secondario:", ce)
                 
             seen_ids = set()
-            today_date = datetime.date.today()
-            tomorrow_date = today_date + datetime.timedelta(days=1)
+            today_date = date.today()
+            tomorrow_date = today_date + timedelta(days=1)
             
             for cal_id in calendars_to_check[:5]:
                 try:
@@ -245,14 +245,14 @@ def ottieni_eventi_calendar(use_cache=True):
                         status_badge = "upcoming"
                         
                         if start_raw and 'T' in start_raw:
-                            dt_obj = datetime.datetime.fromisoformat(start_raw.replace('Z', '+00:00'))
+                            dt_obj = datetime.fromisoformat(start_raw.replace('Z', '+00:00'))
                             event_date = dt_obj.date()
                             time_str = dt_obj.strftime("%H:%M")
                             if end_raw and 'T' in end_raw:
-                                dt_end = datetime.datetime.fromisoformat(end_raw.replace('Z', '+00:00'))
+                                dt_end = datetime.fromisoformat(end_raw.replace('Z', '+00:00'))
                                 time_str += f" - {dt_end.strftime('%H:%M')}"
                         elif start_raw:
-                            event_date = datetime.date.fromisoformat(start_raw)
+                            event_date = date.fromisoformat(start_raw)
                         else:
                             continue
                             
@@ -509,7 +509,7 @@ def cerca_info_live(query_text):
     return ""
 
 def carica_contesto_completo(user_query=""):
-    now_dt = datetime.datetime.now()
+    now_dt = datetime.now()
     now_str = now_dt.strftime("%d/%m/%Y, ore %H:%M")
 
     contesto = (
@@ -1587,7 +1587,7 @@ def api_stock_chart():
                 if i < len(closes) and closes[i] is not None:
                     p = round(float(closes[i]), 2)
                     valid_closes.append(p)
-                    dt = datetime.datetime.fromtimestamp(ts)
+                    dt = datetime.fromtimestamp(ts)
                     if timeframe == '1d':
                         date_label = dt.strftime('%H:%M')
                     elif timeframe in ('5d', '1mo'):
