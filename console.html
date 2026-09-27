@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8">
@@ -7,7 +7,7 @@
   <title>webApp CONSOLE - Alberto Snidero</title>
   <link rel="icon" type="image/jpeg" href="console_logo.jpg">
   <link rel="apple-touch-icon" href="console_logo.jpg">
-  <link rel="stylesheet" href="console.css?v=1000">
+  <link rel="stylesheet" href="console.css?v=1200">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Outfit:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -150,11 +150,15 @@
               </div>
 
               <!-- Pulsante Invio -->
-              <div class="form-actions">
+              <div class="form-actions" style="display:flex; flex-direction:column; gap:10px;">
                 <button type="submit" id="btnSendNotif" class="console-submit-btn">
                   <span>🚀 Invia Notifica a Tutti i Dispositivi</span>
                 </button>
+                <button type="button" id="btnSendTopNewsPush" class="console-outline-btn" style="width:100%; padding:12px 18px; border-color:#60a5fa; color:#93c5fd; background:rgba(37,99,235,0.12);" onclick="inviaNotiziaDelGiornoPush()">
+                  <span>📰 Invia 'Notizia del Giorno' Push a Tutti i Telefoni</span>
+                </button>
               </div>
+
 
             </form>
           </div>
@@ -254,15 +258,20 @@
             </div>
             <div class="sys-item">
               <span class="sys-label">Stato Servizio Web Push:</span>
-              <span class="sys-val" style="color:#10b981; font-weight:600;">🟢 Attivo & Sincronizzato</span>
+              <span class="sys-val" style="color:#10b981; font-weight:600;">🟢 VAPID W3C Attivo</span>
+            </div>
+            <div class="sys-item">
+              <span class="sys-label">Dispositivi Push Iscritti:</span>
+              <span id="pushSubsCount" class="sys-val" style="color:#60a5fa; font-weight:700;">Caricamento...</span>
             </div>
           </div>
 
-          <div style="margin-top:24px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.08);">
-            <h4 style="margin:0 0 8px 0; color:#f8fafc; font-size:0.95rem;">Test Notifica Locale</h4>
-            <p style="color:#94a3b8; font-size:0.84rem; margin-bottom:14px;">Invia una notifica di test immediata al tuo browser attuale per verificare audio e permessi.</p>
+          <div style="margin-top:24px; padding-top:20px; border-top:1px solid rgba(255,255,255,0.08); display:flex; flex-wrap:wrap; gap:12px;">
             <button class="console-outline-btn" onclick="testNotificaLocale()">
-              🔔 Esegui Test Notifica Locale
+              🔔 Test Notifica Locale
+            </button>
+            <button class="console-outline-btn" style="border-color:#10b981; color:#34d399;" onclick="inviaNotiziaDelGiornoPush()">
+              📰 Broadcast Notizia del Giorno Push
             </button>
           </div>
         </div>
@@ -271,6 +280,7 @@
     </main>
   </div>
 
-  <script src="console.js?v=1000"></script>
+  <script src="console.js?v=1200"></script>
 </body>
 </html>
+

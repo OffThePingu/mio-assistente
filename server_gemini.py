@@ -1973,20 +1973,6 @@ def delete_notification(notif_id):
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
-# --- SICUREZZA CONSOLE AMMINISTRAZIONE ---
-CONSOLE_PIN = '34971'
-
-@app.route('/api/console/auth', methods=['POST'])
-def console_auth():
-    try:
-        data = request.get_json(force=True) or {}
-        pin = str(data.get('pin', '')).strip()
-        if pin == CONSOLE_PIN:
-            return jsonify({'success': True})
-        return jsonify({'success': False, 'error': 'Codice di sicurezza non corretto'}), 401
-    except Exception as e:
-        return jsonify({'success': False, 'error': str(e)}), 500
-
 # --- FILE STATICI ---
 
 @app.route('/console')
