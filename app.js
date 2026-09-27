@@ -98,6 +98,17 @@ function sbloccaAppConSuccesso() {
     banner.style.display = 'flex';
   }
   
+  // Ripristina tutti i bottoni sidebar per Admin
+  document.querySelectorAll('.sidebar-nav-item').forEach(b => {
+    if (b.id === 'side-guestfolder') b.style.display = 'none';
+    else b.style.display = 'flex';
+  });
+
+  // Ripristina drawer tiles per Admin
+  document.querySelectorAll('#fullMenuDrawer .menu-tile').forEach(tile => {
+    tile.style.display = 'flex';
+  });
+
   // Ripristina tutte le pillole per Admin
   document.querySelectorAll('.nav-pill').forEach(p => {
     if (p.id === 'pill-guestfolder') p.style.display = 'none';
@@ -154,9 +165,42 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
   if (lockScreen) lockScreen.style.display = 'none';
   if (mainApp) mainApp.style.display = 'flex';
 
-  // Nascondi Banner Passkey per gli ospiti
+  // Nascondi Banner Passkey, banner live e banner IA per gli ospiti
   const banner = document.getElementById('passkeyBanner');
   if (banner) banner.style.display = 'none';
+  const notifBanner = document.getElementById('appNotificationBanner');
+  if (notifBanner) notifBanner.style.display = 'none';
+  const aiBanner = document.getElementById('aiTopInfoBanner');
+  if (aiBanner) aiBanner.style.display = 'none';
+
+  // Configura Sidebar Desktop: Mostra SOLO [Home (Cartella)] e [Info]
+  document.querySelectorAll('.sidebar-nav-item').forEach(btn => {
+    if (btn.id === 'side-guestfolder' || btn.id === 'side-info') {
+      btn.style.display = 'flex';
+    } else {
+      btn.style.display = 'none';
+    }
+  });
+
+  // Configura Barra Inferiore Mobile: Mostra SOLO [HOME] e [INFO]
+  const btnBottomMenu = document.getElementById('btnBottomMenu');
+  const btnBottomHome = document.getElementById('btnBottomHome');
+  const btnBottomGuest = document.getElementById('btnBottomGuestFolder');
+  const btnBottomInfo = document.getElementById('btnBottomInfo');
+  if (btnBottomMenu) btnBottomMenu.style.display = 'none';
+  if (btnBottomHome) btnBottomHome.style.display = 'none';
+  if (btnBottomGuest) btnBottomGuest.style.display = 'flex';
+  if (btnBottomInfo) btnBottomInfo.style.display = 'flex';
+
+  // Configura Drawer: solo guestfolder e info
+  document.querySelectorAll('#fullMenuDrawer .menu-tile').forEach(tile => {
+    const oc = tile.getAttribute('onclick') || '';
+    if (oc.includes('guestfolder') || oc.includes('info')) {
+      tile.style.display = 'flex';
+    } else {
+      tile.style.display = 'none';
+    }
+  });
 
   // Configura Sottomenu: Mostra SOLO [Cartella code] e [Info]
   document.querySelectorAll('.nav-pill').forEach(p => {
@@ -170,16 +214,6 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
       p.style.display = 'none';
     }
   });
-
-  // Configura Barra Inferiore: Mostra SOLO [DOCUMENTI] e [INFO]
-  const btnBottomMenu = document.getElementById('btnBottomMenu');
-  const btnBottomHome = document.getElementById('btnBottomHome');
-  const btnBottomGuest = document.getElementById('btnBottomGuestFolder');
-  const btnBottomInfo = document.getElementById('btnBottomInfo');
-  if (btnBottomMenu) btnBottomMenu.style.display = 'none';
-  if (btnBottomHome) btnBottomHome.style.display = 'none';
-  if (btnBottomGuest) btnBottomGuest.style.display = 'flex';
-  if (btnBottomInfo) btnBottomInfo.style.display = 'flex';
 
   // Configura Scheda Info: Censura TUTTO ciò che è admin e mostra SOLO info ospite
   const infoAdmin = document.getElementById('infoAdminSections');
@@ -198,9 +232,12 @@ function sbloccaAppPerOspiteCodice(code, folderName) {
   if (infoDesc) infoDesc.textContent = "Dettagli sulla sessione cartella condivisa autorizzata";
 
   // Imposta attiva la scheda cartella ospite
+  document.querySelectorAll('.sidebar-nav-item').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
 
+  const sideGuest = document.getElementById('side-guestfolder');
+  if (sideGuest) sideGuest.classList.add('active');
   const pillGuest = document.getElementById('pill-guestfolder');
   if (pillGuest) pillGuest.classList.add('active');
   const tabGuest = document.getElementById('tab-guestfolder');
@@ -655,6 +692,10 @@ function selezionaTabDaMenu(tabName) {
 }
 
 function vaiAHome() {
+  if (isGuestMode) {
+    vaiACartellaGuest();
+    return;
+  }
   selezionaTabDaMenu('home');
 }
 
