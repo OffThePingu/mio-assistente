@@ -143,6 +143,7 @@ function sbloccaAppConSuccesso() {
   vaiAHome();
   caricaEmail();
   caricaFileViaWeb();
+  aggiornaStatoPushInInfo();
 
   // Invita ad abilitare le Notifiche Push (Solo per accesso principale/Admin, mai per ospiti con codice)
   setTimeout(mostraModalPushSeNecessario, 800);
@@ -683,6 +684,7 @@ function selezionaTabDaMenu(tabName) {
     if (!isGuestMode) {
       aggiornaStatoInfoPasskey();
       inizializzaInfoWidgetSelects();
+      aggiornaStatoPushInInfo();
     }
   }
   if (tabName === 'guestfolder') caricaFileGuestCode(currentGuestCode);
@@ -3601,6 +3603,12 @@ function chiudiModalPush() {
   localStorage.setItem('snd_push_modal_dismissed', 'true');
 }
 
+function isPushActiveOnDevice() {
+  if (!('Notification' in window)) return false;
+  if (Notification.permission !== 'granted') return false;
+  return localStorage.getItem('snd_push_disabled') !== 'true';
+}
+
 async function richiediEAttivaPushNotifiche(fromInfo = false) {
   const btn = document.getElementById('btnAttivaPush');
   const btnInfo = document.getElementById('btnInfoTogglePush');
@@ -3620,40 +3628,45 @@ async function richiediEAttivaPushNotifiche(fromInfo = false) {
   try {
     const permission = await Notification.requestPermission();
     if (permission === 'granted') {
+      localStorage.removeItem('snd_push_disabled');
+      localStorage.setItem('snd_push_enabled', 'true');
+      localStorage.removeItem('snd_push_modal_dismissed');
+
       let reg = await registraServiceWorkerSeMancante();
       if (!reg && 'serviceWorker' in navigator) {
-        reg = await navigator.serviceWorker.ready;
+        reg = await navigator.serviceWorker.ready.catch(() => null);
       }
 
       // Recupera chiave pubblica VAPID dal server
-      const vapidRes = await fetch('/api/push/vapid-public-key');
-      if (vapidRes.ok) {
-        const vapidData = await vapidRes.json();
-        if (vapidData.success && vapidData.publicKey && reg && reg.pushManager) {
-          const appServerKey = urlB64ToUint8Array(vapidData.publicKey);
-          
-          let sub = await reg.pushManager.getSubscription();
-          if (!sub) {
-            sub = await reg.pushManager.subscribe({
-              userVisibleOnly: true,
-              applicationServerKey: appServerKey
-            });
+      try {
+        const vapidRes = await fetch('/api/push/vapid-public-key');
+        if (vapidRes.ok) {
+          const vapidData = await vapidRes.json();
+          if (vapidData.success && vapidData.publicKey && reg && reg.pushManager) {
+            const appServerKey = urlB64ToUint8Array(vapidData.publicKey);
+            
+            let sub = await reg.pushManager.getSubscription();
+            if (!sub) {
+              sub = await reg.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: appServerKey
+              });
+            }
+
+            const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;
+            await fetch('/api/push/subscribe', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                subscription: sub,
+                target: isApk ? 'apk' : 'webapp'
+              })
+            }).catch(() => {});
           }
-
-          const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;
-          await fetch('/api/push/subscribe', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              subscription: sub,
-              target: isApk ? 'apk' : 'webapp'
-            })
-          });
         }
+      } catch (subErr) {
+        console.warn("Registrazione VAPID push:", subErr);
       }
-
-      localStorage.removeItem('snd_push_modal_dismissed');
-      localStorage.setItem('snd_push_enabled', 'true');
 
       if (btn) {
         btn.innerHTML = `
@@ -3667,8 +3680,8 @@ async function richiediEAttivaPushNotifiche(fromInfo = false) {
         if (reg && reg.showNotification) {
           reg.showNotification("webApp • Alberto Snidero", {
             body: "Notifiche push attivate con successo! Riceverai gli aggiornamenti e la Notizia del Giorno.",
-            icon: "/console_logo.jpg",
-            badge: "/console_logo.jpg"
+            icon: "console_logo.jpg",
+            badge: "console_logo.jpg"
           });
         } else {
           new Notification("webApp • Alberto Snidero", {
@@ -3688,7 +3701,7 @@ async function richiediEAttivaPushNotifiche(fromInfo = false) {
 
     } else if (permission === 'denied') {
       if (!fromInfo) chiudiModalPush();
-      else mostraNotificaTemporanea("Permesso notifiche negato nelle impostazioni.");
+      else mostraNotificaTemporanea("Permesso notifiche negato nelle impostazioni del browser.");
     } else {
       if (!fromInfo) chiudiModalPush();
     }
@@ -3709,6 +3722,13 @@ async function aggiornaStatoPushInInfo() {
   const statusEl = document.getElementById('infoPushStatus');
   if (!btnToggle || !statusEl) return;
 
+  if (isGuestMode) {
+    btnToggle.style.display = 'none';
+    if (btnTest) btnTest.style.display = 'none';
+    statusEl.innerHTML = '';
+    return;
+  }
+
   if (!('Notification' in window)) {
     btnToggle.style.display = 'none';
     if (btnTest) btnTest.style.display = 'none';
@@ -3718,30 +3738,27 @@ async function aggiornaStatoPushInInfo() {
 
   btnToggle.style.display = 'inline-block';
 
-  if (Notification.permission === 'granted') {
-    let hasSub = false;
-    if ('serviceWorker' in navigator) {
-      try {
-        const reg = await navigator.serviceWorker.ready;
-        if (reg && reg.pushManager) {
-          const sub = await reg.pushManager.getSubscription();
-          if (sub) hasSub = true;
-        }
-      } catch (e) {}
-    }
-
-    btnToggle.textContent = "Disattiva Notifiche Push";
-    btnToggle.className = "preview-btn";
-    btnToggle.style.borderColor = "#ef4444";
-    btnToggle.style.color = "#fca5a5";
-    if (btnTest) btnTest.style.display = 'inline-flex';
-    statusEl.innerHTML = '🟢 <span style="color:#4ade80;">Notifiche attive su questo dispositivo. Riceverai gli avvisi live e la Notizia del Giorno.</span>';
-  } else if (Notification.permission === 'denied') {
+  if (Notification.permission === 'denied') {
     btnToggle.textContent = "Notifiche Bloccate nel Browser";
     btnToggle.className = "preview-btn";
     btnToggle.disabled = true;
+    btnToggle.style.borderColor = "#ef4444";
+    btnToggle.style.color = "#fca5a5";
     if (btnTest) btnTest.style.display = 'none';
-    statusEl.innerHTML = '🔴 <span style="color:#f87171;">Notifiche bloccate nelle autorizzazioni. Abilita i permessi nelle impostazioni del browser/app per riceverle.</span>';
+    statusEl.innerHTML = '🔴 <span style="color:#f87171;">Permesso notifiche bloccato nelle impostazioni del browser. Sblocca i permessi per il sito nelle impostazioni del browser/app per riceverle.</span>';
+    return;
+  }
+
+  const isActive = isPushActiveOnDevice();
+
+  if (isActive) {
+    btnToggle.textContent = "Disattiva Notifiche Push";
+    btnToggle.className = "preview-btn";
+    btnToggle.disabled = false;
+    btnToggle.style.borderColor = "#ef4444";
+    btnToggle.style.color = "#fca5a5";
+    if (btnTest) btnTest.style.display = 'inline-flex';
+    statusEl.innerHTML = '🟢 <span style="color:#4ade80; font-weight:500;">Notifiche attive su questo dispositivo. Riceverai gli avvisi live e la Notizia del Giorno.</span>';
   } else {
     btnToggle.textContent = "Attiva Notifiche Push";
     btnToggle.className = "action-btn";
@@ -3749,66 +3766,77 @@ async function aggiornaStatoPushInInfo() {
     btnToggle.style.borderColor = "";
     btnToggle.style.color = "";
     if (btnTest) btnTest.style.display = 'none';
-    statusEl.innerHTML = '⚪ <span style="color:#94a3b8;">Notifiche non attive. Clicca per abilitare la ricezione degli avvisi su questo dispositivo.</span>';
+    statusEl.innerHTML = '⚪ <span style="color:#94a3b8;">Notifiche non attive. Clicca sul pulsante per abilitare la ricezione degli avvisi su questo dispositivo.</span>';
   }
 }
 
 async function togglePushDaInfo() {
-  if (!('Notification' in window)) return;
+  if (!('Notification' in window)) {
+    alert("Le Notifiche Push non sono supportate da questo browser.");
+    return;
+  }
 
-  if (Notification.permission === 'granted') {
-    // Disattiva
-    const btnToggle = document.getElementById('btnInfoTogglePush');
+  const btnToggle = document.getElementById('btnInfoTogglePush');
+
+  if (isPushActiveOnDevice()) {
+    // --- AZIONE DISATTIVAZIONE ---
     if (btnToggle) {
       btnToggle.textContent = "Disattivazione in corso...";
       btnToggle.disabled = true;
     }
 
     try {
+      localStorage.setItem('snd_push_disabled', 'true');
+      localStorage.removeItem('snd_push_enabled');
+
       if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.ready;
-        if (reg && reg.pushManager) {
-          const sub = await reg.pushManager.getSubscription();
-          if (sub) {
-            const endpoint = sub.endpoint;
-            await sub.unsubscribe();
-            await fetch('/api/push/unsubscribe', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ endpoint: endpoint })
-            });
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.pushManager) {
+            const sub = await reg.pushManager.getSubscription();
+            if (sub) {
+              const endpoint = sub.endpoint;
+              await sub.unsubscribe().catch(() => {});
+              await fetch('/api/push/unsubscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ endpoint: endpoint })
+              }).catch(() => {});
+            }
           }
+        } catch (swErr) {
+          console.warn("Disiscrizione SW:", swErr);
         }
       }
-      localStorage.removeItem('snd_push_enabled');
+
       mostraNotificaTemporanea("Notifiche push disattivate su questo dispositivo.");
     } catch (e) {
       console.error("Errore disattivazione push:", e);
-      mostraNotificaTemporanea("Errore durante la disattivazione.");
+      mostraNotificaTemporanea("Notifiche disattivate.");
     } finally {
       if (btnToggle) btnToggle.disabled = false;
       aggiornaStatoPushInInfo();
     }
   } else {
-    // Attiva
+    // --- AZIONE ATTIVAZIONE ---
     await richiediEAttivaPushNotifiche(true);
   }
 }
 
 async function testNotificaPushDaInfo() {
-  if (Notification.permission !== 'granted') {
+  if (!isPushActiveOnDevice()) {
     mostraNotificaTemporanea("Attiva prima le notifiche push per testare.");
     return;
   }
 
   try {
     if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await navigator.serviceWorker.ready.catch(() => null);
       if (reg && reg.showNotification) {
         await reg.showNotification("webApp • Alberto Snidero", {
           body: "🔔 Test di notifica riuscito! La ricezione push è perfettamente attiva.",
-          icon: "/console_logo.jpg",
-          badge: "/console_logo.jpg",
+          icon: "console_logo.jpg",
+          badge: "console_logo.jpg",
           vibrate: [200, 100, 200],
           data: { url: "/" }
         });
