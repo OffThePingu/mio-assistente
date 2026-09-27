@@ -3546,6 +3546,35 @@ setInterval(controllaNotificheConsole, 45000);
 // GESTIONE POPUP E ISCRIZIONE WEB PUSH W3C (VAPID)
 // ========================================================
 
+// Revoca / Reset Globale una-tantum per azzerare tutte le vecchie iscrizioni e ripartire puliti
+(function eseguiRevocaGlobaleNotifiche() {
+  const MIGRATION_KEY = 'snd_push_revoca_reset_v4';
+  if (localStorage.getItem(MIGRATION_KEY) !== 'true') {
+    localStorage.removeItem('snd_push_enabled');
+    localStorage.removeItem('snd_push_modal_dismissed');
+    localStorage.setItem('snd_push_disabled', 'true');
+    localStorage.setItem(MIGRATION_KEY, 'true');
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration().then(reg => {
+        if (reg && reg.pushManager) {
+          reg.pushManager.getSubscription().then(sub => {
+            if (sub) {
+              const endpoint = sub.endpoint;
+              sub.unsubscribe().catch(() => {});
+              fetch('/api/push/unsubscribe', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ endpoint: endpoint })
+              }).catch(() => {});
+            }
+          }).catch(() => {});
+        }
+      }).catch(() => {});
+    }
+  }
+})();
+
 function urlB64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/\-/g, '+').replace(/_/g, '/');
@@ -3579,8 +3608,8 @@ function mostraModalPushSeNecessario() {
   // Se notifiche non supportate dal browser, esci
   if (!('Notification' in window)) return;
 
-  // Se l'utente ha già concesso il permesso, sincronizza in background e non mostrare il popup
-  if (Notification.permission === 'granted') {
+  // Se l'utente le ha già attive, sincronizza in background e non mostrare il popup
+  if (isPushActiveOnDevice()) {
     sincronizzaSubscriptionSilenziosa();
     return;
   }
@@ -3924,6 +3953,7 @@ async function testNotificaPushDaInfo() {
 
 async function sincronizzaSubscriptionSilenziosa() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  if (!isPushActiveOnDevice()) return;
   try {
     const reg = await navigator.serviceWorker.ready;
     const vapidRes = await fetch('/api/push/vapid-public-key');
