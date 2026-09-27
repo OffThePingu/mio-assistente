@@ -64,7 +64,7 @@ async function sbloccaConsole() {
       if (pinInput) pinInput.value = '';
       controllaSessioneConsole();
       return;
-    } else if (res.status === 401) {
+    } else {
       if (errorEl) {
         errorEl.style.display = 'block';
         errorEl.textContent = data.error || "Codice di sicurezza non valido.";
@@ -76,17 +76,9 @@ async function sbloccaConsole() {
       return;
     }
   } catch (err) {
-    // Fallback statico / offline per codice autorizzato 34971
-    if (val === '34971') {
-      sessionStorage.setItem('snd_console_auth', 'true');
-      if (errorEl) errorEl.style.display = 'none';
-      if (pinInput) pinInput.value = '';
-      controllaSessioneConsole();
-      return;
-    }
     if (errorEl) {
       errorEl.style.display = 'block';
-      errorEl.textContent = "Errore di connessione al server.";
+      errorEl.textContent = "Errore di connessione al server di autenticazione.";
     }
   }
 }

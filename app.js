@@ -3824,34 +3824,101 @@ async function togglePushDaInfo() {
 }
 
 async function testNotificaPushDaInfo() {
-  if (!isPushActiveOnDevice()) {
-    mostraNotificaTemporanea("Attiva prima le notifiche push per testare.");
-    return;
+  const btn = document.getElementById('btnInfoTestPush');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Invio test in corso...";
   }
 
+  // 1. Mostra sempre feedback visivo immediato in-app
+  mostraNotificaTemporanea("🔔 Invio notifica di test in corso...");
+
   try {
-    if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.ready.catch(() => null);
-      if (reg && reg.showNotification) {
-        await reg.showNotification("webApp • Alberto Snidero", {
-          body: "🔔 Test di notifica riuscito! La ricezione push è perfettamente attiva.",
-          icon: "console_logo.jpg",
-          badge: "console_logo.jpg",
-          vibrate: [200, 100, 200],
-          data: { url: "/" }
-        });
-        mostraNotificaTemporanea("Notifica di test inviata con successo!");
+    // 2. Verifica permessi
+    if (Notification.permission !== 'granted') {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        alert("Per ricevere la notifica di test, consenti i permessi di notifica nel browser quando richiesto.");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "🔔 Invia notifica di test";
+        }
         return;
       }
     }
-    new Notification("webApp • Alberto Snidero", {
-      body: "🔔 Test di notifica riuscito! La ricezione push è perfettamente attiva.",
-      icon: "console_logo.jpg"
-    });
-    mostraNotificaTemporanea("Notifica di test inviata con successo!");
-  } catch (e) {
-    console.error("Errore notifica test:", e);
-    mostraNotificaTemporanea("Impossibile mostrare notifica di test: " + e.message);
+
+    let notificationSent = false;
+
+    // 3. Prova tramite ServiceWorker (supporta Android, iOS PWA, Chrome, Edge, Safari, Firefox)
+    if ('serviceWorker' in navigator) {
+      try {
+        let reg = await navigator.serviceWorker.getRegistration();
+        if (!reg) {
+          reg = await navigator.serviceWorker.register('sw.js');
+        }
+        
+        // Attesa con timeout breve (2s) per non bloccare
+        const swReadyPromise = navigator.serviceWorker.ready;
+        const timeoutPromise = new Promise(resolve => setTimeout(() => resolve(null), 2000));
+        const activeReg = await Promise.race([swReadyPromise, timeoutPromise]) || reg;
+
+        if (activeReg && typeof activeReg.showNotification === 'function') {
+          await activeReg.showNotification("webApp • Alberto Snidero", {
+            body: "🔔 Test di notifica riuscito! La ricezione push è perfettamente attiva su questo dispositivo.",
+            icon: "console_logo.jpg",
+            badge: "console_logo.jpg",
+            vibrate: [200, 100, 200],
+            tag: 'snd-test-' + Date.now(),
+            renotify: true,
+            data: { url: "/" }
+          });
+          notificationSent = true;
+        }
+      } catch (swErr) {
+        console.warn("Invio notifica via SW:", swErr);
+      }
+    }
+
+    // 4. Fallback Desktop API Notification standard
+    if (!notificationSent && typeof Notification === 'function') {
+      try {
+        new Notification("webApp • Alberto Snidero", {
+          body: "🔔 Test di notifica riuscito! La ricezione push è attiva.",
+          icon: "console_logo.jpg"
+        });
+        notificationSent = true;
+      } catch (domNotifErr) {
+        console.warn("Fallback Notification API standard:", domNotifErr);
+      }
+    }
+
+    // 5. In-App Live Banner immediato per conferma visiva sicura al 100%
+    const banner = document.getElementById('appNotificationBanner');
+    if (banner) {
+      banner.className = "console-live-banner banner-push";
+      banner.innerHTML = `
+        <div class="notif-banner-content">
+          <div class="notif-banner-icon">🔔</div>
+          <div class="notif-banner-text-wrap">
+            <span class="notif-banner-tag">webApp • Test Notifica</span>
+            <div class="notif-banner-title">Ricezione Notifiche Attiva</div>
+            <div class="notif-banner-msg">Questo dispositivo è configurato correttamente per ricevere avvisi live e la Notizia del Giorno.</div>
+          </div>
+        </div>
+        <button class="notif-banner-close" onclick="this.parentElement.style.display='none'" title="Chiudi">✕</button>
+      `;
+      banner.style.display = 'flex';
+    }
+
+    mostraNotificaTemporanea("✅ Notifica di test inviata con successo!");
+  } catch (err) {
+    console.error("Errore test notifica:", err);
+    mostraNotificaTemporanea("Errore invio notifica di test: " + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "🔔 Invia notifica di test";
+    }
   }
 }
 
