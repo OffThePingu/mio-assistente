@@ -255,11 +255,11 @@
             <span class="sidebar-label">Archivio</span>
           </button>
 
-          <button class="sidebar-nav-item" id="side-chat" onclick="selezionaTabDaMenu('chat')" title="SND BOT Assistente AI">
+          <button class="sidebar-nav-item" id="side-chat" onclick="selezionaTabDaMenu('chat')" title="SND BOT Assistente">
             <div class="sidebar-icon">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path><path d="M5 3v4"></path><path d="M19 17v4"></path><path d="M3 5h4"></path><path d="M17 19h4"></path></svg>
             </div>
-            <span class="sidebar-label">AI Chat</span>
+            <span class="sidebar-label">Assistente</span>
           </button>
 
           <button class="sidebar-nav-item" id="side-hubfinanziario" onclick="selezionaTabDaMenu('hubfinanziario')" title="Hub Finanziario">
@@ -274,13 +274,6 @@
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><line x1="6" x2="10" y1="12" y2="12"></line><line x1="8" x2="8" y1="10" y2="14"></line><line x1="15" x2="15.01" y1="13" y2="13"></line><line x1="18" x2="18.01" y1="11" y2="11"></line><rect width="20" height="12" x="2" y="6" rx="6"></rect></svg>
             </div>
             <span class="sidebar-label">Minigiochi</span>
-          </button>
-
-          <button class="sidebar-nav-item" id="side-voice" onclick="selezionaTabDaMenu('voice')" title="Voice AI">
-            <div class="sidebar-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
-            </div>
-            <span class="sidebar-label">Voice AI</span>
           </button>
 
           <button class="sidebar-nav-item" id="side-guestfolder" onclick="selezionaTabDaMenu('guestfolder')" style="display:none;" title="Home - File Condivisi">
@@ -921,73 +914,6 @@
       </div>
     </section>
 
-    <!-- Scheda: Voice Hub / Note Vocali AI (In Aggiornamento con effetto Blur) -->
-    <section id="tab-voice" class="tab-content">
-      <div class="section-card" style="position: relative; overflow: hidden; min-height: 480px;">
-        
-        <!-- Overlay Sfocato con Messaggio di Aggiornamento -->
-        <div class="feature-updating-overlay">
-          <div class="updating-badge-card">
-            <div class="updating-icon-wrap">
-              <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-            </div>
-            <h3 class="updating-title">Funzionalità in Aggiornamento</h3>
-            <p class="updating-message">
-              Alcune cose possono anche cambiare: la funzionalità verrà aggiornata e tornerà disponibile al più presto.
-            </p>
-            <div class="updating-subtag">SND Voice Hub & Note Vocali • In Lavorazione</div>
-          </div>
-        </div>
-
-        <!-- Contenuto sottostante sfocato -->
-        <div class="blurred-feature-content">
-          <div class="section-header-row">
-            <div>
-              <h3>Voice Hub & Note Vocali AI</h3>
-              <p class="section-desc">Dettatura vocale dal microfono, trascrizione in tempo reale e sintesi con SND BOT</p>
-            </div>
-          </div>
-
-          <div class="voice-recorder-card">
-            <div class="voice-status-indicator" id="voiceStatus">Pronto per la registrazione vocale</div>
-            <div class="voice-mic-btn-wrap">
-              <button class="voice-mic-btn" id="voiceMicBtn" onclick="toggleVoiceRecording()" title="Avvia/Ferma registrazione">
-                <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
-                  <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
-                  <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
-                </svg>
-              </button>
-            </div>
-            <div class="voice-timer" id="voiceTimer">00:00</div>
-
-            <div class="voice-transcript-box">
-              <label class="voice-transcript-label">Trascrizione in tempo reale:</label>
-              <textarea id="voiceTranscriptArea" class="voice-textarea" placeholder="Premi il microfono e inizia a parlare. Il testo apparirà qui in automatico..."></textarea>
-            </div>
-
-            <div class="voice-actions-row">
-              <button class="action-btn">🤖 Chiedi a SND BOT</button>
-              <button class="preview-btn">📋 Sintetizza in punti</button>
-              <button class="preview-btn">📋 Copia testo</button>
-              <button class="delete-file-btn">Cancella</button>
-            </div>
-          </div>
-
-          <!-- Storico Registrazioni / Note -->
-          <div class="voice-history-section" style="margin-top:24px;">
-            <h4 style="margin:0 0 12px 0; font-size:0.95rem; color:#f8fafc; font-weight:600;">Note vocali salvate nella sessione</h4>
-            <div id="voiceMemosList" class="doc-list">
-              <!-- Popolato dinamicamente -->
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
     <!-- Scheda Minigiochi con Classifica -->
     <section id="tab-minigiochi" class="tab-content">
       <div class="section-card">
@@ -1604,18 +1530,11 @@
             <div class="menu-tile-name">Notizie+</div>
             <div class="menu-tile-desc">ANSA & Sole 24 Ore in tempo reale</div>
           </div>
-          <div class="menu-tile" onclick="selezionaTabDaMenu('voice')">
-            <div class="menu-tile-icon">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
-            </div>
-            <div class="menu-tile-name">Voice AI</div>
-            <div class="menu-tile-desc">Note Vocali e assistente vocale</div>
-          </div>
           <div class="menu-tile" onclick="selezionaTabDaMenu('info')">
             <div class="menu-tile-icon">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             </div>
-            <div class="menu-tile-name">Specifiche & Info</div>
+            <span class="menu-tile-name">Specifiche & Info</span>
             <div class="menu-tile-desc">Sicurezza, Passkey e Parametri</div>
           </div>
         </div>

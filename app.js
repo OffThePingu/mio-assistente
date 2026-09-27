@@ -679,7 +679,6 @@ function selezionaTabDaMenu(tabName) {
   if (tabName === 'hubfinanziario') apriModuloHub(currentHubModule || 'mercati');
   if (tabName === 'minigiochi') inizializzaMinigiochi();
   if (tabName === 'notizieplus') caricaNotiziePlus();
-  if (tabName === 'voice') inizializzaVoiceHub();
   if (tabName === 'info') {
     if (!isGuestMode) {
       aggiornaStatoInfoPasskey();
