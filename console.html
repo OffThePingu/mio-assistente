@@ -213,7 +213,7 @@
       <!-- SCHEDA 2: STORICO NOTIFICHE -->
       <section id="ctab-history" class="console-tab-pane">
         <div class="console-card">
-          <div class="card-header-row">
+          <div class="card-header-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div class="card-header" style="margin-bottom:0;">
               <div class="card-header-icon">📋</div>
               <div>
@@ -221,9 +221,14 @@
                 <p>Visualizza, gestisci o rimuovi le notifiche attive</p>
               </div>
             </div>
-            <button class="console-outline-btn" onclick="caricaStoricoNotifiche(true)" title="Ricarica elenco">
-              🔄 Aggiorna
-            </button>
+            <div style="display:flex; gap:10px;">
+              <button class="console-outline-btn" style="border-color:#f43f5e; color:#fda4af;" onclick="svuotaTuttoStoricoNotifiche()" title="Elimina tutte le notifiche">
+                🗑️ Svuota Tutto
+              </button>
+              <button class="console-outline-btn" onclick="caricaStoricoNotifiche(true)" title="Ricarica elenco">
+                🔄 Aggiorna
+              </button>
+            </div>
           </div>
 
           <div id="notifHistoryList" class="notif-history-list" style="margin-top:20px;">

@@ -3427,13 +3427,34 @@ async function controllaNotificheConsole() {
   if (!banner) return;
 
   try {
-    const res = await fetch('/api/notifications?t=' + Date.now());
-    if (!res.ok) return;
-    const data = await res.json();
+    let notifications = [];
+    try {
+      const res = await fetch('/api/notifications?t=' + Date.now());
+      if (res.ok) {
+        const data = await res.json();
+        if (data && data.notifications) notifications = data.notifications;
+      }
+    } catch (e) {
+      try {
+        const resStatic = await fetch('notifications.json?t=' + Date.now());
+        if (resStatic.ok) {
+          const dataStatic = await resStatic.json();
+          notifications = dataStatic.notifications || [];
+        }
+      } catch (err2) {}
+    }
 
-    if (data.success && data.notifications && data.notifications.length > 0) {
+    // Filtra ID cancellati
+    let deletedIds = [];
+    try {
+      deletedIds = JSON.parse(localStorage.getItem('snd_deleted_notifs') || '[]');
+    } catch (e) {}
+
+    const activeList = (notifications || []).filter(n => n && !deletedIds.includes(n.id) && n.active !== false);
+
+    if (activeList.length > 0) {
       // Prendi la notifica attiva più recente
-      const notif = data.notifications[0];
+      const notif = activeList[0];
       
       // Controlla se è targetizzata per questo ambiente
       const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;

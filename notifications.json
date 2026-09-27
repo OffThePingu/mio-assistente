@@ -1,34 +1,3 @@
 {
-  "notifications": [
-    {
-      "id": "notif_1788712704_3",
-      "title": "Ciao!",
-      "message": "prova 2.0",
-      "type": "push",
-      "target": "webapp",
-      "timestamp": 1788712704,
-      "date": "06/09/2026 18:38:24",
-      "active": true
-    },
-    {
-      "id": "notif_1788711196_2",
-      "title": "Ciao!",
-      "message": "prova 1.0",
-      "type": "push",
-      "target": "all",
-      "timestamp": 1788711196,
-      "date": "06/09/2026 18:13:16",
-      "active": true
-    },
-    {
-      "id": "notif_1788710795_1",
-      "title": "Benvenuto nella webApp CONSOLE",
-      "message": "Sistema di notifiche in tempo reale attivo e collegato sia a webApp che APK!",
-      "type": "push",
-      "target": "all",
-      "timestamp": 1788710795,
-      "date": "06/09/2026 18:06:35",
-      "active": true
-    }
-  ]
+  "notifications": []
 }

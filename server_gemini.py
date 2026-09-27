@@ -593,11 +593,13 @@ def handle_404(e):
 
 @app.errorhandler(500)
 def handle_500(e):
-    return jsonify({'error': f'Errore interno del server (500): {str(e)}'}), 500
+    import traceback
+    return jsonify({'error': f'Errore interno del server (500): {str(e)}', 'traceback': traceback.format_exc()}), 500
 
 @app.errorhandler(Exception)
 def handle_general_exception(e):
-    return jsonify({'error': f'Errore del server: {str(e)}'}), 500
+    import traceback
+    return jsonify({'error': f'Errore del server: {str(e)}', 'traceback': traceback.format_exc()}), 500
 
 # --- ROTTE AUTENTICAZIONE E SICUREZZA 2FA ---
 
@@ -1919,7 +1921,7 @@ def create_notification():
     import time
     from datetime import datetime
     try:
-        data = request.get_json() or {}
+        data = request.get_json(force=True) or {}
         title = data.get('title', '').strip()
         message = data.get('message', '').strip()
         notif_type = data.get('type', 'banner')  # 'banner', 'push', 'urgent', 'info'
@@ -1947,14 +1949,18 @@ def create_notification():
         salva_notifiche_file(notifiche)
 
         # Broadcast istantaneo Web Push W3C per svegliare smartphone e PC anche con app chiusa
-        push_res = invia_web_push(
-            title=title or 'MioAssistente - Comunicazione',
-            body=message,
-            url='/',
-            icon='/console_logo.jpg',
-            target=target
-        )
-        new_notif['push_result'] = push_res
+        try:
+            push_res = invia_web_push(
+                title=title or 'MioAssistente - Comunicazione',
+                body=message,
+                url='/',
+                icon='/console_logo.jpg',
+                target=target
+            )
+            new_notif['push_result'] = push_res
+        except Exception as push_err:
+            print("Avviso invio WebPush in background:", push_err)
+            new_notif['push_result'] = {'sent': 0, 'error': str(push_err)}
 
         return jsonify({'success': True, 'notification': new_notif})
     except Exception as e:
@@ -1970,6 +1976,15 @@ def delete_notification(notif_id):
         return jsonify({'success': True, 'deleted_id': notif_id})
     except Exception as e:
         print("Errore eliminazione notifica:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+@app.route('/api/notifications/clear', methods=['POST', 'DELETE'])
+def clear_all_notifications():
+    try:
+        salva_notifiche_file([])
+        return jsonify({'success': True, 'message': 'Tutte le notifiche sono state eliminate'})
+    except Exception as e:
+        print("Errore svuotamento notifiche:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
 
 
