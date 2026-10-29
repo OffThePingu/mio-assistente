@@ -53,6 +53,37 @@ async function verificaSupportoPasskey() {
 function controllaStatoPin() {
   impostaSalutoDinamico();
 
+  // Controllo parametri di accesso rapido da URL (es. inserimento credenziali da albertosnidero.it / HubSpot)
+  try {
+    const urlSearchParams = new URLSearchParams(window.location.search);
+    const hashStr = window.location.hash.startsWith('#') ? window.location.hash.substring(1) : window.location.hash;
+    const hashSearchParams = new URLSearchParams(hashStr.includes('=') ? hashStr : '');
+    const urlCode = urlSearchParams.get('code') || hashSearchParams.get('code');
+    const urlPin = urlSearchParams.get('pin') || hashSearchParams.get('pin');
+
+    if (urlCode) {
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {}
+      const guestInput = document.getElementById('guestCodeInput');
+      if (guestInput) guestInput.value = urlCode.trim();
+      inviaStepGuestCode();
+      return;
+    }
+
+    if (urlPin) {
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {}
+      const pinInput = document.getElementById('pinInput');
+      if (pinInput) pinInput.value = urlPin.trim();
+      inviaStep1Pin();
+      return;
+    }
+  } catch (e) {
+    console.warn("Controllo credenziali da URL:", e);
+  }
+
   // Controllo sessione persistente salvata in locale (Admin o Guest)
   const savedSession = localStorage.getItem('snd_session_active');
   if (savedSession === 'admin') {
