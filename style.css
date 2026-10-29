@@ -343,8 +343,35 @@ html, body {
   font-weight: 600;
 }
 
+.pin-caramel-box input::-webkit-input-placeholder {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 0.82rem;
+  letter-spacing: normal;
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 500;
+}
+.pin-caramel-box input::-moz-placeholder {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  font-size: 0.82rem;
+  letter-spacing: normal;
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 500;
+}
+.pin-caramel-box input:-ms-input-placeholder {
+  color: #ffffff !important;
+  opacity: 1 !important;
+  font-size: 0.82rem;
+  letter-spacing: normal;
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 500;
+}
 .pin-caramel-box input::placeholder {
-  color: rgba(255, 255, 255, 0.85);
+  color: #ffffff !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #ffffff !important;
   font-size: 0.82rem;
   letter-spacing: normal;
   font-family: 'Google Sans', sans-serif;

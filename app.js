@@ -328,7 +328,9 @@ async function caricaFileGuestCode(arg1, arg2) {
       return;
     }
 
-    container.innerHTML = data.files.map(fl => `
+    window._guestFilesList = data.files || [];
+
+    container.innerHTML = data.files.map((fl, idx) => `
       <div class="viaweb-item">
         <div class="viaweb-top">
           <div class="viaweb-icon">${getFileIcon(fl.name)}</div>
@@ -338,10 +340,10 @@ async function caricaFileGuestCode(arg1, arg2) {
           </div>
         </div>
         <div class="viaweb-actions">
-          <button class="preview-btn" onclick="apriAnteprimaFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}', '${fl.mimeType || ''}')">
+          <button class="preview-btn" onclick="apriAnteprimaGuestIndex(${idx})">
             👁️ Anteprima
           </button>
-          <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
+          <button class="download-btn" onclick="avviaDownloadGuestIndex(${idx})">
             ⬇️ Scarica File
           </button>
         </div>
@@ -1173,8 +1175,9 @@ async function avviaDownloadFile(downloadUrl, filename) {
   if (modal) modal.style.display = 'flex';
 
   try {
-    const res = await fetch(downloadUrl);
-    if (!res.ok) throw new Error("Errore nel recupero del file");
+    const cleanUrl = encodeURI(downloadUrl);
+    const res = await fetch(cleanUrl);
+    if (!res.ok) throw new Error("Errore nel recupero del file: " + res.status);
     const blob = await res.blob();
     
     const url = window.URL.createObjectURL(blob);
@@ -1188,17 +1191,18 @@ async function avviaDownloadFile(downloadUrl, filename) {
     a.remove();
   } catch (err) {
     console.error("Download fetch fallback:", err);
+    const cleanUrl = encodeURI(downloadUrl);
     const a = document.createElement('a');
-    a.href = downloadUrl;
+    a.href = cleanUrl;
     a.download = filename || '';
     a.target = '_blank';
     document.body.appendChild(a);
     a.click();
-    a.remove();
+    setTimeout(() => a.remove(), 100);
   } finally {
     setTimeout(() => {
       if (modal) modal.style.display = 'none';
-    }, 1200);
+    }, 800);
   }
 }
 
@@ -1234,7 +1238,9 @@ async function caricaFileViaWeb(force = false) {
       return;
     }
     
-    container.innerHTML = data.files.map(fl => `
+    window._viawebFilesList = data.files || [];
+
+    container.innerHTML = data.files.map((fl, idx) => `
       <div class="viaweb-item">
         <div class="viaweb-top">
           <div class="viaweb-icon">${getFileIcon(fl.name)}</div>
@@ -1247,10 +1253,10 @@ async function caricaFileViaWeb(force = false) {
           </div>
         </div>
         <div class="viaweb-actions">
-          <button class="preview-btn" onclick="apriAnteprimaFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}', '${fl.mimeType || ''}')">
+          <button class="preview-btn" onclick="apriAnteprimaViaWebIndex(${idx})">
             Anteprima
           </button>
-          <button class="download-btn" onclick="avviaDownloadFile('${fl.download_url}', '${fl.name.replace(/'/g, "\\'")}')">
+          <button class="download-btn" onclick="avviaDownloadViaWebIndex(${idx})">
             Scarica
           </button>
           ${fl.can_delete ? `
@@ -1277,7 +1283,34 @@ async function caricaFileViaWeb(force = false) {
 // ANTEPRIMA ISTANTANEA DOCUMENTI (MODAL READER)
 // =======================================================
 
-async function apriAnteprimaFile(fileUrl, filename, mimeType) {
+
+let currentPreviewDocData = { url: '', filename: '', mimeType: '', viewUrl: '' };
+
+function apriAnteprimaGuestIndex(idx) {
+  const fl = window._guestFilesList && window._guestFilesList[idx];
+  if (!fl) return;
+  apriAnteprimaFile(fl.download_url, fl.name, fl.mimeType || '', fl.view_url || '');
+}
+
+function avviaDownloadGuestIndex(idx) {
+  const fl = window._guestFilesList && window._guestFilesList[idx];
+  if (!fl) return;
+  avviaDownloadFile(fl.download_url, fl.name);
+}
+
+function apriAnteprimaViaWebIndex(idx) {
+  const fl = window._viawebFilesList && window._viawebFilesList[idx];
+  if (!fl) return;
+  apriAnteprimaFile(fl.download_url, fl.name, fl.mimeType || '', fl.view_url || '');
+}
+
+function avviaDownloadViaWebIndex(idx) {
+  const fl = window._viawebFilesList && window._viawebFilesList[idx];
+  if (!fl) return;
+  avviaDownloadFile(fl.download_url, fl.name);
+}
+async function apriAnteprimaFile(fileUrl, filename, mimeType, viewUrl) {
+  currentPreviewDocData = { url: fileUrl, filename: filename, mimeType: mimeType, viewUrl: viewUrl || '' };
   const modal = document.getElementById('previewModal');
   const title = document.getElementById('previewModalTitle');
   const body = document.getElementById('previewModalBody');
@@ -1359,7 +1392,7 @@ async function apriAnteprimaFile(fileUrl, filename, mimeType) {
         <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.45; margin-bottom:20px;">
           I file Office richiedono il download per essere visualizzati o modificati con le formule e formattazioni originali.
         </p>
-        <button class="download-btn" style="display:inline-flex; width:auto; padding:12px 24px;" onclick="avviaDownloadFile('${fileUrl}', '${filename.replace(/'/g, "\\'")}')">
+        <button class="download-btn" style="display:inline-flex; width:auto; padding:12px 24px; cursor:pointer;" onclick="avviaDownloadFile(currentPreviewDocData.url, currentPreviewDocData.filename)">
           ⬇️ Scarica e Apri File
         </button>
       </div>
