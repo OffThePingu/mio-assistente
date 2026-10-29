@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
+    <script>
+      (function() {
+        try {
+          var s = window.location.search || window.location.hash;
+          if (s && (s.indexOf('pin=') !== -1 || s.indexOf('code=') !== -1 || s.indexOf('passkey=') !== -1)) {
+            document.documentElement.classList.add('snd-initial-loading');
+          }
+        } catch(e) {}
+      })();
+    </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -46,12 +56,12 @@
       <!-- Corpo Centrale Bianco Pulito -->
       <div class="lockscreen-body-white">
         
-        <!-- Step 1: Inserimento PIN con Menu Altri Metodi di Accesso -->
+        <!-- Step 1: Inserimento Unificato PIN o Codice a 3 Cifre -->
         <div id="authStep1" class="auth-step-container">
           <div class="greeting-box">
             <h1 class="greeting-headline">
               <span id="salutoDinamico">Buon.........,</span><br>
-              Accedi con il tuo PIN personale.
+              Accedi con il PIN o codice a 3 cifre.
             </h1>
           </div>
 
@@ -60,18 +70,17 @@
               <input 
                 type="password" 
                 id="pinInput" 
-                maxlength="6" 
-                placeholder="Inserire PIN" 
+                maxlength="8" 
+                placeholder="Inserisci il codice o il PIN a 3 cifre" 
                 inputmode="numeric" 
                 autocomplete="off"
                 autofocus
               >
               <button class="pin-submit-arrow" onclick="inviaStep1Pin()" aria-label="Continua">➔</button>
             </div>
-            <div id="pinError" class="pin-error-msg">Il PIN che hai inserito non è corretto. Se si deve accedere a dei file con un codice cliccare su: "Altri metodi di accesso" e su "Ho un codice".</div>
+            <div id="pinError" class="pin-error-msg">Codice o PIN non valido. Riprova con il tuo PIN o con il codice a 3 cifre della cartella.</div>
 
-            <!-- Menu a tendina Altri Metodi di Accesso (Passkey e Codice) -->
-
+            <!-- Menu a tendina Altri Metodi di Accesso (Passkey) -->
             <div class="alt-auth-dropdown-wrapper">
               <button class="alt-auth-toggle-btn" onclick="toggleAltAuthMenu()" type="button">
                 <span>Altri metodi di accesso</span>
@@ -86,14 +95,6 @@
                   <div class="alt-option-text">
                     <div class="alt-option-title">Accedi con Passkey</div>
                     <div class="alt-option-subtitle">Impronta digitale o riconoscimento facciale</div>
-                  </div>
-                </button>
-
-                <button class="alt-auth-option-btn" onclick="mostraStepCodice()" type="button" style="border-top:1px solid #f1f3f4; margin-top:4px; padding-top:8px;">
-                  <span class="alt-option-icon">🏷️</span>
-                  <div class="alt-option-text">
-                    <div class="alt-option-title">Ho un codice</div>
-                    <div class="alt-option-subtitle">Accedi a una cartella dedicata</div>
                   </div>
                 </button>
               </div>
@@ -151,6 +152,26 @@
             </div>
             <div id="guestCodeError" class="pin-error-msg">Codice non valido o cartella non trovata.</div>
             <button class="back-link-btn" onclick="tornaAStep1()">← Torna al PIN</button>
+          </div>
+        </div>
+
+        <!-- Step Loading: Collegamento Sicuro in Corso (Stile Google) -->
+        <div id="authStepLoading" class="auth-step-container auth-loading-container" style="display:none;">
+          <div class="google-spinner-wrap">
+            <img src="newloading.svg" alt="Caricamento..." class="auth-custom-loading-img" id="authLoadingImg" onerror="this.onerror=null; this.src='loading1.gif';">
+          </div>
+          
+          <div class="auth-loading-text-box">
+            <h2 class="auth-loading-title">
+              Ti stiamo collegando in modo sicuro<br>alla tua area riservata...
+            </h2>
+            <div class="auth-loading-badge">🔒 Connessione protetta TLS 1.3</div>
+          </div>
+
+          <div class="auth-loading-trouble-box">
+            <a href="javascript:void(0)" onclick="tornaALoginClassica()" class="auth-trouble-link">
+              Problemi con l'accesso? Clicca QUI.
+            </a>
           </div>
         </div>
 

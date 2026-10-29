@@ -323,12 +323,12 @@ html, body {
 
 .pin-caramel-box {
   background-color: #d59b4f;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 8px 10px 8px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 250px;
+  max-width: 320px;
   box-shadow: 0 4px 14px rgba(213, 155, 79, 0.28);
 }
 
@@ -345,7 +345,7 @@ html, body {
 
 .pin-caramel-box input::placeholder {
   color: rgba(255, 255, 255, 0.85);
-  font-size: 0.95rem;
+  font-size: 0.82rem;
   letter-spacing: normal;
   font-family: 'Google Sans', sans-serif;
   font-weight: 500;
@@ -371,13 +371,30 @@ html, body {
 }
 
 .pin-error-msg {
-  font-size: 0.8rem;
-  line-height: 1.35;
-  color: #d93025;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #991b1b;
+  background-color: #fef2f2;
+  border: 1.5px solid #f87171;
+  border-radius: 12px;
+  padding: 10px 14px;
   font-weight: 500;
   display: none;
-  margin-top: 6px;
-  max-width: 290px;
+  margin-top: 12px;
+  max-width: 320px;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.15);
+  animation: sndShake 0.4s ease-in-out;
+  box-sizing: border-box;
+}
+
+@keyframes sndShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.shake-box {
+  animation: sndShake 0.4s ease-in-out !important;
 }
 
 .back-link-btn {
@@ -6189,3 +6206,126 @@ html, body {
 
 
 
+
+/* ========================================================
+   STATO CARICAMENTO SICURO ALL'ACCESSO (STILE GOOGLE)
+   ======================================================== */
+
+.snd-initial-loading #authStep1,
+.snd-initial-loading #authStep2,
+.snd-initial-loading #authStepCode,
+.snd-initial-loading #lockscreenNewsCard {
+  display: none !important;
+}
+
+.snd-initial-loading #authStepLoading {
+  display: flex !important;
+}
+
+.auth-loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px 16px 24px 16px;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 290px;
+}
+
+.auth-custom-loading-img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.google-spinner-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 15px auto 20px auto;
+}
+
+.google-spinner {
+  animation: googleRotate 2s linear infinite;
+  width: 54px;
+  height: 54px;
+}
+
+.google-spinner-path {
+  stroke-linecap: round;
+  animation: googleDash 1.5s ease-in-out infinite, googleColor 6s ease-in-out infinite;
+}
+
+@keyframes googleRotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes googleDash {
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+@keyframes googleColor {
+  100%, 0% { stroke: #ea4335; } /* Rosso Google classico (come screenshot allegato) */
+  40% { stroke: #4285f4; }      /* Blu Google */
+  66% { stroke: #fbbc05; }      /* Giallo Google */
+  80% { stroke: #34a853; }      /* Verde Google */
+}
+
+.auth-loading-text-box {
+  margin-bottom: 22px;
+}
+
+.auth-loading-title {
+  font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.45;
+  margin: 0 0 10px 0;
+  max-width: 320px;
+}
+
+.auth-loading-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: #059669;
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-weight: 500;
+}
+
+.auth-loading-trouble-box {
+  margin-top: 10px;
+}
+
+.auth-trouble-link {
+  color: #1a73e8 !important;
+  text-decoration: underline !important;
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.auth-trouble-link:hover {
+  color: #1557b0 !important;
+}

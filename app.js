@@ -111,6 +111,7 @@ let currentGuestCode = "";
 let isGuestMode = false;
 
 function sbloccaAppConSuccesso() {
+  document.documentElement.classList.remove("snd-initial-loading");
   isGuestMode = false;
   currentGuestCode = "";
 
@@ -183,6 +184,7 @@ function sbloccaAppConSuccesso() {
 
 
 function sbloccaAppPerOspiteCodice(code, folderName) {
+  document.documentElement.classList.remove("snd-initial-loading");
   isGuestMode = true;
   currentGuestCode = code;
 
@@ -358,6 +360,7 @@ async function caricaFileGuestCode(arg1, arg2) {
 async function accediConPasskey() {
   const pinError = document.getElementById('pinError');
   if (pinError) pinError.style.display = 'none';
+  mostraSchermataCaricamentoSicuro();
   
   try {
     const challenge = new Uint8Array(32);
@@ -381,6 +384,7 @@ async function accediConPasskey() {
     }
   } catch (err) {
     console.log("Passkey annullata o non configurata:", err);
+    tornaALoginClassica();
     if (pinError) {
       pinError.textContent = "Passkey non riconosciuta o annullata. Inserisci il codice o il PIN a 3 cifre.";
       pinError.style.display = 'block';
@@ -545,18 +549,46 @@ function tornaAStep1() {
   }
 }
 
+
+// Gestione Schermata di Caricamento Sicuro Google
+function mostraSchermataCaricamentoSicuro() {
+  const sLoading = document.getElementById('authStepLoading');
+  const s1 = document.getElementById('authStep1');
+  const s2 = document.getElementById('authStep2');
+  const sCode = document.getElementById('authStepCode');
+  const newsCard = document.getElementById('lockscreenNewsCard');
+
+  if (s1) s1.style.display = 'none';
+  if (s2) s2.style.display = 'none';
+  if (sCode) sCode.style.display = 'none';
+  if (newsCard) newsCard.style.display = 'none';
+  if (sLoading) sLoading.style.display = 'flex';
+}
+
+function tornaALoginClassica() {
+  document.documentElement.classList.remove('snd-initial-loading');
+  const sLoading = document.getElementById('authStepLoading');
+  const newsCard = document.getElementById('lockscreenNewsCard');
+  if (sLoading) sLoading.style.display = 'none';
+  if (newsCard) newsCard.style.display = 'flex';
+  tornaAStep1();
+}
 async function inviaStep1Pin() {
   const pinInput = document.getElementById('pinInput');
   const pinError = document.getElementById('pinError');
-  const lockScreen = document.getElementById('pinLockScreen');
-  const mainApp = document.getElementById('mainApp');
   const s1 = document.getElementById('authStep1');
   const s2 = document.getElementById('authStep2');
   const totpInput = document.getElementById('totpInput');
   const val = pinInput ? pinInput.value.trim() : '';
   
-  if (!val) return;
+  if (!val) {
+    tornaALoginClassica();
+    return;
+  }
   
+  // Attiva subito la schermata con spinner Google
+  mostraSchermataCaricamentoSicuro();
+
   // 1. Se il valore inserito ha 3 cifre (es. 004), verifica con priorità come codice cartella condivisa
   if (val.length === 3) {
     try {
@@ -567,6 +599,7 @@ async function inviaStep1Pin() {
       });
       const dataCode = await resCode.json();
       if (dataCode.success) {
+        document.documentElement.classList.remove('snd-initial-loading');
         if (pinError) pinError.style.display = 'none';
         sbloccaAppPerOspiteCodice(dataCode.code, dataCode.folder_name);
         return;
@@ -591,8 +624,12 @@ async function inviaStep1Pin() {
     }
     
     if (data.success) {
+      document.documentElement.classList.remove('snd-initial-loading');
       memorizedPin = val;
       if (pinError) pinError.style.display = 'none';
+
+      const sLoading = document.getElementById('authStepLoading');
+      if (sLoading) sLoading.style.display = 'none';
 
       // Richiedi Google Authenticator (2FA) ad ogni accesso con PIN
       if (s1) s1.style.display = 'none';
@@ -611,15 +648,24 @@ async function inviaStep1Pin() {
         });
         const dataFallback = await resFallback.json();
         if (dataFallback.success) {
+          document.documentElement.classList.remove('snd-initial-loading');
           if (pinError) pinError.style.display = 'none';
           sbloccaAppPerOspiteCodice(dataFallback.code, dataFallback.folder_name);
           return;
         }
       } catch (e) {}
 
+      // Ripristina la login normale e mostra l'avviso di errore
+      tornaALoginClassica();
       if (pinError) {
-        pinError.textContent = 'Codice o PIN non valido. Riprova con il tuo PIN o con il codice a 3 cifre della cartella.';
+        pinError.innerHTML = '<strong>⚠️ Credenziali non corrette</strong><div style="font-size:0.82rem; margin-top:3px; opacity:0.95;">Il PIN o il codice a 3 cifre inserito non è valido. Riprova.</div>';
         pinError.style.display = 'block';
+      }
+      const caramelBox = document.querySelector('.pin-caramel-box');
+      if (caramelBox) {
+        caramelBox.classList.remove('shake-box');
+        void caramelBox.offsetWidth;
+        caramelBox.classList.add('shake-box');
       }
       if (pinInput) {
         pinInput.value = '';
@@ -627,6 +673,7 @@ async function inviaStep1Pin() {
       }
     }
   } catch (err) {
+    tornaALoginClassica();
     if (pinError) {
       pinError.textContent = 'Errore di connessione al server di autenticazione.';
       pinError.style.display = 'block';
