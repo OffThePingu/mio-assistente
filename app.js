@@ -58,25 +58,26 @@ function controllaStatoPin() {
     const urlSearchParams = new URLSearchParams(window.location.search);
     const hashStr = window.location.hash.startsWith('#') ? window.location.hash.substring(1) : window.location.hash;
     const hashSearchParams = new URLSearchParams(hashStr.includes('=') ? hashStr : '');
-    const urlCode = urlSearchParams.get('code') || hashSearchParams.get('code');
-    const urlPin = urlSearchParams.get('pin') || hashSearchParams.get('pin');
-
-    if (urlCode) {
+    // Controllo accesso rapido con Passkey (da widget HubSpot)
+    const urlPasskey = urlSearchParams.get('passkey') || hashSearchParams.get('passkey');
+    if (urlPasskey) {
       try {
         window.history.replaceState({}, document.title, window.location.pathname);
       } catch (e) {}
-      const guestInput = document.getElementById('guestCodeInput');
-      if (guestInput) guestInput.value = urlCode.trim();
-      inviaStepGuestCode();
+      accediConPasskey();
       return;
     }
 
-    if (urlPin) {
+    const urlCode = urlSearchParams.get('code') || hashSearchParams.get('code');
+    const urlPin = urlSearchParams.get('pin') || hashSearchParams.get('pin');
+    const incomingCred = urlCode || urlPin;
+
+    if (incomingCred) {
       try {
         window.history.replaceState({}, document.title, window.location.pathname);
       } catch (e) {}
       const pinInput = document.getElementById('pinInput');
-      if (pinInput) pinInput.value = urlPin.trim();
+      if (pinInput) pinInput.value = incomingCred.trim();
       inviaStep1Pin();
       return;
     }
@@ -381,7 +382,7 @@ async function accediConPasskey() {
   } catch (err) {
     console.log("Passkey annullata o non configurata:", err);
     if (pinError) {
-      pinError.textContent = "Passkey non riconosciuta o annullata. Inserisci il tuo PIN personale.";
+      pinError.textContent = "Passkey non riconosciuta o annullata. Inserisci il codice o il PIN a 3 cifre.";
       pinError.style.display = 'block';
     }
   }
@@ -552,10 +553,30 @@ async function inviaStep1Pin() {
   const s1 = document.getElementById('authStep1');
   const s2 = document.getElementById('authStep2');
   const totpInput = document.getElementById('totpInput');
-  const val = pinInput.value.trim();
+  const val = pinInput ? pinInput.value.trim() : '';
   
   if (!val) return;
   
+  // 1. Se il valore inserito ha 3 cifre (es. 004), verifica con priorità come codice cartella condivisa
+  if (val.length === 3) {
+    try {
+      const resCode = await fetch('/api/auth/verify-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: val })
+      });
+      const dataCode = await resCode.json();
+      if (dataCode.success) {
+        if (pinError) pinError.style.display = 'none';
+        sbloccaAppPerOspiteCodice(dataCode.code, dataCode.folder_name);
+        return;
+      }
+    } catch (e) {
+      console.warn('Verifica codice a 3 cifre fallita:', e);
+    }
+  }
+
+  // 2. Altrimenti verifica come PIN personale
   try {
     const res = await fetch('/api/auth/verify-step1', {
       method: 'POST',
@@ -573,7 +594,7 @@ async function inviaStep1Pin() {
       memorizedPin = val;
       if (pinError) pinError.style.display = 'none';
 
-      // RICHIEDI SEMPRE GOOGLE AUTHENTICATOR (2FA) AD OGNI ACCESSO CON PIN
+      // Richiedi Google Authenticator (2FA) ad ogni accesso con PIN
       if (s1) s1.style.display = 'none';
       if (s2) s2.style.display = 'block';
       if (totpInput) {
@@ -581,16 +602,33 @@ async function inviaStep1Pin() {
         totpInput.focus();
       }
     } else {
+      // 3. Fallback: nel caso il codice cartella non fosse a 3 cifre esatte, prova comunque verify-code
+      try {
+        const resFallback = await fetch('/api/auth/verify-code', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: val })
+        });
+        const dataFallback = await resFallback.json();
+        if (dataFallback.success) {
+          if (pinError) pinError.style.display = 'none';
+          sbloccaAppPerOspiteCodice(dataFallback.code, dataFallback.folder_name);
+          return;
+        }
+      } catch (e) {}
+
       if (pinError) {
-        pinError.textContent = 'Il PIN che hai inserito non è corretto. Se si deve accedere a dei file con un codice cliccare su: "Altri metodi di accesso" e su "Ho un codice".';
+        pinError.textContent = 'Codice o PIN non valido. Riprova con il tuo PIN o con il codice a 3 cifre della cartella.';
         pinError.style.display = 'block';
       }
-      pinInput.value = '';
-      pinInput.focus();
+      if (pinInput) {
+        pinInput.value = '';
+        pinInput.focus();
+      }
     }
   } catch (err) {
     if (pinError) {
-      pinError.textContent = "Errore di connessione al server di autenticazione.";
+      pinError.textContent = 'Errore di connessione al server di autenticazione.';
       pinError.style.display = 'block';
     }
   }
