@@ -22,7 +22,11 @@ from google.auth.transport.requests import Request
 from googleapiclient.discovery import build as build_google_service
 from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
 
-sys.stdout.reconfigure(encoding='utf-8')
+if sys.stdout is not None:
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
 
 def get_mimetype(filename):
     mime, _ = mimetypes.guess_type(filename)
@@ -341,46 +345,123 @@ def ottieni_email_live(max_results=6, use_cache=True):
         print("Errore lettura Gmail:", e)
         return _CACHE_GMAIL['data'] if _CACHE_GMAIL['data'] else []
 
-def ottieni_corpo_email(msg_id):
+def ottieni_dettaglio_completo_email(msg_id):
     service = get_gmail_service()
     if not service:
-        return "Servizio Gmail non configurato o token in attesa nel cloud."
+        return {'id': msg_id, 'subject': 'Gmail non collegato', 'body': '<p style="color:#f87171;">Servizio Gmail non configurato o token in attesa nel cloud.</p>', 'html': ''}
     try:
         detail = service.users().messages().get(userId='me', id=msg_id, format='full').execute()
         payload = detail.get('payload', {})
+        headers = {h.get('name', '').lower(): h.get('value', '') for h in payload.get('headers', [])}
         
+        subject = headers.get('subject', '(Nessun oggetto)')
+        sender = headers.get('from', 'Sconosciuto')
+        to_hdr = headers.get('to', '')
+        date_hdr = headers.get('date', '')
+        snippet = detail.get('snippet', '')
+
+        import base64
+        import html
         import re
 
-        def extract_plain(part):
-            text = ""
-            if part.get('mimeType') == 'text/plain' and 'data' in part.get('body', {}):
-                text += base64.urlsafe_b64decode(part['body']['data']).decode('utf-8', errors='ignore')
-            elif 'parts' in part:
-                for p in part['parts']:
-                    text += extract_plain(p)
-            return text
-
-        def extract_html(part):
-            text = ""
-            if part.get('mimeType') == 'text/html' and 'data' in part.get('body', {}):
-                raw_html = base64.urlsafe_b64decode(part['body']['data']).decode('utf-8', errors='ignore')
-                clean_html = re.sub(r'<a\s+(?:[^>]*?\s+)?href="([^"]*)"[^>]*>(.*?)</a>', r'\2 (\1)', raw_html, flags=re.IGNORECASE)
-                clean_text = re.sub(r'<br\s*/?>', '\n', clean_html, flags=re.IGNORECASE)
-                clean_text = re.sub(r'</p>', '\n', clean_text, flags=re.IGNORECASE)
-                clean_text = re.sub(r'<[^>]+>', ' ', clean_text)
-                text += clean_text
-            elif 'parts' in part:
-                for p in part['parts']:
-                    text += extract_html(p)
-            return text
-        
-        body = extract_plain(payload)
-        if not body.strip():
-            body = extract_html(payload)
+        def walk_parts(part):
+            h_acc = ""
+            p_acc = ""
+            mtype = part.get('mimeType', '')
+            body_data = part.get('body', {}).get('data')
             
-        return body.strip() if body.strip() else detail.get('snippet', '')
+            if body_data:
+                try:
+                    dec = base64.urlsafe_b64decode(body_data).decode('utf-8', errors='ignore')
+                    if mtype == 'text/html':
+                        h_acc += dec
+                    elif mtype == 'text/plain':
+                        p_acc += dec
+                except Exception:
+                    pass
+                    
+            if 'parts' in part:
+                for sub in part['parts']:
+                    h_sub, p_sub = walk_parts(sub)
+                    if h_sub and not h_acc:
+                        h_acc = h_sub
+                    if p_sub:
+                        p_acc += "\n" + p_sub
+            return h_acc, p_acc
+
+        html_content, plain_content = walk_parts(payload)
+
+        # Se non c'è HTML, trasformiamo il testo normale in HTML elegante
+        if not html_content.strip():
+            clean_plain = plain_content.strip() or snippet
+            escaped = html.escape(clean_plain)
+            linked = re.sub(r'(https?://[^\s<]+)', r'<a href="\1" target="_blank" rel="noopener noreferrer">\1</a>', escaped)
+            html_content = f"""<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<base target="_blank">
+<style>
+  body {{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    padding: 18px;
+    margin: 0;
+    line-height: 1.65;
+    color: #1e293b;
+    background-color: #ffffff;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 15px;
+  }}
+  a {{ color: #2563eb; text-decoration: underline; }}
+</style>
+</head>
+<body>{linked}</body>
+</html>"""
+        else:
+            inject_styles = """
+<base target="_blank">
+<style>
+  body {
+    margin: 0 !important;
+    padding: 14px !important;
+    word-wrap: break-word !important;
+    box-sizing: border-box !important;
+    background-color: #ffffff !important;
+    color: #1e293b;
+  }
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  table {
+    max-width: 100% !important;
+  }
+</style>
+"""
+            if '<head>' in html_content.lower():
+                html_content = re.sub(r'(<head[^>]*>)', r'\1' + inject_styles, html_content, count=1, flags=re.IGNORECASE)
+            else:
+                html_content = f"<head>{inject_styles}</head>\n" + html_content
+
+        return {
+            'id': msg_id,
+            'subject': subject,
+            'sender': sender,
+            'to': to_hdr,
+            'date': date_hdr,
+            'snippet': snippet,
+            'html': html_content,
+            'plain': plain_content.strip() or snippet,
+            'body': html_content
+        }
     except Exception as e:
-        return f"Errore: {e}"
+        return {'id': msg_id, 'subject': 'Errore lettura email', 'body': f'<p style="color:#f87171;">Errore: {e}</p>', 'html': '', 'error': str(e)}
+
+def ottieni_corpo_email(msg_id):
+    res = ottieni_dettaglio_completo_email(msg_id)
+    return res.get('html') or res.get('plain') or res.get('snippet', '')
 
 # =======================================================
 # GESTIONE GOOGLE DRIVE API IN CLOUD (VIA-WEB REALE)
@@ -672,7 +753,7 @@ def api_zoho_login():
         f"{accounts_url}/oauth/v2/auth"
         f"?response_type=code"
         f"&client_id={client_id}"
-        f"&scope=ZohoAccounts.userprofile.READ"
+        f"&scope=AaaServer.profile.READ"
         f"&redirect_uri={urllib.parse.quote(redirect_uri)}"
         f"&access_type=offline"
         f"&prompt=consent"
@@ -778,8 +859,8 @@ def api_emails():
 @app.route('/api/email/<msg_id>')
 def api_email_detail(msg_id):
     try:
-        body = ottieni_corpo_email(msg_id)
-        return jsonify({'id': msg_id, 'body': body})
+        data = ottieni_dettaglio_completo_email(msg_id)
+        return jsonify(data)
     except Exception as e:
         return jsonify({'id': msg_id, 'body': f"Errore: {e}", 'error': str(e)}), 500
 

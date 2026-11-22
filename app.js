@@ -1109,35 +1109,55 @@ async function apriDettaglioEmail(msgId, el) {
 
   if (!detailPane) return;
 
+  // Apertura a tutto schermo su Mobile
+  detailPane.classList.add('mobile-open');
+  detailPane.scrollTop = 0;
+
   const em = cachedEmailsList.find(e => e.id === msgId);
   if (titleEl) titleEl.textContent = em ? em.subject : 'Caricamento email...';
   if (metaEl) metaEl.textContent = em ? `Da: ${em.sender} • ${em.date}` : '';
   if (chartBox) chartBox.style.display = 'none';
 
   if (bodyEl) {
-    bodyEl.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Recupero contenuto integrale...</span></div>';
+    bodyEl.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Recupero email in corso...</span></div>';
   }
 
   try {
     const res = await fetch('/api/email/' + msgId);
     const data = await res.json();
-    if (data.body) {
+    
+    if (data.subject && titleEl) titleEl.textContent = data.subject;
+    if (data.sender && metaEl) metaEl.textContent = `Da: ${data.sender} • ${data.date || (em ? em.date : '')}`;
+
+    const htmlContent = data.html || data.body;
+    if (htmlContent) {
       if (bodyEl) {
         bodyEl.innerHTML = `
           <div class="email-reading-view">
-            <div class="email-reading-body" style="line-height:1.7; font-size:0.92rem; color:#cbd5e1; white-space:pre-wrap;">${formattaLinkNelTesto(data.body)}</div>
-            <div class="email-reading-actions" style="margin-top:24px; display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="email-reading-actions" style="margin-bottom:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
               <button class="action-btn" onclick="chiediAnalisiEmailABot('${msgId}')">💬 Chiedi riassunto a SND BOT</button>
               <button class="preview-btn" onclick="ripristinaGraficoMercatiEmail()">📈 Mostra Grafico Mercati</button>
             </div>
+            <iframe id="emailIframeViewer" class="email-iframe-viewer" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" title="Contenuto Email"></iframe>
           </div>
         `;
+        const iframe = document.getElementById('emailIframeViewer');
+        if (iframe) {
+          iframe.srcdoc = htmlContent;
+        }
       }
     } else {
-      if (bodyEl) bodyEl.innerHTML = `<p style="color:#cbd5e1;">${formattaLinkNelTesto(em ? em.snippet : 'Nessun testo disponibile.')}</p>`;
+      if (bodyEl) bodyEl.innerHTML = `<p style="color:#cbd5e1;">Nessun contenuto disponibile per questa email.</p>`;
     }
   } catch (err) {
     if (bodyEl) bodyEl.innerHTML = `<p style="color:#f87171;">Errore caricamento email: ${err.message}</p>`;
+  }
+}
+
+function chiudiDettaglioEmailMobile() {
+  const detailPane = document.getElementById('emailDetailPane');
+  if (detailPane) {
+    detailPane.classList.remove('mobile-open');
   }
 }
 
@@ -2990,7 +3010,7 @@ function apriDettaglioFeedDashboard(itemId, isUserClick = false) {
         <button class="dash-action-btn primary" onclick="chiediAnalisiEmailABot('${item.emailId}')">
           💬 Chiedi riassunto a SND BOT
         </button>
-        <button class="dash-action-btn secondary" onclick="selezionaTabDaMenu('email')">
+        <button class="dash-action-btn secondary" onclick="selezionaTabDaMenu('email'); setTimeout(() => apriDettaglioEmail('${item.emailId}'), 200);">
           ✉️ Apri in Gmail
         </button>
       `;
@@ -3054,7 +3074,7 @@ function apriMobileFeedModal(item) {
         <button class="dash-action-btn primary" onclick="chiudiMobileFeedDetail(); chiediAnalisiEmailABot('${item.emailId}')">
           💬 Chiedi riassunto a SND BOT
         </button>
-        <button class="dash-action-btn secondary" onclick="chiudiMobileFeedDetail(); selezionaTabDaMenu('email')">
+        <button class="dash-action-btn secondary" onclick="chiudiMobileFeedDetail(); selezionaTabDaMenu('email'); setTimeout(() => apriDettaglioEmail('${item.emailId}'), 200);">
           ✉️ Apri in Gmail
         </button>
       `;
