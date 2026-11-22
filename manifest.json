@@ -1,6 +1,6 @@
 {
-  "name": "MioAssistente - Alberto Snidero",
-  "short_name": "MioAssistente",
+  "name": "webApp - Alberto Snidero",
+  "short_name": "webApp",
   "description": "Assistente personale AI per AFM, Google Calendar, Gmail e Documenti",
   "start_url": "https://app.albertosnidero.it/",
   "scope": "https://app.albertosnidero.it/",

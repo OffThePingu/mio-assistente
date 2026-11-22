@@ -1,0 +1,11 @@
+{
+  "client_id": "1000.EEPV5ZHPTO5W7S2FY8EL5EKORSQGGB",
+  "client_secret": "3356e6e18e6d21c42d36cd1883079b39a54e230852",
+  "accounts_url": "https://accounts.zoho.eu",
+  "authorized_domains": ["albertosnidero.it"],
+  "authorized_emails": [
+    "mail@albertosnidero.it",
+    "alberto@albertosnidero.it",
+    "info@albertosnidero.it"
+  ]
+}

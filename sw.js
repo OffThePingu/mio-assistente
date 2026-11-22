@@ -22,7 +22,7 @@ self.addEventListener('fetch', (e) => {
 
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'MioAssistente - Alberto Snidero',
+    title: 'webApp - Alberto Snidero',
     body: 'Nuova notifica disponibile.',
     icon: '/console_logo.jpg',
     badge: '/console_logo.jpg',
@@ -38,7 +38,7 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  const title = data.title || 'MioAssistente - Alberto Snidero';
+  const title = data.title || 'webApp - Alberto Snidero';
   const options = {
     body: data.body || data.message || '',
     icon: data.icon || '/console_logo.jpg',

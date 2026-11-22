@@ -1,4 +1,4 @@
-// Gestione Sicurezza Intelligente: Sessione persistente in localStorage, Logout solo tramite pulsante ESCI
+﻿// Gestione Sicurezza Intelligente: Sessione persistente in localStorage, Logout solo tramite pulsante ESCI
 
 let memorizedPin = "";
 
@@ -59,6 +59,31 @@ function controllaStatoPin() {
     const hashStr = window.location.hash.startsWith('#') ? window.location.hash.substring(1) : window.location.hash;
     const hashSearchParams = new URLSearchParams(hashStr.includes('=') ? hashStr : '');
     // Controllo accesso rapido con Passkey (da widget HubSpot)
+    // Controllo esito autenticazione Zoho Mail
+    const zohoAuth = urlSearchParams.get('zoho_auth') || hashSearchParams.get('zoho_auth');
+    const zohoErr = urlSearchParams.get('zoho_error') || hashSearchParams.get('zoho_error');
+    if (zohoAuth === 'success') {
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {}
+      localStorage.setItem('assistente_device_2fa_trusted', 'true');
+      sbloccaAppConSuccesso();
+      return;
+    }
+    if (zohoErr) {
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      } catch (e) {}
+      const pinError = document.getElementById('pinError');
+      if (pinError) {
+        if (zohoErr === 'unauthorized_email') {
+          pinError.textContent = "Accesso negato: l'account Zoho Mail utilizzato non appartiene al dominio autorizzato (@albertosnidero.it).";
+        } else {
+          pinError.textContent = "Autenticazione Zoho non riuscita o annullata (" + decodeURIComponent(zohoErr) + ").";
+        }
+        pinError.style.display = 'block';
+      }
+    }
     const urlPasskey = urlSearchParams.get('passkey') || hashSearchParams.get('passkey');
     if (urlPasskey) {
       try {
@@ -359,6 +384,15 @@ async function caricaFileGuestCode(arg1, arg2) {
 }
 
 // Accesso Biometrico con Passkey (Impronta / Face Unlock / Windows Hello)
+
+// Accesso con Zoho Mail (@albertosnidero.it)
+function accediConZoho() {
+  const pinError = document.getElementById('pinError');
+  if (pinError) pinError.style.display = 'none';
+  mostraSchermataCaricamentoSicuro();
+  window.location.href = '/api/auth/zoho/login';
+}
+
 async function accediConPasskey() {
   const pinError = document.getElementById('pinError');
   if (pinError) pinError.style.display = 'none';

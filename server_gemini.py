@@ -630,6 +630,119 @@ def api_verify_step2():
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 400
 
+
+# ========================================================
+# AUTENTICAZIONE OAUTH 2.0 CON ZOHO MAIL (PROFILO ADMIN)
+# ========================================================
+ZOHO_CONFIG_FILE = os.path.join(BASE_DIR, 'zoho_config.json')
+
+def carica_zoho_config():
+    if os.path.exists(ZOHO_CONFIG_FILE):
+        try:
+            with open(ZOHO_CONFIG_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except Exception as e:
+            print("Errore lettura zoho_config.json:", e)
+    return {
+        'client_id': '1000.EEPV5ZHPTO5W7S2FY8EL5EKORSQGGB',
+        'client_secret': '3356e6e18e6d21c42d36cd1883079b39a54e230852',
+        'accounts_url': 'https://accounts.zoho.eu',
+        'authorized_domains': ['albertosnidero.it'],
+        'authorized_emails': ['mail@albertosnidero.it', 'alberto@albertosnidero.it', 'info@albertosnidero.it']
+    }
+
+@app.route('/api/auth/zoho/login')
+def api_zoho_login():
+    cfg = carica_zoho_config()
+    client_id = cfg.get('client_id')
+    accounts_url = cfg.get('accounts_url', 'https://accounts.zoho.eu')
+    
+    host = request.headers.get('X-Forwarded-Host') or request.host
+    scheme = request.headers.get('X-Forwarded-Proto') or request.scheme
+    redirect_uri = f"{scheme}://{host}/api/auth/zoho/callback"
+    
+    auth_url = (
+        f"{accounts_url}/oauth/v2/auth"
+        f"?response_type=code"
+        f"&client_id={client_id}"
+        f"&scope=ZohoAccounts.userprofile.READ"
+        f"&redirect_uri={urllib.parse.quote(redirect_uri)}"
+        f"&access_type=offline"
+        f"&prompt=consent"
+    )
+    return redirect(auth_url)
+
+@app.route('/api/auth/zoho/callback')
+def api_zoho_callback():
+    code = request.args.get('code')
+    error = request.args.get('error')
+    
+    if error or not code:
+        print("Zoho auth callback error:", error)
+        return redirect('/?zoho_error=access_denied')
+        
+    cfg = carica_zoho_config()
+    client_id = cfg.get('client_id')
+    client_secret = cfg.get('client_secret')
+    accounts_url = cfg.get('accounts_url', 'https://accounts.zoho.eu')
+    authorized_domains = cfg.get('authorized_domains', ['albertosnidero.it'])
+    authorized_emails = cfg.get('authorized_emails', [])
+    
+    host = request.headers.get('X-Forwarded-Host') or request.host
+    scheme = request.headers.get('X-Forwarded-Proto') or request.scheme
+    redirect_uri = f"{scheme}://{host}/api/auth/zoho/callback"
+    
+    try:
+        # 1. Scambio del code con l'Access Token
+        token_payload = urllib.parse.urlencode({
+            'code': code,
+            'client_id': client_id,
+            'client_secret': client_secret,
+            'redirect_uri': redirect_uri,
+            'grant_type': 'authorization_code'
+        }).encode('utf-8')
+        
+        token_req = urllib.request.Request(
+            f"{accounts_url}/oauth/v2/token",
+            data=token_payload,
+            headers={'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0'}
+        )
+        with urllib.request.urlopen(token_req, timeout=10) as resp:
+            token_data = json.loads(resp.read().decode('utf-8'))
+            
+        access_token = token_data.get('access_token')
+        if not access_token:
+            print("Nessun access token ricevuto da Zoho:", token_data)
+            return redirect('/?zoho_error=token_failed')
+            
+        # 2. Recupero info utente da Zoho
+        userinfo_req = urllib.request.Request(
+            f"{accounts_url}/oauth/user/info",
+            headers={
+                'Authorization': f"Zoho-oauthtoken {access_token}",
+                'User-Agent': 'Mozilla/5.0'
+            }
+        )
+        with urllib.request.urlopen(userinfo_req, timeout=10) as resp:
+            user_info = json.loads(resp.read().decode('utf-8'))
+            
+        email = str(user_info.get('Email', '') or user_info.get('email', '')).strip().lower()
+        domain = email.split('@')[-1] if '@' in email else ''
+        
+        # 3. Verifica autorizzazione: dominio o email specifica
+        is_authorized = (domain in authorized_domains) or (email in [e.lower() for e in authorized_emails])
+        
+        if is_authorized and email:
+            print(f"Login Zoho riuscito con successo per l'amministratore: {email}")
+            return redirect('/?zoho_auth=success')
+        else:
+            print(f"Tentativo di accesso con email non autorizzata: {email}")
+            return redirect('/?zoho_error=unauthorized_email')
+            
+    except Exception as e:
+        print("Errore procedura callback Zoho:", e)
+        return redirect(f"/?zoho_error={urllib.parse.quote(str(e))}")
+
 @app.route('/api/console/auth', methods=['POST'])
 def api_console_auth():
     try:
@@ -964,14 +1077,27 @@ def api_code_files(code_id):
 
 @app.route('/api/code/download/<code_id>/<path:filename>')
 def api_code_download_file(code_id, filename):
-    import re
+    import re, urllib.parse
     safe_code = re.sub(r'[^a-zA-Z0-9_-]', '', str(code_id).strip())
     safe_filename = os.path.basename(filename)
+    unquoted_name = urllib.parse.unquote(safe_filename)
     is_view = request.args.get('view') == '1' or request.args.get('inline') == 'true'
-    mime = get_mimetype(safe_filename)
     local_code_dir = os.path.join(BASE_DIR, safe_code)
+    
+    target_file = None
     if os.path.exists(os.path.join(local_code_dir, safe_filename)):
-        return send_from_directory(local_code_dir, safe_filename, as_attachment=not is_view, mimetype=mime)
+        target_file = safe_filename
+    elif os.path.exists(os.path.join(local_code_dir, unquoted_name)):
+        target_file = unquoted_name
+    elif os.path.exists(local_code_dir):
+        for f in os.listdir(local_code_dir):
+            if f == safe_filename or f == unquoted_name or f.lower() == unquoted_name.lower():
+                target_file = f
+                break
+                
+    if target_file:
+        mime = get_mimetype(target_file)
+        return send_from_directory(local_code_dir, target_file, as_attachment=not is_view, mimetype=mime)
     return jsonify({'error': 'File non trovato'}), 404
 
 @app.route('/api/download/<path:filename>')
@@ -1737,7 +1863,7 @@ def invia_web_push(title, body, url='/', icon='/console_logo.jpg', target='all',
 
     import time
     payload = json.dumps({
-        'title': title or 'MioAssistente - Alberto Snidero',
+        'title': title or 'webApp - Alberto Snidero',
         'body': body or '',
         'message': body or '',
         'icon': icon or '/console_logo.jpg',
@@ -1890,7 +2016,7 @@ def api_push_notizia_del_giorno():
         
         news_title = top.get('title', 'Nuova notizia del giorno disponibile.') if top else 'Nuova notizia del giorno disponibile.'
         res = invia_web_push(
-            title='📰 Notizia del Giorno • MioAssistente',
+            title='📰 Notizia del Giorno • webApp Alberto Snidero',
             body=news_title,
             url='/',
             icon='/console_logo.jpg',
@@ -1899,7 +2025,7 @@ def api_push_notizia_del_giorno():
         return jsonify({
             'success': True,
             'result': res,
-            'title': '📰 Notizia del Giorno • MioAssistente',
+            'title': '📰 Notizia del Giorno • webApp Alberto Snidero',
             'message': news_title
         })
     except Exception as e:
@@ -1951,7 +2077,7 @@ def create_notification():
         # Broadcast istantaneo Web Push W3C per svegliare smartphone e PC anche con app chiusa
         try:
             push_res = invia_web_push(
-                title=title or 'MioAssistente - Comunicazione',
+                title=title or 'webApp - Comunicazione',
                 body=message,
                 url='/',
                 icon='/console_logo.jpg',
@@ -1992,6 +2118,11 @@ def clear_all_notifications():
 
 @app.route('/console')
 def console_page():
+    fwd_host = request.headers.get('X-Forwarded-Host', '').lower()
+    req_host = request.host.lower()
+    full_host = f"{fwd_host} {req_host}"
+    if 'albertosnidero.it' in full_host and 'console.' not in full_host:
+        return redirect('https://console.albertosnidero.it', code=302)
     res = send_from_directory(BASE_DIR, 'console.html')
     res.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
     return res
@@ -2042,5 +2173,5 @@ def static_files(file_name):
     return send_from_directory(BASE_DIR, 'index.html')
 
 if __name__ == '__main__':
-    print(f"Mio Assistente in ascolto sulla porta {PORT} con Google Drive API e 2FA TOTP...")
+    print(f"webApp Alberto Snidero in ascolto sulla porta {PORT}...")
     app.run(host='0.0.0.0', port=PORT, debug=False)
