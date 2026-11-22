@@ -1,6 +1,9 @@
 import os
 import sys
 import json
+import urllib
+import urllib.parse
+import urllib.request
 import base64
 import hmac
 import hashlib
@@ -653,12 +656,16 @@ def carica_zoho_config():
 
 @app.route('/api/auth/zoho/login')
 def api_zoho_login():
+    import urllib.parse
+    import urllib.request
     cfg = carica_zoho_config()
     client_id = cfg.get('client_id')
     accounts_url = cfg.get('accounts_url', 'https://accounts.zoho.eu')
     
     host = request.headers.get('X-Forwarded-Host') or request.host
     scheme = request.headers.get('X-Forwarded-Proto') or request.scheme
+    if 'localhost' not in host and '127.0.0.1' not in host:
+        scheme = 'https'
     redirect_uri = f"{scheme}://{host}/api/auth/zoho/callback"
     
     auth_url = (
@@ -674,6 +681,8 @@ def api_zoho_login():
 
 @app.route('/api/auth/zoho/callback')
 def api_zoho_callback():
+    import urllib.parse
+    import urllib.request
     code = request.args.get('code')
     error = request.args.get('error')
     
