@@ -5,8 +5,13 @@
       (function() {
         try {
           var s = window.location.search || window.location.hash;
-          if (s && (s.indexOf('pin=') !== -1 || s.indexOf('code=') !== -1 || s.indexOf('passkey=') !== -1)) {
+          var hasAuthParam = s && (s.indexOf('pin=') !== -1 || s.indexOf('code=') !== -1 || s.indexOf('passkey=') !== -1);
+          var hasAdminSession = localStorage.getItem('snd_session_active') === 'admin';
+          if (hasAuthParam || hasAdminSession) {
             document.documentElement.classList.add('snd-initial-loading');
+            if (hasAdminSession) {
+              document.documentElement.classList.add('snd-app-loading-widgets');
+            }
           }
         } catch(e) {}
       })();
@@ -30,7 +35,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=9000">
+  <link rel="stylesheet" href="style.css?v=9500">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -217,6 +222,15 @@
     <div class="lockscreen-right-desk"></div>
   </div>
 
+  <!-- Schermata Blank di Caricamento Completo Iniziale -->
+  <div id="appBlankLoadingOverlay" class="app-blank-loading-screen" style="display:none;">
+    <div class="blank-loading-content">
+      <img src="newloading.svg" alt="Caricamento..." class="blank-loading-svg" onerror="this.onerror=null; this.src='loading1.gif';">
+      <div class="blank-loading-medium-text">Un po' di pazienza!</div>
+      <div class="blank-loading-small-text">Caricamento in corso</div>
+    </div>
+  </div>
+
   <!-- Applicazione Principale (Nascosta prima del login) -->
   <div class="app-container" id="mainApp" style="display:none;">
     
@@ -345,27 +359,156 @@
       <button class="ai-top-info-close" onclick="chiudiInfoAiBanner()" aria-label="Chiudi avviso">✕</button>
     </div>
 
-    <!-- Banner Notifica Attivazione Passkey -->
-    <div id="passkeyBanner" class="passkey-banner" style="display:none;">
-      <div class="passkey-banner-content">
-        <div class="passkey-banner-title">Accesso rapido con biometria</div>
-        <div class="passkey-banner-sub">
-          Puoi abilitare lo sblocco tramite impronta digitale o riconoscimento facciale (FIDO2) per velocizzare i futuri accessi da questo dispositivo.
-        </div>
-      </div>
-      <button class="passkey-banner-btn" onclick="creaPasskey()">Configura ora</button>
-    </div>
-
-    <!-- Scheda 0: HOME Dashboard (Apple Workspace Split Layout con Feed & Mercati Live) -->
+    <!-- Scheda 0: HOME Dashboard (Stile Poste Italiane con Ricerca SND BOT & Feed Live) -->
     <section id="tab-home" class="tab-content active">
-      <div class="workspace-split-layout">
+      <div class="home-scroll-container">
         
-        <!-- Colonna Sinistra: Master Activity Feed & Moduli -->
-        <div class="workspace-master-col">
-          <div class="master-header-row">
+        <!-- Blocco Principale Stile Poste Italiane (Mobile & Desktop) -->
+        <div class="poste-home-card">
+          
+          <!-- 1. GREETING & ULTIMO ACCESSO -->
+          <div class="poste-greeting-row">
+            <h1 class="poste-greeting-title">Ciao Alberto</h1>
+            <p class="poste-access-time">
+              Ultimo accesso all'area personale: <span id="homeLastAccessTime" class="poste-access-bold">23/11/2026 20.45</span>
+            </p>
+            <a href="javascript:void(0)" onclick="selezionaTabDaMenu('viaweb')" class="poste-doc-link">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>Documenti e Cartelle Drive</span>
+            </a>
+          </div>
+
+          <!-- 2. FINTA BARRA DI RICERCA SND BOT -->
+          <div class="poste-search-row">
+            <div class="fake-search-bar" onclick="vaiAChatConRicerca()" title="Cerca o chiedi a SND BOT">
+              <div class="search-icon-circle">🔍</div>
+              <div class="search-input-text">Cerca o chiedi a SND BOT...</div>
+              <span class="search-ai-badge">AI BOT</span>
+              <span class="search-arrow">➔</span>
+            </div>
+          </div>
+
+          <!-- 3. SEZIONE OPERAZIONI (Fedele al 100% allo screenshot Poste) -->
+          <div class="poste-section-block">
+            <div class="poste-section-header">
+              <h2 class="poste-section-title">Operazioni</h2>
+              <button class="poste-circle-arrow-btn" onclick="apriMenuDrawer()" title="Vedi tutte le operazioni">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Griglia 4 Bottoni Operazioni -->
+            <div class="poste-operations-grid">
+              <!-- Operazione 1: Posta Gmail -->
+              <div class="poste-operation-item" onclick="selezionaTabDaMenu('email')" title="Posta Gmail">
+                <div class="operation-icon-box bg-op-gmail">
+                  <span class="op-emoji">✉️</span>
+                </div>
+                <div class="op-label">Posta<br>Gmail</div>
+              </div>
+
+              <!-- Operazione 2: Drive -->
+              <div class="poste-operation-item" onclick="selezionaTabDaMenu('viaweb')" title="Cartella Condivisa Drive">
+                <div class="operation-icon-box bg-op-drive">
+                  <span class="op-emoji">📂</span>
+                </div>
+                <div class="op-label">Cartella<br>Condivisa</div>
+              </div>
+
+              <!-- Operazione 3: Finanza -->
+              <div class="poste-operation-item" onclick="selezionaTabDaMenu('hubfinanziario')" title="Borsa & Mercati">
+                <div class="operation-icon-box bg-op-finance">
+                  <div class="coin-icon">€</div>
+                </div>
+                <div class="op-label">Borsa &<br>Mercati</div>
+              </div>
+
+              <!-- Operazione 4: Agenda -->
+              <div class="poste-operation-item" onclick="selezionaTabDaMenu('calendar')" title="Agenda & Impegni">
+                <div class="operation-icon-box bg-op-calendar">
+                  <span class="op-emoji">📅</span>
+                </div>
+                <div class="op-label">Agenda &<br>Impegni</div>
+              </div>
+            </div>
+
+            <!-- Tasto Pillola: Vedi tutte le operazioni -->
+            <div class="poste-pill-row">
+              <button class="poste-pill-btn" onclick="apriMenuDrawer()" title="Apri tutte le app">
+                <span>Vedi tutte le operazioni</span>
+                <span class="pill-arrow">➔</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Divisore leggero -->
+          <div class="poste-divider"></div>
+
+          <!-- 4. SEZIONE LE TUE ATTIVITÀ (Card Carosello con QR code) -->
+          <div class="poste-section-block">
+            <div class="poste-section-header">
+              <h2 class="poste-section-title">Le tue attività</h2>
+              <button class="poste-circle-arrow-btn" onclick="prossimaAttivitaHome()" title="Attività successiva">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Card Attività Dinamica -->
+            <div class="poste-activity-card" id="homeActivityCard">
+              <div class="activity-card-inner">
+                <div class="activity-icon-wrap" id="homeActivityIconWrap">
+                  <span id="homeActivityIcon">✉️</span>
+                </div>
+                <div class="activity-text-box">
+                  <h3 class="activity-title" id="homeActivityTitle">Hai nuove email su Gmail?</h3>
+                  <p class="activity-snippet" id="homeActivitySnippet">Sincronizzazione degli ultimi messaggi ricevuti...</p>
+                  <a href="javascript:void(0)" id="homeActivityLink" onclick="selezionaTabDaMenu('email')" class="activity-link-btn">
+                    <span id="homeActivityLinkText">Leggi i messaggi</span> ➔
+                  </a>
+                </div>
+                <div class="activity-qr-box" title="Codice QR Identificativo">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                    <path d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm13-2h3v2h-3zm-3 2h3v3h-3zm3 3h3v3h-3zm-3 3h3v2h-3zm6-5h2v6h-2z"/>
+                  </svg>
+                </div>
+              </div>
+              <!-- Pallini Carosello Dinamici (4 Attività) -->
+              <div class="activity-carousel-dots">
+                <span class="activity-dot active" id="actDot0" onclick="mostraAttivitaIndex(0)"></span>
+                <span class="activity-dot" id="actDot1" onclick="mostraAttivitaIndex(1)"></span>
+                <span class="activity-dot" id="actDot2" onclick="mostraAttivitaIndex(2)"></span>
+                <span class="activity-dot" id="actDot3" onclick="mostraAttivitaIndex(3)"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. BANNER TESTUALE CARTELLA 004 -->
+          <div class="poste-tip-banner">
+            Vuoi consultare i file protetti della cartella <strong>004</strong> o sincronizzare l'archivio locale? 
+            <a href="javascript:void(0)" onclick="selezionaTabDaMenu('viaweb')" class="poste-tip-link">
+              Vai qui ➔
+            </a>
+          </div>
+
+        </div> <!-- /.poste-home-card -->
+
+        <!-- SEZIONE COLLAPSIBILE / DESKTOP: FEED COMPLETO & MERCATI LIVE PREESISTENTI -->
+        <div class="home-extended-panel" id="homeExtendedPanel">
+          <div class="extended-header-row">
             <div style="display:flex; align-items:center; gap:8px;">
-              <h2 class="master-app-title">Dashboard</h2>
-              <span class="live-status-pill">Live</span>
+              <span class="extended-badge">LIVE FEED & MERCATI</span>
+              <h3 class="extended-title">Flussi di Aggiornamento & Grafico Mercati</h3>
             </div>
             <button class="master-compose-btn" onclick="apriPersonalizzaDashboard()" title="Personalizza Home Screen">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
@@ -392,74 +535,68 @@
             </button>
           </div>
 
-          <!-- Lista Feed Dinamica Personalizzabile -->
-          <div id="dashboardFeedList" class="master-items-list">
-            <div class="loading-spinner">
-              <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
-              <span>Sincronizzazione feed personalizzato in corso...</span>
-            </div>
-          </div>
-
-          <!-- Barra Scorciatoie Rapide ai Moduli -->
-          <div class="quick-nav-chips-row">
-            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('email')" title="Apri Gmail">✉️ Gmail</button>
-            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('calendar')" title="Apri Calendar">📅 Agenda</button>
-            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('viaweb')" title="Apri Drive">📂 Drive</button>
-            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('hubfinanziario')" title="Apri Finanza">📈 Finanza</button>
-            <button class="quick-chip-btn" onclick="selezionaTabDaMenu('minigiochi')" title="Apri Minigiochi">🎮 Giochi</button>
-          </div>
-        </div>
-
-        <!-- Colonna Destra: Dettaglio, Grafico Interattivo Mercati & Live Insights -->
-        <div class="workspace-detail-col" id="dashboardDetailPane">
-          <div class="detail-header-group">
-            <span class="detail-cat-badge" id="dashDetailBadge">LIVE INSIGHT & MERCATI</span>
-            <h2 class="detail-main-title" id="dashDetailTitle">Panoramica Finanziaria & Notizie Flash</h2>
-            <div class="detail-meta-line" id="dashDetailMeta">SND BOT • Aggiornamento in tempo reale</div>
-          </div>
-
-          <!-- Grafico Mercato Live Interattivo Integrato -->
-          <div class="detail-chart-box" id="homeDetailChartBox">
-            <div class="detail-chart-header">
-              <div class="dch-title" id="homeChartTitle">MSCI World Index (URTH)</div>
-              <div class="dch-metrics">
-                <span class="dch-val" id="homeChartVal">---</span>
-                <span class="dch-delta" id="homeChartDelta">---</span>
+          <!-- Grid a 2 Colonne Feed + Grafico Mercati per Desktop & Tablet -->
+          <div class="home-extended-grid">
+            <!-- Colonna 1: Lista Feed -->
+            <div id="dashboardFeedList" class="master-items-list home-feed-scroll">
+              <div class="loading-spinner">
+                <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+                <span>Sincronizzazione feed personalizzato in corso...</span>
               </div>
             </div>
-            
-            <!-- Timeframe selector -->
-            <div class="home-chart-tf-row">
-              <button class="msci-tf-btn" id="homeTf-1d" onclick="cambiaHomeChartTf('1d')">1G</button>
-              <button class="msci-tf-btn" id="homeTf-5d" onclick="cambiaHomeChartTf('5d')">1S</button>
-              <button class="msci-tf-btn active" id="homeTf-1mo" onclick="cambiaHomeChartTf('1mo')">1M</button>
-              <button class="msci-tf-btn" id="homeTf-1y" onclick="cambiaHomeChartTf('1y')">1A</button>
-              <button class="msci-tf-btn" id="homeTf-5y" onclick="cambiaHomeChartTf('5y')">5A</button>
+
+            <!-- Colonna 2: Grafico Mercato Live Integrato -->
+            <div class="workspace-detail-col" id="dashboardDetailPane" style="display:flex;">
+              <div class="detail-header-group">
+                <span class="detail-cat-badge" id="dashDetailBadge">LIVE INSIGHT & MERCATI</span>
+                <h2 class="detail-main-title" id="dashDetailTitle">Panoramica Finanziaria & Notizie Flash</h2>
+                <div class="detail-meta-line" id="dashDetailMeta">SND BOT • Aggiornamento in tempo reale</div>
+              </div>
+
+              <!-- Grafico Mercato Live Interattivo Integrato -->
+              <div class="detail-chart-box" id="homeDetailChartBox">
+                <div class="detail-chart-header">
+                  <div class="dch-title" id="homeChartTitle">MSCI World Index (URTH)</div>
+                  <div class="dch-metrics">
+                    <span class="dch-val" id="homeChartVal">---</span>
+                    <span class="dch-delta" id="homeChartDelta">---</span>
+                  </div>
+                </div>
+                
+                <!-- Timeframe selector -->
+                <div class="home-chart-tf-row">
+                  <button class="msci-tf-btn" id="homeTf-1d" onclick="cambiaHomeChartTf('1d')">1G</button>
+                  <button class="msci-tf-btn" id="homeTf-5d" onclick="cambiaHomeChartTf('5d')">1S</button>
+                  <button class="msci-tf-btn active" id="homeTf-1mo" onclick="cambiaHomeChartTf('1mo')">1M</button>
+                  <button class="msci-tf-btn" id="homeTf-1y" onclick="cambiaHomeChartTf('1y')">1A</button>
+                  <button class="msci-tf-btn" id="homeTf-5y" onclick="cambiaHomeChartTf('5y')">5A</button>
+                </div>
+
+                <div class="detail-svg-chart" id="homeChartSvgContainer">
+                  <!-- Render dinamico SVG grafico reale via JS -->
+                </div>
+              </div>
+
+              <!-- Testo e Approfondimenti / Lettore Dettaglio -->
+              <div class="detail-body-text" id="dashDetailBody">
+                <p>Seleziona una notizia, un'email o un evento dal feed per visualizzarne i dettagli e richiedere un'analisi immediata a SND BOT.</p>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="dash-detail-actions" id="dashDetailActions">
+                <button class="dash-action-btn primary" onclick="chiediAnalisiHomeItem()">
+                  🤖 Chiedi analisi a SND BOT
+                </button>
+                <button class="dash-action-btn secondary" onclick="apriGraficoAzione(currentHomeStockSymbol || 'URTH')">
+                  📊 Apri Grafico Completo
+                </button>
+              </div>
             </div>
-
-            <div class="detail-svg-chart" id="homeChartSvgContainer">
-              <!-- Render dinamico SVG grafico reale via JS -->
-            </div>
           </div>
 
-          <!-- Testo e Approfondimenti / Lettore Dettaglio -->
-          <div class="detail-body-text" id="dashDetailBody">
-            <p>Seleziona una notizia, un'email o un evento dal feed a sinistra per visualizzarne i dettagli e richiedere un'analisi immediata a SND BOT.</p>
-          </div>
+        </div> <!-- /.home-extended-panel -->
 
-          <!-- Quick Action Buttons -->
-          <div class="dash-detail-actions" id="dashDetailActions">
-            <button class="dash-action-btn primary" onclick="chiediAnalisiHomeItem()">
-              🤖 Chiedi analisi a SND BOT
-            </button>
-            <button class="dash-action-btn secondary" onclick="apriGraficoAzione(currentHomeStockSymbol || 'URTH')">
-              📊 Apri Grafico Completo
-            </button>
-          </div>
-
-        </div>
-
-      </div>
+      </div> <!-- /.home-scroll-container -->
     </section>
 
     <!-- Scheda 1: Chat -->
@@ -521,7 +658,7 @@
               <h2 class="master-app-title">Gmail</h2>
               <span class="live-status-pill" style="background:rgba(37,99,235,0.2); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); font-size:11px; padding:2px 8px; border-radius:10px;">Posta in Arrivo</span>
             </div>
-            <button class="master-refresh-btn" onclick="caricaEmail(true)" title="Sincronizza Posta" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1; border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit;">
+            <button class="master-refresh-btn" onclick="caricaEmail(true)" title="Sincronizza Posta" style="background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; font-family: inherit;">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
               </svg>
@@ -598,7 +735,7 @@
               <li>Performance stabile del comparto software e cloud enterprise (<span class="perf-tag green">MSFT +3.1%</span>).</li>
               <li>Previsioni sui tassi BCE e Federal Reserve con scenario di stabilizzazione nel medio termine.</li>
             </ul>
-            <p style="margin-top:14px; font-size:0.84rem; color:#94a3b8;">
+            <p style="margin-top:14px; font-size:0.84rem; color:#475569;">
               <em>Seleziona un'email dalla lista a sinistra per leggerne il contenuto completo e richiedere un'analisi contestuale a SND BOT.</em>
             </p>
           </div>
@@ -714,7 +851,7 @@
         <div id="hub-panel-mercati" class="hub-panel active">
           <div class="section-header-row" style="margin-top: 4px;">
             <div>
-              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Dashboard Mercati & Tassi Live</h4>
+              <h4 style="margin:0; font-size:1.05rem; color:#0f172a; font-weight:700;">Dashboard Mercati & Tassi Live</h4>
               <p class="section-desc">Spread BTP/Bund, tassi ufficiali BCE, Euribor, indici azionari e cambi</p>
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
@@ -769,7 +906,7 @@
         <div id="hub-panel-quiz" class="hub-panel" style="display:none;">
           <div class="section-header-row" style="margin-top: 4px;">
             <div>
-              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Simulatore esame EFPA EIP</h4>
+              <h4 style="margin:0; font-size:1.05rem; color:#0f172a; font-weight:700;">Simulatore esame EFPA EIP</h4>
               <p class="section-desc">
                 100 quesiti bilanciati per modulo tratti dal programma ufficiale di certificazione
                 <span class="ai-badge-link" onclick="mostraInfoAiBanner()" title="Clicca per leggere l'informativa IA">(AI)</span>
@@ -784,7 +921,7 @@
         <div id="hub-panel-calcolatori" class="hub-panel" style="display:none;">
           <div class="section-header-row" style="margin-top: 4px;">
             <div>
-              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Calcolatori Finanziari & Formulario</h4>
+              <h4 style="margin:0; font-size:1.05rem; color:#0f172a; font-weight:700;">Calcolatori Finanziari & Formulario</h4>
               <p class="section-desc">Simulazioni interattive di obbligazioni, piani di ammortamento, indici di bilancio e PAC</p>
             </div>
           </div>
@@ -806,7 +943,7 @@
         <div id="hub-panel-flashcards" class="hub-panel" style="display:none;">
           <div class="section-header-row" style="margin-top: 4px;">
             <div>
-              <h4 style="margin:0; font-size:1.05rem; color:#f8fafc; font-weight:600;">Flashcard & Schemi di Ripasso</h4>
+              <h4 style="margin:0; font-size:1.05rem; color:#0f172a; font-weight:700;">Flashcard & Schemi di Ripasso</h4>
               <p class="section-desc">Memorizzazione rapida di normative MiFID II, strumenti finanziari, ESG e concetti AFM</p>
             </div>
             <div class="flashcard-stats-badge" id="flashcardStats">
@@ -863,7 +1000,7 @@
               <!-- Form di Modifica a Sinistra -->
               <div class="report-editor-col">
                 <div class="info-card-box" style="padding:18px;">
-                  <h4 style="margin:0 0 14px 0; font-size:0.92rem; color:#f8fafc; font-weight:600;">Parametri Documento</h4>
+                  <h4 style="margin:0 0 14px 0; font-size:0.92rem; color:#0f172a; font-weight:700;">Parametri Documento</h4>
                   
                   <div class="report-field-group">
                     <label>Titolo del Report:</label>
@@ -1225,8 +1362,8 @@
                   </svg>
                 </div>
                 <div>
-                  <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Autenticazione biometrica Passkey (FIDO2)</h4>
-                  <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                  <h4 style="margin:0; font-size:1rem; color:#0f172a; font-weight:700;">Autenticazione biometrica Passkey (FIDO2)</h4>
+                  <p style="margin:4px 0 0 0; font-size:0.83rem; color:#475569; line-height:1.45;">
                     Collega il sensore d'impronte digitali, Windows Hello o Face ID per autenticare la sessione in modo rapido e sicuro.
                   </p>
                 </div>
@@ -1236,7 +1373,7 @@
                 <button class="action-btn" onclick="creaPasskey()" style="max-width:260px;">
                   Registra nuova Passkey
                 </button>
-                <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#93c5fd; margin-top:2px;"></div>
+                <div id="infoPasskeyStatus" style="font-size:0.8rem; color:#004b96; font-weight:600; margin-top:2px;"></div>
               </div>
             </div>
           </div>
@@ -1258,8 +1395,8 @@
                   </svg>
                 </div>
                 <div>
-                  <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Notifiche Push & Notizia del Giorno</h4>
-                  <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                  <h4 style="margin:0; font-size:1rem; color:#0f172a; font-weight:700;">Notifiche Push & Notizia del Giorno</h4>
+                  <p style="margin:4px 0 0 0; font-size:0.83rem; color:#475569; line-height:1.45;">
                     Configura la ricezione degli avvisi in tempo reale e della notizia del giorno direttamente su questo dispositivo.
                   </p>
                 </div>
@@ -1274,7 +1411,7 @@
                     🔔 Invia notifica di test
                   </button>
                 </div>
-                <div id="infoPushStatus" style="font-size:0.8rem; color:#93c5fd;">Stato notifiche: Controllo in corso...</div>
+                <div id="infoPushStatus" style="font-size:0.8rem; color:#004b96; font-weight:600;">Stato notifiche: Controllo in corso...</div>
               </div>
             </div>
           </div>
@@ -1291,8 +1428,8 @@
                 </svg>
               </div>
               <div>
-                <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Personalizzazione Widget Home</h4>
-                <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                <h4 style="margin:0; font-size:1rem; color:#0f172a; font-weight:700;">Personalizzazione Widget Home</h4>
+                <p style="margin:4px 0 0 0; font-size:0.83rem; color:#475569; line-height:1.45;">
                   Scegli quali 4 widget mostrare nella schermata Home. Le tue preferenze restano salvate sul dispositivo.
                 </p>
               </div>
@@ -1364,7 +1501,7 @@
 
           <!-- Scheda Dettagli Ecosistema Amministratore -->
           <div class="info-card-box" style="margin-top:16px;">
-            <h4 style="margin-top:0; margin-bottom:14px; font-size:0.95rem; color:#f8fafc; font-weight:600;">Parametri applicativi titolare</h4>
+            <h4 style="margin-top:0; margin-bottom:14px; font-size:0.95rem; color:#0f172a; font-weight:700;">Parametri applicativi titolare</h4>
             <div class="info-grid">
               <div class="info-item">
                 <span class="info-label">Account titolare:</span>
@@ -1389,10 +1526,10 @@
             </div>
 
             <!-- Scorciatoia Rapida webApp CONSOLE -->
-            <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="margin-top:16px; padding-top:14px; border-top:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div>
-                <div style="font-size:0.88rem; font-weight:600; color:#fff;">webApp CONSOLE</div>
-                <div style="font-size:0.78rem; color:#94a3b8;">Centro di controllo notifiche live e broadcast</div>
+                <div style="font-size:0.88rem; font-weight:700; color:#0f172a;">webApp CONSOLE</div>
+                <div style="font-size:0.78rem; color:#475569;">Centro di controllo notifiche live e broadcast</div>
               </div>
               <a href="https://console.albertosnidero.it" target="_blank" class="action-btn" style="text-decoration:none; padding:8px 16px; font-size:0.82rem; width:auto;">
                 ⚙️ Apri webApp CONSOLE
@@ -1411,8 +1548,8 @@
                 </svg>
               </div>
               <div>
-                <h4 style="margin:0; font-size:1rem; color:#f8fafc; font-weight:600;">Area Documentale Condivisa</h4>
-                <p style="margin:4px 0 0 0; font-size:0.83rem; color:#94a3b8; line-height:1.45;">
+                <h4 style="margin:0; font-size:1rem; color:#0f172a; font-weight:700;">Area Documentale Condivisa</h4>
+                <p style="margin:4px 0 0 0; font-size:0.83rem; color:#475569; line-height:1.45;">
                   Accesso autorizzato per la consultazione e il download dei documenti riservati.
                 </p>
               </div>
@@ -1835,16 +1972,16 @@
         <button class="menu-drawer-close" onclick="chiudiMobileFeedDetail()">✕</button>
       </div>
       <div class="mobile-feed-modal-body">
-        <h3 class="detail-reading-title" id="mobDetailTitle" style="font-size:1.15rem; margin-bottom:6px; color:#fff;">Titolo</h3>
-        <div class="detail-reading-meta" id="mobDetailMeta" style="margin-bottom:14px; font-size:0.8rem; color:#94a3b8;">Fonte • Data</div>
-        <div class="detail-body-text" id="mobDetailBody" style="font-size:0.9rem; line-height:1.6; color:#cbd5e1;"></div>
+        <h3 class="detail-reading-title" id="mobDetailTitle" style="font-size:1.15rem; margin-bottom:6px; color:#0f172a;">Titolo</h3>
+        <div class="detail-reading-meta" id="mobDetailMeta" style="margin-bottom:14px; font-size:0.8rem; color:#475569;">Fonte • Data</div>
+        <div class="detail-body-text" id="mobDetailBody" style="font-size:0.9rem; line-height:1.6; color:#1e293b;"></div>
         <div class="dash-detail-actions" id="mobDetailActions" style="margin-top:20px; display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </div>
   </div>
 
-  <script src="quiz_data.js?v=9000"></script>
-  <script src="app.js?v=9000"></script>
+  <script src="quiz_data.js?v=9500"></script>
+  <script src="app.js?v=9500"></script>
 </body>
 </html>
 

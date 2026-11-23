@@ -50,6 +50,29 @@ async function verificaSupportoPasskey() {
   passkeyContainer.style.display = 'none';
 }
 
+function mostraBlankLoading() {
+  const overlay = document.getElementById('appBlankLoadingOverlay');
+  document.documentElement.classList.add('snd-app-loading-widgets');
+  if (overlay) {
+    overlay.classList.remove('fade-out');
+    overlay.style.display = 'flex';
+  }
+}
+
+function nascondiBlankLoading() {
+  document.documentElement.classList.remove('snd-app-loading-widgets');
+  document.documentElement.classList.remove('snd-initial-loading');
+  const overlay = document.getElementById('appBlankLoadingOverlay');
+  if (overlay) {
+    overlay.classList.add('fade-out');
+    setTimeout(() => {
+      if (overlay.classList.contains('fade-out')) {
+        overlay.style.display = 'none';
+      }
+    }, 400);
+  }
+}
+
 function controllaStatoPin() {
   impostaSalutoDinamico();
 
@@ -127,6 +150,7 @@ function controllaStatoPin() {
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
   
+  nascondiBlankLoading();
   tornaAStep1();
   if (lockScreen) lockScreen.style.display = 'flex';
   if (mainApp) mainApp.style.display = 'none';
@@ -136,13 +160,22 @@ let currentGuestCode = "";
 let isGuestMode = false;
 
 function sbloccaAppConSuccesso() {
+  mostraBlankLoading();
   document.documentElement.classList.remove("snd-initial-loading");
   isGuestMode = false;
   currentGuestCode = "";
 
-  // Salva stato sessione persistente Admin
+  // Salva stato sessione persistente Admin e timestamp ultimo accesso
   try {
     localStorage.setItem('snd_session_active', 'admin');
+    const prevSaved = localStorage.getItem('snd_last_login_formatted');
+    if (prevSaved) {
+      localStorage.setItem('snd_previous_login_formatted', prevSaved);
+    }
+    const now = new Date();
+    const d = now.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const t = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    localStorage.setItem('snd_last_login_formatted', `${d} ${t}`);
   } catch (e) {}
 
   const lockScreen = document.getElementById('pinLockScreen');
@@ -150,11 +183,9 @@ function sbloccaAppConSuccesso() {
   if (lockScreen) lockScreen.style.display = 'none';
   if (mainApp) mainApp.style.display = 'flex';
   
-  // Mostra banner per invitare alla registrazione Passkey se non ancora creata su questo dispositivo
+  // Banner passkey permanentemente disattivato su richiesta
   const banner = document.getElementById('passkeyBanner');
-  if (banner && localStorage.getItem('snd_passkey_enabled') !== 'true') {
-    banner.style.display = 'flex';
-  }
+  if (banner) banner.style.display = 'none';
   
   // Ripristina tutti i bottoni sidebar per Admin
   document.querySelectorAll('.sidebar-nav-item').forEach(b => {
@@ -202,8 +233,9 @@ function sbloccaAppConSuccesso() {
   caricaEmail();
   caricaFileViaWeb();
   aggiornaStatoPushInInfo();
+  sincronizzaSubscriptionSilenziosa();
 
-  // Invita ad abilitare le Notifiche Push (Solo per accesso principale/Admin, mai per ospiti con codice)
+  // Invita ad abilitare le Notifiche Push se non ancora concesse
   setTimeout(mostraModalPushSeNecessario, 800);
 }
 
@@ -487,7 +519,7 @@ function aggiornaStatoInfoPasskey() {
   }
   const isEnabled = localStorage.getItem('snd_passkey_enabled') === 'true';
   if (isEnabled) {
-    statusEl.innerHTML = '✅ <strong style="color:#81C995;">Passkey già configurata e attiva</strong> su questo browser/dispositivo.';
+    statusEl.innerHTML = '✅ <strong style="color:#15803d; font-weight:700;">Passkey già configurata e attiva</strong> su questo browser/dispositivo.';
   } else {
     statusEl.innerHTML = 'ℹ️ Nessuna Passkey salvata per questo browser. Clicca sul pulsante sopra per registrarla.';
   }
@@ -824,6 +856,11 @@ function selezionaTabDaMenu(tabName) {
   document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
   const target = document.getElementById('tab-' + tabName);
   if (target) target.classList.add('active');
+
+  const mainAppEl = document.getElementById('mainApp');
+  if (mainAppEl) {
+    mainAppEl.classList.toggle('is-tab-home', tabName === 'home');
+  }
 
   if (tabName === 'home') inizializzaHomeDashboard();
   if (tabName === 'email') caricaEmail();
@@ -2747,15 +2784,201 @@ function getDashboardConfig() {
   return { ...DEFAULT_DASHBOARD_CONFIG };
 }
 
+let currentHomeActivityIndex = 0;
+let homeActivityList = [];
+let homeActivityTimer = null;
+let homeActivityTouchBound = false;
+
+function getUltimoAccessoFormattato() {
+  let prev = localStorage.getItem('snd_previous_login_formatted');
+  if (!prev) prev = localStorage.getItem('snd_last_login_formatted');
+  if (!prev) {
+    const now = new Date();
+    const d = now.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    prev = `${d} 20:45`;
+  }
+  return prev;
+}
+
+function generaHomeActivities() {
+  const list = [];
+
+  // 1. Posta Gmail
+  let emailCount = (cachedEmailsList && cachedEmailsList.length > 0) ? cachedEmailsList.length : 10;
+  let emailSnippet = 'Sincronizzazione degli ultimi messaggi ricevuti...';
+  if (cachedEmailsList && cachedEmailsList.length > 0) {
+    const firstMail = cachedEmailsList[0];
+    const sender = (firstMail.sender || 'Gmail').replace(/<.*>/, '').replace(/["']/g, '').trim();
+    emailSnippet = `Da ${sender}: "${firstMail.subject || 'Nuovo messaggio'}"`;
+  } else {
+    emailSnippet = 'Da idealo: "🖤 La Black Week di idealo è già iniziata!"';
+  }
+  list.push({
+    icon: '✉️',
+    title: `Hai ${emailCount} nuove email su Gmail`,
+    snippet: emailSnippet,
+    linkText: 'Leggi i messaggi',
+    action: () => selezionaTabDaMenu('email')
+  });
+
+  // 2. Google Calendar
+  list.push({
+    icon: '📅',
+    title: 'Agenda & Impegni Google',
+    snippet: 'Prossimi appuntamenti, lezioni AFM e scadenze studio.',
+    linkText: 'Consulta agenda',
+    action: () => selezionaTabDaMenu('calendar')
+  });
+
+  // 3. Notizia del Giorno Live
+  const newsSnippet = currentTopDayNews || 'Ultim\'ora ANSA: geopolitica, economia e cronaca in tempo reale.';
+  list.push({
+    icon: '📰',
+    title: 'Notizia del Giorno ANSA Live',
+    snippet: newsSnippet,
+    linkText: 'Approfondisci notizia',
+    action: () => apriNotiziePlus()
+  });
+
+  // 4. Borsa & Mercati
+  list.push({
+    icon: '📈',
+    title: 'Borsa, Mercati & Spread BTP',
+    snippet: 'Quotazioni in tempo reale MSCI World, FTSE MIB e tassi BCE.',
+    linkText: 'Apri Hub Finanza',
+    action: () => selezionaTabDaMenu('hubfinanziario')
+  });
+
+  return list;
+}
+
+function aggiornaPosteActivityCard() {
+  const titleEl = document.getElementById('homeActivityTitle');
+  const snippetEl = document.getElementById('homeActivitySnippet');
+  const linkTextEl = document.getElementById('homeActivityLinkText');
+  const linkEl = document.getElementById('homeActivityLink');
+  const iconEl = document.getElementById('homeActivityIcon');
+  const lastAccessEl = document.getElementById('homeLastAccessTime');
+
+  if (lastAccessEl) {
+    lastAccessEl.textContent = getUltimoAccessoFormattato();
+  }
+
+  homeActivityList = generaHomeActivities();
+  if (!titleEl || homeActivityList.length === 0) return;
+
+  const activeIdx = Math.abs(currentHomeActivityIndex) % homeActivityList.length;
+  const act = homeActivityList[activeIdx];
+
+  // Transizione fluida e morbida
+  const cardInner = document.querySelector('.activity-card-inner');
+  if (cardInner) {
+    cardInner.style.transition = 'opacity 0.18s ease, transform 0.18s ease';
+    cardInner.style.opacity = '0.35';
+    cardInner.style.transform = 'translateY(3px)';
+    setTimeout(() => {
+      if (titleEl) titleEl.textContent = act.title;
+      if (snippetEl) snippetEl.textContent = act.snippet;
+      if (linkTextEl) linkTextEl.textContent = act.linkText;
+      if (iconEl) iconEl.textContent = act.icon;
+      if (linkEl) linkEl.onclick = act.action;
+      cardInner.style.opacity = '1';
+      cardInner.style.transform = 'translateY(0)';
+    }, 180);
+  } else {
+    if (titleEl) titleEl.textContent = act.title;
+    if (snippetEl) snippetEl.textContent = act.snippet;
+    if (linkTextEl) linkTextEl.textContent = act.linkText;
+    if (iconEl) iconEl.textContent = act.icon;
+    if (linkEl) linkEl.onclick = act.action;
+  }
+
+  // Render dinamico dei pallini carosello
+  const dotsContainer = document.querySelector('.activity-carousel-dots');
+  if (dotsContainer) {
+    dotsContainer.innerHTML = homeActivityList.map((_, i) => `
+      <span class="activity-dot ${i === activeIdx ? 'active' : ''}" 
+            onclick="event.stopPropagation(); mostraAttivitaIndex(${i})"
+            title="Attività ${i + 1}"></span>
+    `).join('');
+  }
+}
+
+function avviaAutoRotazioneAttivita() {
+  if (homeActivityTimer) clearInterval(homeActivityTimer);
+  homeActivityTimer = setInterval(() => {
+    const tabHome = document.getElementById('tab-home');
+    if (tabHome && tabHome.classList.contains('active')) {
+      currentHomeActivityIndex++;
+      aggiornaPosteActivityCard();
+    }
+  }, 5000);
+}
+
+function prossimaAttivitaHome(manual = true) {
+  if (manual) avviaAutoRotazioneAttivita();
+  currentHomeActivityIndex++;
+  aggiornaPosteActivityCard();
+}
+
+function mostraAttivitaIndex(idx) {
+  avviaAutoRotazioneAttivita();
+  currentHomeActivityIndex = idx;
+  aggiornaPosteActivityCard();
+}
+
+function setupActivityCardTouchSwipe() {
+  const card = document.getElementById('homeActivityCard');
+  if (!card || homeActivityTouchBound) return;
+  homeActivityTouchBound = true;
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  card.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, { passive: true });
+
+  card.addEventListener('touchend', (e) => {
+    const deltaX = e.changedTouches[0].clientX - touchStartX;
+    const deltaY = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(deltaX) > 40 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        prossimaAttivitaHome(true);
+      } else {
+        if (currentHomeActivityIndex > 0) currentHomeActivityIndex--;
+        else currentHomeActivityIndex = (homeActivityList.length || 4) - 1;
+        aggiornaPosteActivityCard();
+        avviaAutoRotazioneAttivita();
+      }
+    }
+  }, { passive: true });
+}
+
 async function inizializzaHomeDashboard() {
   const config = getDashboardConfig();
   currentHomeStockSymbol = config.defaultStock || 'URTH';
 
-  // Inizia caricamento grafico mercati destro
-  caricaHomeChart(currentHomeStockSymbol, currentHomeStockTimeframe);
+  // Configura rotazione automatica e swipe touch per le attività
+  setupActivityCardTouchSwipe();
+  avviaAutoRotazioneAttivita();
 
-  // Carica i dati di feed in parallelo
-  await caricaDatiDashboardFeed();
+  // Inizia caricamento contemporaneo grafico mercati e feed (massimo 3 secondi)
+  const chartPromise = caricaHomeChart(currentHomeStockSymbol, currentHomeStockTimeframe).catch(e => console.log('Chart load err:', e));
+  const feedPromise = caricaDatiDashboardFeed().catch(e => console.log('Feed load err:', e));
+  const safetyTimeout = new Promise(resolve => setTimeout(resolve, 3000));
+
+  await Promise.race([
+    Promise.allSettled([chartPromise, feedPromise]),
+    safetyTimeout
+  ]);
+
+  // Aggiorna la card attività Poste Italiane con dati freschi
+  aggiornaPosteActivityCard();
+
+  // Schermata di caricamento blank completata con successo: dissolvenza fluida
+  nascondiBlankLoading();
 }
 
 async function caricaDatiDashboardFeed() {
@@ -2780,7 +3003,7 @@ async function caricaDatiDashboardFeed() {
         snippet: 'Quotazione real-time e andamento storico.',
         date: 'Live',
         symbol: 'URTH',
-        fullBody: `<p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6;">L'indice MSCI World misura la performance dei mercati azionari su scala globale. Clicca sui selettori di periodo in alto a destra per visualizzare l'andamento storico (1G, 1S, 1M, 1A, 5A).</p>`,
+        fullBody: `<p style="font-size:0.92rem; color:#334155; line-height:1.6;">L'indice MSCI World misura la performance dei mercati azionari su scala globale. Clicca sui selettori di periodo in alto a destra per visualizzare l'andamento storico (1G, 1S, 1M, 1A, 5A).</p>`,
         actionType: 'market'
       },
       {
@@ -2788,13 +3011,13 @@ async function caricaDatiDashboardFeed() {
         type: 'mercati',
         category: 'MERCATI',
         badgeClass: 'badge-mkt',
-        icon: '🇮🇹',
+        icon: 'IT',
         title: 'FTSE MIB (Piazza Affari)',
         subtitle: 'Principale Indice Borsa Italiana',
         snippet: 'Benchmark azionario italiano: banche, energia e industria.',
         date: 'Live',
         symbol: 'FTSEMIB.MI',
-        fullBody: `<p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6;">Il FTSE MIB racchiude le 40 società a maggiore capitalizzazione quotate su Borsa Italiana. Clicca sul grafico per esaminare la dinamica dei prezzi.</p>`,
+        fullBody: `<p style="font-size:0.92rem; color:#334155; line-height:1.6;">Il FTSE MIB racchiude le 40 società a maggiore capitalizzazione quotate su Borsa Italiana. Clicca sul grafico per esaminare la dinamica dei prezzi.</p>`,
         actionType: 'market'
       },
       {
@@ -2802,13 +3025,13 @@ async function caricaDatiDashboardFeed() {
         type: 'mercati',
         category: 'MERCATI',
         badgeClass: 'badge-mkt',
-        icon: '🇺🇸',
+        icon: 'US',
         title: 'S&P 500 Index (Wall Street)',
         subtitle: 'Benchmark USA 500 Top Companies',
         snippet: 'Indice guida della finanza mondiale ed innovazione tecnologica.',
         date: 'Live',
         symbol: '^GSPC',
-        fullBody: `<p style="font-size:0.92rem; color:#cbd5e1; line-height:1.6;">L'indice S&P 500 raccoglie le 500 aziende leader degli Stati Uniti, trainato dai colossi tech ed enterprise.</p>`,
+        fullBody: `<p style="font-size:0.92rem; color:#334155; line-height:1.6;">L'indice S&P 500 raccoglie le 500 aziende leader degli Stati Uniti, trainato dai colossi tech ed enterprise.</p>`,
         actionType: 'market'
       }
     ];
@@ -2817,6 +3040,7 @@ async function caricaDatiDashboardFeed() {
   const syncFeed = () => {
     dashboardFeedItems = [...newsItems, ...emailItems, ...calItems, ...marketItems];
     renderDashboardFeed(currentHomeFilter);
+    aggiornaPosteActivityCard();
     if (dashboardFeedItems.length > 0 && !currentHomeDetailItem) {
       apriDettaglioFeedDashboard(dashboardFeedItems[0].id);
     }
@@ -2835,84 +3059,96 @@ async function caricaDatiDashboardFeed() {
     `;
   }
 
+  const fetchPromises = [];
+
   // 1. Fetch Notizie ANSA (Veloce)
   if (config.showNews) {
-    fetch('/api/news?t=' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        if (data && data.news) {
-          newsItems = data.news.slice(0, 6).map((n, idx) => ({
-            id: 'news-' + idx,
-            type: 'notizie',
-            category: n.source || 'ANSA',
-            badgeClass: 'badge-news',
-            icon: '📰',
-            title: n.title,
-            subtitle: `${n.source || 'ANSA'} • Notizia in tempo reale`,
-            snippet: n.title,
-            date: 'Oggi',
-            fullBody: `<p style="font-size:0.95rem; line-height:1.7; color:#f1f5f9;">${n.title}</p><p style="font-size:0.84rem; color:#94a3b8; margin-top:12px;">Fonte: <strong>${n.source || 'ANSA'}</strong>. Clicca sui pulsanti sottostanti per leggere l'articolo completo su Notizie+ o chiedere un commento a SND BOT.</p>`,
-            actionType: 'news'
-          }));
-          syncFeed();
-        }
-      })
-      .catch(e => console.log('News feed fetch:', e));
+    fetchPromises.push(
+      fetch('/api/news?t=' + Date.now())
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.news) {
+            newsItems = data.news.slice(0, 6).map((n, idx) => ({
+              id: 'news-' + idx,
+              type: 'notizie',
+              category: n.source || 'ANSA',
+              badgeClass: 'badge-news',
+              icon: '📰',
+              title: n.title,
+              subtitle: `${n.source || 'ANSA'} • Notizia in tempo reale`,
+              snippet: n.title,
+              date: 'Oggi',
+              fullBody: `<p style="font-size:0.95rem; line-height:1.7; color:#0f172a;">${n.title}</p><p style="font-size:0.84rem; color:#64748b; margin-top:12px;">Fonte: <strong>${n.source || 'ANSA'}</strong>. Clicca sui pulsanti sottostanti per leggere l'articolo completo su Notizie+ o chiedere un commento a SND BOT.</p>`,
+              actionType: 'news'
+            }));
+            syncFeed();
+          }
+        })
+        .catch(e => console.log('News feed fetch:', e))
+    );
   }
 
   // 2. Fetch Email Gmail
   if (config.showEmail) {
-    fetch('/api/emails?t=' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        if (data && data.emails) {
-          emailItems = data.emails.slice(0, 4).map(em => {
-            const senderClean = (em.sender || 'Gmail').replace(/<.*>/, '').replace(/["']/g, '').trim();
-            return {
-              id: 'email-' + em.id,
-              type: 'email',
-              category: 'GMAIL',
-              badgeClass: 'badge-email',
-              icon: '✉️',
-              title: em.subject || '(Senza oggetto)',
-              subtitle: `Da: ${senderClean} • ${em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente'}`,
-              snippet: em.snippet || '',
-              date: em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente',
-              emailId: em.id,
-              fullBody: `<p style="font-size:0.92rem; line-height:1.6; color:#cbd5e1;"><strong>Mittente:</strong> ${em.sender}<br><strong>Oggetto:</strong> ${em.subject}</p><div style="margin-top:14px; padding:14px; background:rgba(255,255,255,0.03); border-radius:10px; border:1px solid rgba(255,255,255,0.06); font-size:0.88rem; line-height:1.6; color:#cbd5e1;">${em.snippet}</div>`,
-              actionType: 'email'
-            };
-          });
-          syncFeed();
-        }
-      })
-      .catch(e => console.log('Email feed fetch:', e));
+    fetchPromises.push(
+      fetch('/api/emails?t=' + Date.now())
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.emails) {
+            cachedEmailsList = data.emails;
+            emailItems = data.emails.slice(0, 4).map(em => {
+              const senderClean = (em.sender || 'Gmail').replace(/<.*>/, '').replace(/["']/g, '').trim();
+              return {
+                id: 'email-' + em.id,
+                type: 'email',
+                category: 'GMAIL',
+                badgeClass: 'badge-email',
+                icon: '✉️',
+                title: em.subject || '(Senza oggetto)',
+                subtitle: `Da: ${senderClean} • ${em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente'}`,
+                snippet: em.snippet || '',
+                date: em.date ? em.date.split(' ').slice(1, 4).join(' ') : 'Recente',
+                emailId: em.id,
+                fullBody: `<p style="font-size:0.92rem; line-height:1.6; color:#0f172a;"><strong>Mittente:</strong> ${em.sender}<br><strong>Oggetto:</strong> ${em.subject}</p><div style="margin-top:14px; padding:14px; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0; font-size:0.88rem; line-height:1.6; color:#334155;">${em.snippet}</div>`,
+                actionType: 'email'
+              };
+            });
+            syncFeed();
+          }
+        })
+        .catch(e => console.log('Email feed fetch:', e))
+    );
   }
 
   // 3. Fetch Google Calendar
   if (config.showCalendar) {
-    fetch('/api/calendar?t=' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        if (data && data.events) {
-          calItems = data.events.slice(0, 4).map((ev, idx) => ({
-            id: 'cal-' + idx,
-            type: 'calendar',
-            category: 'AGENDA',
-            badgeClass: 'badge-cal',
-            icon: '📅',
-            title: ev.summary || 'Impegno in calendario',
-            subtitle: `${ev.date_label || 'Data'} alle ${ev.start_time || ''}`,
-            snippet: ev.description || (ev.location ? `Luogo: ${ev.location}` : 'Evento confermato su Google Calendar'),
-            date: ev.date_label || 'In programma',
-            fullBody: `<p style="font-size:0.95rem; font-weight:600; color:#fff;">${ev.summary}</p><p style="color:#60a5fa; font-size:0.86rem; margin-top:4px;">${ev.date_label} • Orario: ${ev.start_time}</p>${ev.location ? `<p style="font-size:0.84rem; color:#94a3b8; margin-top:8px;">📍 ${ev.location}</p>` : ''}${ev.description ? `<div style="margin-top:12px; font-size:0.86rem; color:#cbd5e1; line-height:1.6;">${ev.description}</div>` : ''}`,
-            actionType: 'calendar'
-          }));
-          syncFeed();
-        }
-      })
-      .catch(e => console.log('Calendar feed fetch:', e));
+    fetchPromises.push(
+      fetch('/api/calendar?t=' + Date.now())
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.events) {
+            calItems = data.events.slice(0, 4).map((ev, idx) => ({
+              id: 'cal-' + idx,
+              type: 'calendar',
+              category: 'AGENDA',
+              badgeClass: 'badge-cal',
+              icon: '📅',
+              title: ev.summary || 'Impegno in calendario',
+              subtitle: `${ev.date_label || 'Data'} alle ${ev.start_time || ''}`,
+              snippet: ev.description || (ev.location ? `Luogo: ${ev.location}` : 'Evento confermato su Google Calendar'),
+              date: ev.date_label || 'In programma',
+              fullBody: `<p style="font-size:0.95rem; font-weight:600; color:#0f172a;">${ev.summary}</p><p style="color:#004b96; font-size:0.86rem; margin-top:4px;">${ev.date_label} • Orario: ${ev.start_time}</p>${ev.location ? `<p style="font-size:0.84rem; color:#64748b; margin-top:8px;">📍 ${ev.location}</p>` : ''}${ev.description ? `<div style="margin-top:12px; font-size:0.86rem; color:#334155; line-height:1.6;">${ev.description}</div>` : ''}`,
+              actionType: 'calendar'
+            }));
+            syncFeed();
+          }
+        })
+        .catch(e => console.log('Calendar feed fetch:', e))
+    );
   }
+
+  await Promise.allSettled(fetchPromises);
+  syncFeed();
 }
 
 function filtraDashboardFeed(filter) {
@@ -3740,43 +3976,12 @@ function inviaNotificaBrowserSePermesso(notif) {
 // Controllo periodico cambio data della Notizia del Giorno ogni 5 minuti (300 secondi)
 setInterval(caricaNotiziaDelGiorno, 300000);
 
-// Polling automatico delle Notifiche Live della Console ogni 45 secondi
-setInterval(controllaNotificheConsole, 45000);
-
-
+// Polling automatico rapido delle Notifiche Live della Console ogni 8 secondi
+setInterval(controllaNotificheConsole, 8000);
 
 // ========================================================
 // GESTIONE POPUP E ISCRIZIONE WEB PUSH W3C (VAPID)
 // ========================================================
-
-// Revoca / Reset Globale una-tantum per azzerare tutte le vecchie iscrizioni e ripartire puliti
-(function eseguiRevocaGlobaleNotifiche() {
-  const MIGRATION_KEY = 'snd_push_revoca_reset_v4';
-  if (localStorage.getItem(MIGRATION_KEY) !== 'true') {
-    localStorage.removeItem('snd_push_enabled');
-    localStorage.removeItem('snd_push_modal_dismissed');
-    localStorage.setItem('snd_push_disabled', 'true');
-    localStorage.setItem(MIGRATION_KEY, 'true');
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistration().then(reg => {
-        if (reg && reg.pushManager) {
-          reg.pushManager.getSubscription().then(sub => {
-            if (sub) {
-              const endpoint = sub.endpoint;
-              sub.unsubscribe().catch(() => {});
-              fetch('/api/push/unsubscribe', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ endpoint: endpoint })
-              }).catch(() => {});
-            }
-          }).catch(() => {});
-        }
-      }).catch(() => {});
-    }
-  }
-})();
 
 function urlB64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -3837,8 +4042,7 @@ function chiudiModalPush() {
 
 function isPushActiveOnDevice() {
   if (!('Notification' in window)) return false;
-  if (Notification.permission !== 'granted') return false;
-  return localStorage.getItem('snd_push_disabled') !== 'true';
+  return Notification.permission === 'granted';
 }
 
 async function richiediEAttivaPushNotifiche(fromInfo = false) {
@@ -4156,9 +4360,13 @@ async function testNotificaPushDaInfo() {
 
 async function sincronizzaSubscriptionSilenziosa() {
   if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
-  if (!isPushActiveOnDevice()) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
   try {
-    const reg = await navigator.serviceWorker.ready;
+    let reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) {
+      await navigator.serviceWorker.register('/sw.js');
+    }
+    reg = await navigator.serviceWorker.ready;
     const vapidRes = await fetch('/api/push/vapid-public-key');
     if (!vapidRes.ok) return;
     const vapidData = await vapidRes.json();
@@ -4172,17 +4380,21 @@ async function sincronizzaSubscriptionSilenziosa() {
       });
     }
 
-    const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;
-    await fetch('/api/push/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        subscription: sub,
-        target: isApk ? 'apk' : 'webapp'
-      })
-    });
+    if (sub) {
+      localStorage.setItem('snd_push_enabled', 'true');
+      localStorage.removeItem('snd_push_disabled');
+      const isApk = (window.navigator.userAgent && window.navigator.userAgent.includes('wv')) || window.matchMedia('(display-mode: standalone)').matches;
+      await fetch('/api/push/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          subscription: sub,
+          target: isApk ? 'apk' : 'webapp'
+        })
+      });
+    }
   } catch (e) {
-    // Silenzioso
+    console.warn("Sincronizzazione push silenziosa:", e);
   }
 }
 
@@ -4192,6 +4404,7 @@ function avvioApplicazione() {
   controllaStatoPin();
   caricaNotiziaDelGiorno();
   controllaNotificheConsole();
+  sincronizzaSubscriptionSilenziosa();
   avviaMenuQuiz();
 }
 

@@ -84,6 +84,13 @@ PORT = int(os.environ.get('PORT', 5500))
 
 app = Flask(__name__)
 
+@app.after_request
+def add_cors_and_security_headers(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With'
+    return response
+
 # Modelli Gemini 3.x veloci e supportati
 MODELS_TO_TRY = [
     'gemini-3.5-flash-lite',
@@ -1988,7 +1995,7 @@ def invia_web_push(title, body, url='/', icon='/console_logo.jpg', target='all',
                 subscription_info=sub_info,
                 data=payload,
                 vapid_private_key=vapid_data['private_key_path'],
-                vapid_claims={'sub': 'mailto:alberto.snidero@gmail.com'},
+                vapid_claims={'sub': 'mailto:albmat1011@gmail.com'},
                 ttl=86400
             )
             sent_count += 1
@@ -1997,14 +2004,14 @@ def invia_web_push(title, body, url='/', icon='/console_logo.jpg', target='all',
             failed_count += 1
             res = getattr(ex, 'response', None)
             status_code = getattr(res, 'status_code', None)
+            print(f"WebPushException status={status_code} su endpoint {endpoint[:40]}: {ex}")
             if status_code in (404, 410):
                 print(f"Rimuovo subscription scaduta/eliminata (HTTP {status_code})")
             else:
-                print(f"Errore invio WebPush a {endpoint[:30]}...: {ex}")
                 active_subs.append(sub)
         except Exception as e:
             failed_count += 1
-            print("Errore invio WebPush:", e)
+            print("Errore generico invio WebPush:", e)
             active_subs.append(sub)
 
     if len(active_subs) != len(subs):
