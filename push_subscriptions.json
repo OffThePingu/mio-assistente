@@ -1,3 +1,14 @@
 {
-  "subscriptions": []
+  "subscriptions": [
+    {
+      "endpoint": "https://wns2-db5p.notify.windows.com/w/?token=BQYAAADL2hhm77Z8ziwH9gRjUeOQENQZnFVZflaPcj8EuyJ6rnMQlNxjnmtVqbNm6uvXj%2b9kAdBVxptshdIKsmi%2bHS%2bStWU64CrRUWoRZ6E4TPz0o3kEOpBt%2byjcvQUXHtwfRYXDLuyCnwiauWgAWCcjQFDvSrPltLoseKarBYNG2TzExHpww32Uqf%2fvmJ0rqhs2P9JI2z96rnIyzEXurehg2r26p9Awv2MZgmq4q4XKnxZxAEVOz1kZdKLLC9SU8oS%2b4ZH%2bagYoOoJRObjkVv9uWhHJuzebuMdi0G20Fwd%2fAOk4wyw9vFIFPqw%2ftPUaYDvHbeZSd61hRKkGNUxOMRZpusLk",
+      "keys": {
+        "p256dh": "BJpv7c0Cnvvu-uuNOnOSl-0Iyj5jyymAa3zk1aTWkIfd2CSXAUyv7j7mEmywCabTxJV2HLcN8lnFtlq7uvDous4",
+        "auth": "8WISQnsSH5Fi-lmPlNHnDQ"
+      },
+      "target": "webapp",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.",
+      "created_at": "23/11/2026 22:30:33"
+    }
+  ]
 }

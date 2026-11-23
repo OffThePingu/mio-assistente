@@ -2964,10 +2964,10 @@ async function inizializzaHomeDashboard() {
   setupActivityCardTouchSwipe();
   avviaAutoRotazioneAttivita();
 
-  // Inizia caricamento contemporaneo grafico mercati e feed (massimo 3 secondi)
+  // Inizia caricamento contemporaneo grafico mercati e feed (massimo 1.2 secondi)
   const chartPromise = caricaHomeChart(currentHomeStockSymbol, currentHomeStockTimeframe).catch(e => console.log('Chart load err:', e));
   const feedPromise = caricaDatiDashboardFeed().catch(e => console.log('Feed load err:', e));
-  const safetyTimeout = new Promise(resolve => setTimeout(resolve, 3000));
+  const safetyTimeout = new Promise(resolve => setTimeout(resolve, 1200));
 
   await Promise.race([
     Promise.allSettled([chartPromise, feedPromise]),
@@ -3174,8 +3174,8 @@ function renderDashboardFeed(filter) {
     container.innerHTML = `
       <div class="empty-state-box" style="padding:28px 16px; text-align:center;">
         <div style="font-size:2rem; margin-bottom:8px;">📋</div>
-        <h4 style="font-size:0.95rem; color:#fff; margin-bottom:4px;">Nessun elemento per questo filtro</h4>
-        <p style="font-size:0.8rem; color:#94a3b8;">Puoi personalizzare i flussi visibili cliccando sul tasto ⚙️ Personalizza in alto.</p>
+        <h4 style="font-size:0.95rem; color:#0f172a; margin-bottom:4px; font-weight:700;">Nessun elemento per questo filtro</h4>
+        <p style="font-size:0.8rem; color:#475569;">Puoi personalizzare i flussi visibili cliccando sul tasto ⚙️ Personalizza in alto.</p>
       </div>
     `;
     return;
