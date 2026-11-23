@@ -899,9 +899,22 @@ function vaiAInfo() {
 
 function vaiAChatConRicerca() {
   selezionaTabDaMenu('chat');
+  window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
   const chatInput = document.getElementById('userInput');
   if (chatInput) {
-    setTimeout(() => chatInput.focus(), 100);
+    setTimeout(() => {
+      window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+      try {
+        chatInput.focus({ preventScroll: true });
+      } catch (e) {
+        chatInput.focus();
+      }
+      window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+      const chatMessages = document.getElementById('chatMessages');
+      if (chatMessages) {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+    }, 120);
   }
 }
 

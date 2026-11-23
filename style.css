@@ -9205,5 +9205,263 @@ button.dash-action-btn.secondary {
   color: #1e293b !important;
 }
 
+/* ========================================================
+   BONIFICA TOTALE E DEFINITIVA DI TUTTI I CONTRASTI E SFONDI (v9950)
+   1. ELIMINAZIONE RADICALE DI TUTTI I TESTI BIANCHI O GRIGIO-CHIARI SU SFONDO BIANCO
+   2. ELIMINAZIONE TOTALE DI QUALSIASI SFONDO NERO O BLU SCURO IN TUTTE LE SCHEDE
+   3. MASSIMA LEGGIBILITÀ CON CARATTERI SCURI AD ALTO CONTRASTO #0F172A E #1E293B
+   ======================================================== */
+
+/* ZERO SFONDI SCURI O NERI IN QUALSIASI SCHEDA O WORKSPACE */
+html, body, .app-container, .apple-workspace-body, .apple-main-workspace,
+.tab-content, .section-card, .apple-workspace-card, .workspace-master-col,
+.workspace-detail-col, .home-scroll-container, .home-extended-panel,
+.home-extended-grid, .master-items-list, .calendar-list, .doc-list {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+.section-card, .apple-workspace-card, .poste-home-card,
+.workspace-master-col, .workspace-detail-col, .home-extended-panel {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* REGOLE UNIVERSALI PER TITOLI E TESTI IN TUTTE LE SCHEDE */
+.section-card h1, .section-card h2, .section-card h3, .section-card h4, .section-card h5,
+.tab-content h1, .tab-content h2, .tab-content h3, .tab-content h4, .tab-content h5,
+.apple-workspace-card h1, .apple-workspace-card h2, .apple-workspace-card h3, .apple-workspace-card h4,
+.poste-greeting-title, .poste-section-title, .master-app-title, .extended-title,
+.detail-main-title, .calendar-title, .calendar-summary, .viaweb-name,
+.menu-drawer-title, .menu-tile-name, .market-name, .quiz-question, .score-title,
+.flash-card-question, .notizieplus-card-title, .notizieplus-modal-title,
+.info-card-box h4, .empty-state-box h4 {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+/* TESTI SECONDARI, DESCRIZIONI E SNIPPET: MAI GRIGIO CHIARO, SEMPRE SCURO E NITIDO */
+.section-desc, .calendar-desc, .email-snippet, .master-email-snippet,
+.feed-snippet, .activity-snippet, .menu-tile-desc, .notizieplus-card-desc,
+.flash-card-answer, .quiz-opt, .calc-kpi-label, .trader-log-title,
+.info-label, .empty-state-box p, .poste-tip-banner,
+.detail-body-text, .detail-body-text p, .detail-bullet-list li,
+.notizieplus-paragraph, .a4-sheet, .a4-body-content,
+.info-card-box p, .calc-input-group label, .report-field-group label {
+  color: #1e293b !important;
+  font-weight: 500 !important;
+}
+
+/* METADATI, TIMESTAMP E CATEGORIE: COLORI BEN VISIBILI E DEFINITI */
+.master-email-time, .feed-time, .calendar-time, .viaweb-size,
+.detail-meta-line, .quiz-meta, .market-category, .mem-label,
+.trader-stat-item .stat-label, .score-evaluation, .flash-card-hint,
+.poste-access-time, .poste-access-bold, .info-val {
+  color: #334155 !important;
+  font-weight: 600 !important;
+}
+
+.poste-access-bold, .info-val, .trader-stat-item .stat-val,
+.market-val, .calc-kpi-val, .breakdown-val, .mem-val {
+  color: #0f172a !important;
+  font-weight: 800 !important;
+}
+
+/* TUTTE LE CARD E LIST ITEM IN TEMA BIANCO CON BORDO DEFINITO */
+.master-feed-item, .master-email-item, .calendar-card, .viaweb-item,
+.market-card, .quiz-top-bar, .quiz-question, .quiz-opt,
+.calc-panel-box, .calc-kpi-item, .trader-arena-box, .speedquiz-arena-box,
+.memory-arena-box, .leaderboard-arena-box, .notizieplus-card,
+.info-card-box, .info-item, .menu-tile, .poste-activity-card {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03) !important;
+}
+
+.master-feed-item:hover, .master-email-item:hover, .calendar-card:hover,
+.viaweb-item:hover, .market-card:hover, .menu-tile:hover {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
+
+.master-feed-item.active, .master-email-item.active, .menu-tile.active {
+  background: #eff6ff !important;
+  border-color: #004b96 !important;
+  box-shadow: 0 2px 10px rgba(0, 75, 150, 0.15) !important;
+}
+
+/* FORM, INPUT E SELECT: SFONDO BIANCO E TESTO NERO */
+input[type="text"], input[type="password"], input[type="search"],
+input[type="number"], select, textarea, .calc-input, .report-input,
+.report-textarea, .stock-search-input {
+  background: #ffffff !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  font-weight: 600 !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #64748b !important;
+  font-weight: 400 !important;
+}
+
+/* PULSANTI E LINK INTERATTIVI AD ALTO CONTRASTO */
+.poste-doc-link, .poste-tip-link, .activity-link-btn, .calendar-desc a {
+  color: #004b96 !important;
+  font-weight: 700 !important;
+}
+
+button.action-btn, button.dash-action-btn.primary,
+button[onclick*="analizzaFileViaWeb"], .master-compose-btn,
+.viaweb-actions .download-btn, .sidebar-nav-item.active,
+.hub-subnav-btn.active, .minigame-nav-chip.active,
+.calc-tab-btn.active, .leaderboard-tab-btn.active,
+.notizieplus-cat-pill.active {
+  background: #004b96 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border: none !important;
+}
+
+button.preview-btn, button.dash-action-btn.secondary,
+.viaweb-actions .preview-btn, .speedquiz-ans-btn,
+.calc-tab-btn, .minigame-nav-chip, .hub-subnav-btn,
+.stock-chip, .leaderboard-tab-btn, .notizieplus-cat-pill,
+.sidebar-nav-item {
+  background: #f1f5f9 !important;
+  border: 1.5px solid #cbd5e1 !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+/* CHIPS E BADGES CON TESTO SCURO E SFONDO COLORATO VIVIDO */
+.feed-badge-pill.badge-news, .badge-news { background: #fee2e2 !important; color: #991b1b !important; font-weight: 700 !important; }
+.feed-badge-pill.badge-email, .badge-email { background: #dbeafe !important; color: #1e40af !important; font-weight: 700 !important; }
+.feed-badge-pill.badge-cal, .badge-cal { background: #ffedd5 !important; color: #9a3412 !important; font-weight: 700 !important; }
+.feed-badge-pill.badge-mkt, .badge-mkt { background: #f3e8ff !important; color: #6b21a8 !important; font-weight: 700 !important; }
+
+/* BARRA INFERIORE E MENU DRAWER (MOBILE) */
+.app-bottom-bar {
+  background: #ffffff !important;
+  border-top: 1.5px solid #cbd5e1 !important;
+}
+
+.bottom-nav-btn {
+  color: #475569 !important;
+  font-weight: 600 !important;
+}
+
+.bottom-nav-btn.active {
+  color: #004b96 !important;
+  font-weight: 800 !important;
+}
+
+.menu-drawer-sheet {
+  background: #ffffff !important;
+  border-top: 2px solid #cbd5e1 !important;
+}
+
+/* DISATTIVAZIONE DEFINITIVA BANNER BIOMETRIA */
+#passkeyBanner, .passkey-banner {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* ========================================================
+   FIX BUG VIEWPORT MOBILE: PREVENZIONE SCORRIMENTO ORIZZONTALE
+   E AUTO-ZOOM SU CLICK BARRA RICERCA / INPUT CHAT
+   ======================================================== */
+@media (max-width: 768px) {
+  html, body, .app-container, .apple-workspace-body, 
+  .apple-main-workspace, .apple-workspace-card, 
+  .tab-content, #tab-chat, #tab-home {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    width: 100% !important;
+    position: relative !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Prevenzione iOS Auto-Zoom e Horizontal Pan (Font size >= 16px) */
+  #userInput, 
+  #tab-chat .input-box input,
+  .fake-search-bar input,
+  .input-box input {
+    font-size: 16px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+  }
+
+  #tab-chat {
+    width: 100% !important;
+    max-width: 100vw !important;
+    height: 100% !important;
+    flex-direction: column !important;
+    overflow-x: hidden !important;
+  }
+
+  #tab-chat.active {
+    display: flex !important;
+  }
+
+  #tab-chat .chat-messages {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    padding: 14px 14px 10px 14px !important;
+  }
+
+  #tab-chat .suggestions-container {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  #tab-chat .chip {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    font-size: 0.82rem !important;
+    padding: 10px 14px !important;
+  }
+
+  #tab-chat .input-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    padding: 10px 14px 14px 14px !important;
+    background: #ffffff !important;
+    border-top: 1px solid #e2e8f0 !important;
+  }
+
+  #tab-chat .input-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    background: #f8fafc !important;
+    border: 1.5px solid #cbd5e1 !important;
+  }
+}
+
+
+
 
 
