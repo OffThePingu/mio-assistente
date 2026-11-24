@@ -107,7 +107,9 @@ function switchConsoleTab(tabId) {
 
 function inizializzaConsole() {
   aggiornaAnteprimaNotifica();
+  aggiornaContatorePush();
   setInterval(verificaStatoServer, 30000); // Check server ogni 30s
+  setInterval(aggiornaContatorePush, 30000); // Check iscritti push ogni 30s
 }
 
 // ========================================================
@@ -220,10 +222,22 @@ async function inviaNuovaNotifica(e) {
 
     const data = await res.json();
     if (data.success) {
-      alert("✅ Notifica inviata con successo a tutti i dispositivi!");
+      const pushRes = data.notification ? data.notification.push_result : null;
+      let feedback = "✅ Notifica inviata con successo!";
+      if (pushRes) {
+        if (pushRes.total === 0) {
+          feedback += "\n\n⚠️ Nota bene: Al momento ci sono 0 dispositivi registrati a Web Push. Apri la webApp (app.albertosnidero.it) sul tuo smartphone o PC e consenti le Notifiche per ricevere i messaggi di sistema anche ad app chiusa.";
+        } else if (pushRes.sent > 0) {
+          feedback += `\n\n🔔 Consegnata via Web Push a ${pushRes.sent} dispositivo/i su ${pushRes.total} registrati!`;
+        } else if (pushRes.error) {
+          feedback += `\n\n⚠️ Errore Web Push: ${pushRes.error}`;
+        }
+      }
+      alert(feedback);
       if (titleInput) titleInput.value = '';
       if (msgInput) msgInput.value = '';
       aggiornaAnteprimaNotifica();
+      aggiornaContatorePush();
       caricaStoricoNotifiche();
       switchConsoleTab('history');
     } else {
