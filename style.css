@@ -7195,18 +7195,51 @@ html, body {
   position: fixed;
   inset: 0;
   z-index: 999999;
-  background: #ffffff;
+  background: #31d42a !important;
+  color: #ffffff !important;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
+  gap: 20px;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transition: opacity 0.4s ease, visibility 0.4s ease;
 }
 
 .app-blank-loading-screen.fade-out {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+}
+
+.app-blank-loading-screen svg {
+  width: min(62vmin, 320px);
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.snd-loader-track {
+  fill: rgba(255, 255, 255, 0.28);
+}
+
+.snd-loader-fill {
+  fill: #ffffff;
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.18s linear;
+}
+
+.snd-loader-label {
+  font-size: 16px;
+  font-weight: 500;
+  color: #ffffff !important;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  min-height: 1.3em;
 }
 
 .blank-loading-content {

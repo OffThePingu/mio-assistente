@@ -50,6 +50,26 @@ async function verificaSupportoPasskey() {
   passkeyContainer.style.display = 'none';
 }
 
+let _sndLoaderTimer = null;
+let _sndLoaderProgress = 0;
+
+function _aggiornaSndLoader(val) {
+  _sndLoaderProgress = Math.max(0, Math.min(100, val));
+  const f1 = document.getElementById('sndLoaderF1');
+  const f2 = document.getElementById('sndLoaderF2');
+  const lbl = document.getElementById('sndLoaderLabel');
+  const svg = document.getElementById('sndLoaderSvg');
+  if (!f1 || !f2 || !lbl) return;
+
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  f1.style.transform = 'scaleX(' + clamp(_sndLoaderProgress / 60) + ')';
+  f2.style.transform = 'scaleX(' + clamp((_sndLoaderProgress - 60) / 40) + ')';
+
+  const v = Math.round(_sndLoaderProgress);
+  if (svg) svg.setAttribute('aria-valuenow', v);
+  lbl.textContent = v < 100 ? 'Caricamento ' + v + '%' : 'Pronto';
+}
+
 function mostraBlankLoading() {
   const overlay = document.getElementById('appBlankLoadingOverlay');
   document.documentElement.classList.add('snd-app-loading-widgets');
@@ -57,20 +77,54 @@ function mostraBlankLoading() {
     overlay.classList.remove('fade-out');
     overlay.style.display = 'flex';
   }
+  if (_sndLoaderTimer) clearTimeout(_sndLoaderTimer);
+  _aggiornaSndLoader(0);
+
+  const f1 = document.getElementById('sndLoaderF1');
+  const f2 = document.getElementById('sndLoaderF2');
+  if (f1 && f2) {
+    f1.style.transition = f2.style.transition = 'none';
+    void f1.getBoundingClientRect();
+    f1.style.transition = f2.style.transition = '';
+  }
+
+  function tick() {
+    if (_sndLoaderProgress >= 92) return;
+    _aggiornaSndLoader(Math.min(92, _sndLoaderProgress + Math.random() * 8 + 3));
+    _sndLoaderTimer = setTimeout(tick, 90 + Math.random() * 110);
+  }
+  _sndLoaderTimer = setTimeout(tick, 50);
 }
 
-function nascondiBlankLoading() {
-  document.documentElement.classList.remove('snd-app-loading-widgets');
-  document.documentElement.classList.remove('snd-initial-loading');
-  const overlay = document.getElementById('appBlankLoadingOverlay');
-  if (overlay) {
-    overlay.classList.add('fade-out');
-    setTimeout(() => {
-      if (overlay.classList.contains('fade-out')) {
-        overlay.style.display = 'none';
-      }
-    }, 400);
+function nascondiBlankLoading(instant = false) {
+  if (_sndLoaderTimer) {
+    clearTimeout(_sndLoaderTimer);
+    _sndLoaderTimer = null;
   }
+  const overlay = document.getElementById('appBlankLoadingOverlay');
+  if (instant) {
+    document.documentElement.classList.remove('snd-app-loading-widgets');
+    document.documentElement.classList.remove('snd-initial-loading');
+    if (overlay) {
+      overlay.classList.add('fade-out');
+      overlay.style.display = 'none';
+    }
+    return;
+  }
+
+  _aggiornaSndLoader(100);
+  setTimeout(() => {
+    document.documentElement.classList.remove('snd-app-loading-widgets');
+    document.documentElement.classList.remove('snd-initial-loading');
+    if (overlay) {
+      overlay.classList.add('fade-out');
+      setTimeout(() => {
+        if (overlay.classList.contains('fade-out')) {
+          overlay.style.display = 'none';
+        }
+      }, 420);
+    }
+  }, 320);
 }
 
 function controllaStatoPin() {
@@ -618,23 +672,13 @@ function tornaAStep1() {
 }
 
 
-// Gestione Schermata di Caricamento Sicuro Google
+// Gestione Schermata di Caricamento Sicuro Fullscreen
 function mostraSchermataCaricamentoSicuro() {
-  const sLoading = document.getElementById('authStepLoading');
-  const s1 = document.getElementById('authStep1');
-  const s2 = document.getElementById('authStep2');
-  const sCode = document.getElementById('authStepCode');
-  const newsCard = document.getElementById('lockscreenNewsCard');
-
-  if (s1) s1.style.display = 'none';
-  if (s2) s2.style.display = 'none';
-  if (sCode) sCode.style.display = 'none';
-  if (newsCard) newsCard.style.display = 'none';
-  if (sLoading) sLoading.style.display = 'flex';
+  mostraBlankLoading();
 }
 
 function tornaALoginClassica() {
-  document.documentElement.classList.remove('snd-initial-loading');
+  nascondiBlankLoading(true);
   const sLoading = document.getElementById('authStepLoading');
   const newsCard = document.getElementById('lockscreenNewsCard');
   if (sLoading) sLoading.style.display = 'none';
@@ -692,7 +736,7 @@ async function inviaStep1Pin() {
     }
     
     if (data.success) {
-      document.documentElement.classList.remove('snd-initial-loading');
+      nascondiBlankLoading(true);
       memorizedPin = val;
       if (pinError) pinError.style.display = 'none';
 

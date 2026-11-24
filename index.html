@@ -35,7 +35,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=9990">
+  <link rel="stylesheet" href="style.css?v=9991">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -222,13 +222,23 @@
     <div class="lockscreen-right-desk"></div>
   </div>
 
-  <!-- Schermata Blank di Caricamento Completo Iniziale -->
+  <!-- Schermata Fullscreen Verde con Logo X a Caricamento Progressivo -->
   <div id="appBlankLoadingOverlay" class="app-blank-loading-screen" style="display:none;">
-    <div class="blank-loading-content">
-      <img src="newloading.svg" alt="Caricamento..." class="blank-loading-svg" onerror="this.onerror=null; this.src='loading1.gif';">
-      <div class="blank-loading-medium-text">Un po' di pazienza!</div>
-      <div class="blank-loading-small-text">Caricamento in corso</div>
-    </div>
+    <svg viewBox="0 0 576 576" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sndLoaderSvg">
+      <defs>
+        <clipPath id="sndLoaderC1"><rect x="-176.0" y="-31.5" width="352" height="63"/></clipPath>
+        <clipPath id="sndLoaderC2"><rect x="-115.5" y="-20.0" width="231" height="40"/></clipPath>
+      </defs>
+      <g transform="translate(288 288) rotate(45)">
+        <rect class="snd-loader-track" x="-176.0" y="-31.5" width="352" height="63"/>
+        <g clip-path="url(#sndLoaderC1)"><rect class="snd-loader-fill" id="sndLoaderF1" x="-176.0" y="-31.5" width="352" height="63"/></g>
+      </g>
+      <g transform="translate(288 288) rotate(-45)">
+        <rect class="snd-loader-track" x="-115.5" y="-20.0" width="231" height="40"/>
+        <g clip-path="url(#sndLoaderC2)"><rect class="snd-loader-fill" id="sndLoaderF2" x="-115.5" y="-20.0" width="231" height="40"/></g>
+      </g>
+    </svg>
+    <div class="snd-loader-label" id="sndLoaderLabel">Caricamento 0%</div>
   </div>
 
   <!-- Applicazione Principale (Nascosta prima del login) -->
@@ -1967,8 +1977,8 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=9990"></script>
-  <script src="app.js?v=9990"></script>
+  <script src="quiz_data.js?v=9991"></script>
+  <script src="app.js?v=9991"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
