@@ -2129,6 +2129,26 @@ def api_push_notizia_del_giorno():
         print("Errore api_push_notizia_del_giorno:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
 
+@app.route('/api/push/test', methods=['POST', 'GET'])
+def api_push_test():
+    try:
+        res = invia_web_push(
+            title='🔔 Test Notifiche Push • webApp Alberto Snidero',
+            body='Configurazione Web Push verificata con successo! Riceverai gli avvisi live.',
+            url='/',
+            icon='/console_logo.jpg',
+            target='all'
+        )
+        return jsonify({
+            'success': True,
+            'result': res,
+            'title': '🔔 Test Notifiche Push • webApp Alberto Snidero',
+            'message': 'Configurazione Web Push verificata con successo!'
+        })
+    except Exception as e:
+        print("Errore api_push_test:", e)
+        return jsonify({'success': False, 'error': str(e)}), 500
+
 @app.route('/api/notifications', methods=['GET'])
 def get_notifications():
     notifiche = leggi_notifiche_file()
