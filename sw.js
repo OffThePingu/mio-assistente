@@ -1,3 +1,4 @@
+// Service Worker webApp - Alberto Snidero (v9990)
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
@@ -12,20 +13,19 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // Sempre Network-first
+  // Sempre Network-first per garantire che i file aggiornati arrivino subito
   e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
 });
 
 // ========================================================
 // GESTIONE WEB PUSH NOTIFICATIONS (W3C BACKGROUND PUSH)
+// Compatibile al 100% con iOS Safari, Chrome Android, Firefox, macOS, Windows
 // ========================================================
 
 self.addEventListener('push', (event) => {
   let data = {
     title: 'webApp - Alberto Snidero',
-    body: 'Nuova notifica disponibile.',
-    icon: '/console_logo.jpg',
-    badge: '/console_logo.jpg',
+    body: 'Nuovo aggiornamento disponibile',
     url: '/'
   };
 
@@ -39,25 +39,31 @@ self.addEventListener('push', (event) => {
   }
 
   const title = data.title || 'webApp - Alberto Snidero';
-  const options = {
-    body: data.body || data.message || '',
-    icon: data.icon || '/console_logo.jpg',
-    badge: data.badge || '/console_logo.jpg',
-    image: data.image || undefined,
-    vibrate: [200, 100, 200, 100, 200],
+  const bodyText = data.body || data.message || 'Nuova notifica disponibile.';
+  const targetUrl = data.url || '/';
+
+  // Opzioni base ultra-sicure: NO vibrate, NO actions (fanno fallire WebKit su iOS Safari)
+  const safeOptions = {
+    body: bodyText,
+    icon: '/console_logo.jpg',
+    badge: '/console_logo.jpg',
     tag: 'snd-notif-' + (data.timestamp || Date.now()),
     renotify: true,
     data: {
-      url: data.url || '/',
+      url: targetUrl,
       timestamp: data.timestamp || Date.now()
-    },
-    actions: [
-      { action: 'open', title: 'Apri App' },
-      { action: 'dismiss', title: 'Chiudi' }
-    ]
+    }
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  const showPromise = self.registration.showNotification(title, safeOptions)
+    .catch((err) => {
+      // Fallback minimale in caso di restrizioni estreme del sistema operativo
+      return self.registration.showNotification(title, {
+        body: bodyText
+      });
+    });
+
+  event.waitUntil(showPromise);
 });
 
 self.addEventListener('notificationclick', (event) => {

@@ -9465,6 +9465,72 @@ button.preview-btn, button.dash-action-btn.secondary,
   }
 }
 
+/* ========================================================
+   STILI TABELLE RESPONSIVE E BADGE FEED SND BOT & AGENDA
+   ======================================================== */
+
+.chat-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 12px 0;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.chat-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  color: #0f172a;
+  text-align: left;
+  min-width: 280px;
+}
+
+.chat-table th {
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-bottom: 1.5px solid #cbd5e1;
+  white-space: nowrap;
+}
+
+.chat-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+  vertical-align: middle;
+}
+
+.chat-table tr:last-child td {
+  border-bottom: none;
+}
+
+.chat-table tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+/* Evita troncamento o a capo testo temporale nelle card Feed Agenda/Mercati */
+.feed-top-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.feed-time {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  font-size: 0.74rem !important;
+  color: #475569 !important;
+  font-weight: 600 !important;
+}
+
+
 
 
 

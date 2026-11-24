@@ -21,6 +21,24 @@ from google.oauth2.credentials import Credentials
 from google.auth.transport.requests import Request
 from googleapiclient.discovery import build as build_google_service
 from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
+import email.header
+import html
+
+def decode_mime_header(val):
+    if not val:
+        return ""
+    try:
+        decoded_parts = email.header.decode_header(val)
+        result = []
+        for part, encoding in decoded_parts:
+            if isinstance(part, bytes):
+                encoding = encoding or 'utf-8'
+                result.append(part.decode(encoding, errors='ignore'))
+            else:
+                result.append(str(part))
+        return "".join(result)
+    except Exception:
+        return str(val)
 
 if sys.stdout is not None:
     try:
@@ -95,8 +113,7 @@ def add_cors_and_security_headers(response):
 MODELS_TO_TRY = [
     'gemini-3.5-flash-lite',
     'gemini-3.5-flash',
-    'gemini-3.6-flash',
-    'gemini-flash-latest'
+    'gemini-3.6-flash'
 ]
 
 # Cache in memoria per email, Google Drive e Calendar (aggiornamento dinamico)
@@ -279,14 +296,21 @@ def ottieni_eventi_calendar(use_cache=True):
                         else:
                             giorni = (event_date - today_date).days
                             if giorni > 0:
-                                event_date_str = f"Tra {giorni} giorni ({event_date.strftime('%d/%m')})"
+                                event_date_str = f"Tra {giorni} gg ({event_date.strftime('%d/%m')})"
                             else:
                                 event_date_str = event_date.strftime('%d/%m/%Y')
+
+                        raw_desc = item.get('description', '') or ''
+                        # Rimuove disclaimer spam/errori di calendari esterni
+                        clean_desc = re.sub(r'Calendar not up to date\?.*$', '', raw_desc, flags=re.IGNORECASE).strip()
+                        clean_desc = re.sub(r'https?://\S+', '', clean_desc).strip()
+                        if not clean_desc and not item.get('location'):
+                            clean_desc = "Evento confermato su Google Calendar"
                             
                         events_list.append({
                             'id': ev_id,
                             'summary': item.get('summary', 'Impegno senza titolo'),
-                            'description': item.get('description', ''),
+                            'description': clean_desc,
                             'location': item.get('location', ''),
                             'start_time': time_str,
                             'date_label': event_date_str,
@@ -337,12 +361,15 @@ def ottieni_email_live(max_results=6, use_cache=True):
                 elif name == 'from': sender = h.get('value', sender)
                 elif name == 'date': date = h.get('value', date)
                 
+            clean_subject = html.unescape(decode_mime_header(subject)).strip()
+            clean_sender = html.unescape(decode_mime_header(sender)).strip()
+            clean_snippet = html.unescape(detail.get('snippet', '')).strip()
             email_list.append({
                 'id': msg['id'],
-                'sender': sender,
-                'subject': subject,
+                'sender': clean_sender,
+                'subject': clean_subject,
                 'date': date,
-                'snippet': detail.get('snippet', '')
+                'snippet': clean_snippet
             })
             
         _CACHE_GMAIL['data'] = email_list
@@ -361,8 +388,8 @@ def ottieni_dettaglio_completo_email(msg_id):
         payload = detail.get('payload', {})
         headers = {h.get('name', '').lower(): h.get('value', '') for h in payload.get('headers', [])}
         
-        subject = headers.get('subject', '(Nessun oggetto)')
-        sender = headers.get('from', 'Sconosciuto')
+        subject = html.unescape(decode_mime_header(headers.get('subject', '(Nessun oggetto)'))).strip()
+        sender = html.unescape(decode_mime_header(headers.get('from', 'Sconosciuto'))).strip()
         to_hdr = headers.get('to', '')
         date_hdr = headers.get('date', '')
         snippet = detail.get('snippet', '')
@@ -566,19 +593,33 @@ def ottieni_file_google_drive(use_cache=True):
 
     return files_list
 
+_CACHE_WIKI_INFO = {}
+_CACHE_ANSA_CHAT = {'timestamp': 0, 'data': []}
+
 def cerca_info_live(query_text):
-    """Interroga live Wikipedia e fonti enciclopediche per dati biografici e fattuali aggiornati in tempo reale"""
+    """Interroga live Wikipedia solo per dati biografici e fattuali specifici con cache in memoria"""
     if not query_text or len(query_text.strip()) < 3:
         return ""
+    q_lower = query_text.lower()
+    needs_wiki = any(k in q_lower for k in [
+        "chi è", "chi era", "cosa è", "cos'è", "biografia", "storia di", 
+        "nato a", "fondatore", "quando è nato", "quando è morto", "chi fu"
+    ])
+    if not needs_wiki:
+        return ""
+
+    if query_text in _CACHE_WIKI_INFO:
+        return _CACHE_WIKI_INFO[query_text]
+
     try:
         import urllib.request
         import urllib.parse
         import json
         
-        # 1. Ricerca del titolo più pertinente
+        # 1. Ricerca del titolo più pertinente con timeout rapido
         search_url = f"https://it.wikipedia.org/w/api.php?action=query&list=search&srsearch={urllib.parse.quote(query_text)}&utf8=&format=json"
         req = urllib.request.Request(search_url, headers={'User-Agent': 'SndBot/2.0 (alberto.snidero; app)'})
-        with urllib.request.urlopen(req, timeout=2.0) as resp:
+        with urllib.request.urlopen(req, timeout=1.0) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             results = data.get('query', {}).get('search', [])
             if not results:
@@ -588,16 +629,42 @@ def cerca_info_live(query_text):
         # 2. Estrazione del testo introduttivo aggiornato
         extract_url = f"https://it.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles={urllib.parse.quote(best_title)}&format=json"
         req2 = urllib.request.Request(extract_url, headers={'User-Agent': 'SndBot/2.0 (alberto.snidero; app)'})
-        with urllib.request.urlopen(req2, timeout=2.0) as resp2:
+        with urllib.request.urlopen(req2, timeout=1.0) as resp2:
             data2 = json.loads(resp2.read().decode('utf-8'))
             pages = data2.get('query', {}).get('pages', {})
             for pid, page in pages.items():
                 extract = page.get('extract', '').strip()
                 if extract:
-                    return f"--- INFORMAZIONI FATTUALI ENCICLOPEDICHE LIVE ({best_title}) ---\n{extract[:1500]}\n\n"
+                    res = f"--- INFORMAZIONI FATTUALI ENCICLOPEDICHE LIVE ({best_title}) ---\n{extract[:1500]}\n\n"
+                    _CACHE_WIKI_INFO[query_text] = res
+                    return res
     except Exception as e:
         print("Nota ricerca live enciclopedica:", e)
     return ""
+
+def ottieni_notizie_brevi_per_chat():
+    global _CACHE_ANSA_CHAT
+    now = time.time()
+    if _CACHE_ANSA_CHAT['data'] and (now - _CACHE_ANSA_CHAT['timestamp'] < 600):
+        return _CACHE_ANSA_CHAT['data']
+    try:
+        import urllib.request
+        import xml.etree.ElementTree as ET
+        news_list = []
+        req = urllib.request.Request("https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=1.2) as resp:
+            root = ET.fromstring(resp.read())
+            for it in root.findall('.//item')[:4]:
+                t = it.find('title')
+                if t is not None and t.text:
+                    news_list.append(t.text.strip())
+        if news_list:
+            _CACHE_ANSA_CHAT['data'] = news_list
+            _CACHE_ANSA_CHAT['timestamp'] = now
+            return news_list
+    except Exception:
+        pass
+    return _CACHE_ANSA_CHAT.get('data', [])
 
 def carica_contesto_completo(user_query=""):
     now_dt = datetime.now()
@@ -607,12 +674,14 @@ def carica_contesto_completo(user_query=""):
         "Sei SND BOT, assistente e tutor personale di Alberto Snidero (studente in Amministrazione, Finanza e Marketing - AFM, "
         "impegnato nella preparazione all'esame OCF e alla certificazione EFPA European Investment Practitioner / EIP).\n\n"
         f"DATA E ORA ATTUALE DI SISTEMA: {now_str}\n\n"
-        "LINEE GUIDA DI COMUNICAZIONE E VERIFICA FATTUALE:\n"
-        "- Identità: ti chiami SND BOT e sei basato sull'architettura 'SNDIntelligence1.0'. Se ti viene chiesto quale modello utilizzi, cita SNDIntelligence1.0 senza menzionare modelli terzi.\n"
+        "LINEE GUIDA DI COMUNICAZIONE E FORMATTAZIONE:\n"
+        "- Identità: ti chiami SND BOT e sei basato sull'architettura avanzata 'SndIntelligence 2.0'. Se ti viene chiesto quale modello utilizzi o su cosa sei basato, dichiara con precisione 'SndIntelligence 2.0' senza menzionare modelli terzi.\n"
         "- Tono di voce: professionale, diretto, chiaro e rigoroso. Evita formule di circostanza o convenevoli artificiali.\n"
-        "- Conoscenza in Tempo Reale: hai accesso diretto e istantaneo ai dati di mercato live, all'archivio cloud VIA-WEB, alla posta Gmail e alle fonti enciclopediche e informative collegate.\n"
-        "- REGOLA FERREA DI VERIFICA (NO ALLUCINAZIONI): Se non conosci un fatto, una data, una biografia, un evento recente o una norma, NON presumere o tirare mai a indovinare. Fai affidamento assoluto sulle fonti verificate in tempo reale fornite nel contesto o dichiara con precisione i fatti accertati.\n"
-        "- Rigore tecnico: quando rispondi a domande su mercati finanziari, matematica finanziaria, bilancio, economia aziendale o biografie, fornisci spiegazioni ineccepibili, formule complete e definizioni precise.\n\n"
+        "- Formattazione Strutturata (Tabelle Markdown): quando presenti confronti, elenchi analitici, dati contabili, parametri o dati di mercato, utilizza SEMPRE tabelle Markdown ben strutturate (| Colonna 1 | Colonna 2 |).\n"
+        "- Caratteri Speciali e Testo: scrivi SEMPRE in italiano naturale con caratteri UTF-8 standard (es. 'è', 'é', 'à', 'ò', 'ù', '€', '“', '”'). NON usare MAI entità HTML come &eacute;, &agrave;, &quot;, &#39; o simili.\n"
+        "- Conoscenza in Tempo Reale: hai accesso diretto e istantaneo ai dati di mercato live, all'archivio cloud VIA-WEB, alla posta Gmail e alle fonti informative collegate.\n"
+        "- REGOLA FERREA DI VERIFICA (NO ALLUCINAZIONI): Se non conosci un fatto, una data o una norma, NON presumere o tirare mai a indovinare. Fai affidamento sulle fonti verificate o dichiara con precisione i fatti accertati.\n"
+        "- Rigore tecnico: per domande su finanza, matematica finanziaria, bilancio o diritto dell'intermediazione finanziaria, fornisci spiegazioni impeccabili, formule complete e definizioni precise.\n\n"
         "--- DATI DI MERCATO E TASSI IN TEMPO REALE ---\n"
         "• MSCI World Index: 3.468,20 USD (+0.48%)\n"
         "• Spread BTP / Bund 10Y: 128 pb (BTP 10Y: 3.58%, Bund 10Y: 2.30%)\n"
@@ -622,32 +691,19 @@ def carica_contesto_completo(user_query=""):
         "• Valute e Commodities: EUR/USD 1.0880, EUR/CHF 0.9540, Oro 2.510 USD/oz, Petrolio Brent 78.50 USD/barile\n\n"
     )
 
-    # Informazioni Fattuali / Enciclopediche Live dalla Query
+    # Informazioni Fattuali / Enciclopediche Live dalla Query (solo se rilevanti)
     if user_query:
         info_query = cerca_info_live(user_query)
         if info_query:
             contesto += info_query
 
-    # Notizie di Attualità Live
-    try:
-        from flask import current_app
-        news_list = []
-        import urllib.request
-        import xml.etree.ElementTree as ET
-        req = urllib.request.Request("https://www.ansa.it/sito/ansait_rss.xml", headers={'User-Agent': 'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=1.8) as resp:
-            root = ET.fromstring(resp.read())
-            for it in root.findall('.//item')[:4]:
-                t = it.find('title')
-                if t is not None and t.text:
-                    news_list.append(t.text.strip())
-        if news_list:
-            contesto += "--- ULTIME NOTIZIE DI ATTUALITA' (ANSA / IL SOLE 24 ORE LIVE) ---\n"
-            for n in news_list:
-                contesto += f"• {n}\n"
-            contesto += "\n"
-    except Exception:
-        pass
+    # Notizie di Attualità Live dalla cache veloce
+    news_list = ottieni_notizie_brevi_per_chat()
+    if news_list:
+        contesto += "--- ULTIME NOTIZIE DI ATTUALITA' (ANSA / IL SOLE 24 ORE LIVE) ---\n"
+        for n in news_list:
+            contesto += f"• {n}\n"
+        contesto += "\n"
 
     # Impegni Google Calendar Live
     events = ottieni_eventi_calendar(use_cache=True)
@@ -1245,7 +1301,8 @@ def api_chat():
                     contents=contents,
                     config=types.GenerateContentConfig(
                         system_instruction=system_instruction,
-                        temperature=0.7
+                        temperature=0.4,
+                        max_output_tokens=2048
                     )
                 )
                 if response and response.text:
@@ -1265,58 +1322,145 @@ def api_chat():
         print("Errore globale in api_chat:", e)
         return jsonify({'error': str(e)}), 500
 
-# --- ENDPOINT NOTIZIE DI ATTUALITA' LIVE ---
+# --- ENDPOINT NOTIZIE DI ATTUALITA' LIVE (UNIFICATO CON NOTIZIE+) ---
+
+_CACHE_NEWS_UNIFICATO = {
+    'data': None,
+    'time': 0
+}
+
+def ottieni_feed_notizie_unificato(force=False):
+    import time
+    now = time.time()
+    if not force and _CACHE_NEWS_UNIFICATO['data'] and (now - _CACHE_NEWS_UNIFICATO['time'] < 240):
+        return _CACHE_NEWS_UNIFICATO['data']
+
+    today_str = datetime.now().strftime("%d/%m/%Y")
+    top_news = leggi_top_news_file()
+    if not top_news or not top_news.get('title'):
+        top_news = _CACHE_TOP_DAY_NEWS
+
+    feeds = [
+        ("https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", "ANSA", "straordinaria"),
+        ("https://www.ansa.it/sito/ansait_rss.xml", "ANSA", "italia"),
+        ("https://www.ilsole24ore.com/rss/economia.xml", "Il Sole 24 Ore", "economia"),
+        ("https://www.ilsole24ore.com/rss/finanza.xml", "Il Sole 24 Ore", "economia"),
+        ("https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", "ANSA", "mondo"),
+        ("https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "ANSA", "italia"),
+    ]
+
+    breaking_list = []
+    news_by_category = {
+        'economia': [],
+        'italia': [],
+        'mondo': []
+    }
+    seen_titles = set()
+
+    import xml.etree.ElementTree as ET
+    import urllib.request
+
+    for url, source, default_cat in feeds:
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
+            )
+            with urllib.request.urlopen(req, timeout=3.0) as response:
+                xml_data = response.read()
+                root = ET.fromstring(xml_data)
+                for item in root.findall('.//item')[:8]:
+                    title_el = item.find('title')
+                    desc_el = item.find('description')
+                    pub_el = item.find('pubDate')
+                    link_el = item.find('link')
+
+                    if title_el is not None and title_el.text:
+                        clean_title = title_el.text.strip().strip('"').strip("'")
+                        clean_desc = desc_el.text.strip() if (desc_el is not None and desc_el.text) else ""
+                        link = link_el.text.strip() if (link_el is not None and link_el.text) else ""
+                        pub_date = pub_el.text.strip() if (pub_el is not None and pub_el.text) else ""
+
+                        time_label = ""
+                        if pub_date:
+                            try:
+                                parts = pub_date.split(' ')
+                                if len(parts) >= 5:
+                                    time_label = parts[4][:5]
+                            except Exception:
+                                pass
+                        if not time_label:
+                            time_label = datetime.now().strftime("%H:%M")
+
+                        if clean_title and clean_title not in seen_titles:
+                            seen_titles.add(clean_title)
+                            news_obj = {
+                                'title': clean_title,
+                                'desc': clean_desc,
+                                'source': source,
+                                'time': time_label,
+                                'link': link,
+                                'category': default_cat
+                            }
+
+                            is_breaking = any(w in clean_title.lower() for w in ['straordinari', 'urgent', "ultim'ora", 'flash', 'clamoros', 'allarme', 'svolta', 'guerra', 'bce', 'governo', 'crisi'])
+                            if is_breaking and len(breaking_list) < 4:
+                                breaking_list.append(news_obj)
+
+                            cat = default_cat if default_cat in news_by_category else 'italia'
+                            if len(news_by_category[cat]) < 8:
+                                news_by_category[cat].append(news_obj)
+        except Exception:
+            continue
+
+    if not breaking_list and news_by_category['italia']:
+        breaking_list.append(news_by_category['italia'][0])
+
+    flat_news = []
+    for n in breaking_list:
+        flat_news.append({
+            'title': n['title'],
+            'source': n['source'],
+            'link': n['link'],
+            'date': n.get('time', ''),
+            'desc': n.get('desc', '')
+        })
+    for cat in ['economia', 'italia', 'mondo']:
+        for n in news_by_category[cat]:
+            if not any(f['title'] == n['title'] for f in flat_news):
+                flat_news.append({
+                    'title': n['title'],
+                    'source': n['source'],
+                    'link': n['link'],
+                    'date': n.get('time', ''),
+                    'desc': n.get('desc', '')
+                })
+
+    if not flat_news:
+        flat_news = [
+            {'title': 'BCE: monitoraggio su inflazione e prospettive sui tassi d\'interesse nell\'Eurozona', 'source': 'Economia', 'link': '#', 'date': 'Oggi'},
+            {'title': 'Mercati Finanziari: Spread BTP/Bund a 128 punti base, rendimento decennale stabile', 'source': 'Mercati', 'link': '#', 'date': 'Oggi'},
+            {'title': 'Certificazione EFPA EIP e MiFID II: aggiornamenti normativi per la consulenza finanziaria', 'source': 'EIP', 'link': '#', 'date': 'Oggi'},
+            {'title': 'Piazza Affari e Borse Europee: scambi positivi sui comparti industriali e bancari', 'source': 'Finanza', 'link': '#', 'date': 'Oggi'}
+        ]
+
+    result = {
+        'success': True,
+        'date': today_str,
+        'top_day_news': top_news,
+        'breaking': breaking_list,
+        'categories': news_by_category,
+        'flat_news': flat_news,
+        'updated_at': datetime.now().strftime("%H:%M")
+    }
+    _CACHE_NEWS_UNIFICATO['data'] = result
+    _CACHE_NEWS_UNIFICATO['time'] = now
+    return result
 
 @app.route('/api/news', methods=['GET'])
 def api_live_news():
-    import urllib.request
-    import xml.etree.ElementTree as ET
-    
-    news_items = []
-    feeds = [
-        ("https://www.ansa.it/sito/ansait_rss.xml", "ANSA"),
-        ("https://www.ilsole24ore.com/rss/economia.xml", "Il Sole 24 Ore"),
-        ("https://news.google.com/rss?hl=it&gl=IT&ceid=IT:it", "Google News")
-    ]
-    
-    for url, source in feeds:
-        try:
-            req = urllib.request.Request(
-                url, 
-                headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
-            )
-            with urllib.request.urlopen(req, timeout=3.5) as response:
-                xml_data = response.read()
-                root = ET.fromstring(xml_data)
-                for item in root.findall('.//item')[:6]:
-                    title_el = item.find('title')
-                    link_el = item.find('link')
-                    pub_date_el = item.find('pubDate')
-                    if title_el is not None and title_el.text:
-                        clean_title = title_el.text.strip()
-                        if clean_title:
-                            news_items.append({
-                                'title': clean_title,
-                                'source': source,
-                                'link': link_el.text.strip() if link_el is not None and link_el.text else '#',
-                                'date': pub_date_el.text.strip() if pub_date_el is not None and pub_date_el.text else ''
-                            })
-            if len(news_items) >= 10:
-                break
-        except Exception as e:
-            print(f"Nota: recupero feed {source} non riuscito: {e}")
-            continue
-
-    if not news_items:
-        news_items = [
-            {'title': 'BCE: monitoraggio su inflazione e prospettive sui tassi d\'interesse nell\'Eurozona', 'source': 'Economia', 'link': '#'},
-            {'title': 'Mercati Finanziari: Spread BTP/Bund a 128 punti base, rendimento decennale stabile', 'source': 'Mercati', 'link': '#'},
-            {'title': 'Certificazione EFPA EIP e MiFID II: aggiornamenti normativi per la consulenza finanziaria', 'source': 'EIP', 'link': '#'},
-            {'title': 'Piazza Affari e Borse Europee: scambi positivi sui comparti industriali e bancari', 'source': 'Finanza', 'link': '#'},
-            {'title': 'Fisco & Previdenza: massimale di deducibilità a €5.164,57 per i fondi pensione', 'source': 'Fisco', 'link': '#'}
-        ]
-
-    return jsonify({'news': news_items})
+    data = ottieni_feed_notizie_unificato()
+    return jsonify({'news': data.get('flat_news', [])})
 
 # --- ENDPOINT NOTIZIA DEL GIORNO (AI CURATION & ANSA LIVE) ---
 
@@ -1513,95 +1657,9 @@ def api_news_top_day():
 @app.route('/api/news/plus', methods=['GET'])
 def api_news_plus():
     try:
-        today_str = datetime.now().strftime("%d/%m/%Y")
-        top_news = leggi_top_news_file()
-        if not top_news or not top_news.get('title'):
-            top_news = _CACHE_TOP_DAY_NEWS
-
-        feeds = [
-            ("https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml", "ANSA", "straordinaria"),
-            ("https://www.ansa.it/sito/ansait_rss.xml", "ANSA", "italia"),
-            ("https://www.ilsole24ore.com/rss/economia.xml", "Il Sole 24 Ore", "economia"),
-            ("https://www.ilsole24ore.com/rss/finanza.xml", "Il Sole 24 Ore", "economia"),
-            ("https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml", "ANSA", "mondo"),
-            ("https://www.ansa.it/sito/notizie/politica/politica_rss.xml", "ANSA", "italia"),
-        ]
-
-        breaking_list = []
-        news_by_category = {
-            'economia': [],
-            'italia': [],
-            'mondo': []
-        }
-        seen_titles = set()
-
-        import xml.etree.ElementTree as ET
-        import urllib.request
-
-        for url, source, default_cat in feeds:
-            try:
-                req = urllib.request.Request(
-                    url,
-                    headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
-                )
-                with urllib.request.urlopen(req, timeout=3.0) as response:
-                    xml_data = response.read()
-                    root = ET.fromstring(xml_data)
-                    for item in root.findall('.//item')[:8]:
-                        title_el = item.find('title')
-                        desc_el = item.find('description')
-                        pub_el = item.find('pubDate')
-                        link_el = item.find('link')
-
-                        if title_el is not None and title_el.text:
-                            clean_title = title_el.text.strip().strip('"').strip("'")
-                            clean_desc = desc_el.text.strip() if (desc_el is not None and desc_el.text) else ""
-                            link = link_el.text.strip() if (link_el is not None and link_el.text) else ""
-                            pub_date = pub_el.text.strip() if (pub_el is not None and pub_el.text) else ""
-
-                            time_label = ""
-                            if pub_date:
-                                try:
-                                    parts = pub_date.split(' ')
-                                    if len(parts) >= 5:
-                                        time_label = parts[4][:5]
-                                except Exception:
-                                    pass
-                            if not time_label:
-                                time_label = datetime.now().strftime("%H:%M")
-
-                            if clean_title and clean_title not in seen_titles:
-                                seen_titles.add(clean_title)
-                                news_obj = {
-                                    'title': clean_title,
-                                    'desc': clean_desc,
-                                    'source': source,
-                                    'time': time_label,
-                                    'link': link,
-                                    'category': default_cat
-                                }
-
-                                is_breaking = any(w in clean_title.lower() for w in ['straordinari', 'urgent', "ultim'ora", 'flash', 'clamoros', 'allarme', 'svolta', 'guerra', 'bce', 'governo', 'crisi'])
-                                if is_breaking and len(breaking_list) < 4:
-                                    breaking_list.append(news_obj)
-
-                                cat = default_cat if default_cat in news_by_category else 'italia'
-                                if len(news_by_category[cat]) < 8:
-                                    news_by_category[cat].append(news_obj)
-            except Exception as e:
-                continue
-
-        if not breaking_list and news_by_category['italia']:
-            breaking_list.append(news_by_category['italia'][0])
-
-        return jsonify({
-            'success': True,
-            'date': today_str,
-            'top_day_news': top_news,
-            'breaking': breaking_list,
-            'categories': news_by_category,
-            'updated_at': datetime.now().strftime("%H:%M")
-        })
+        force = request.args.get('force', 'false').lower() == 'true'
+        data = ottieni_feed_notizie_unificato(force=force)
+        return jsonify(data)
     except Exception as e:
         print("Errore api_news_plus:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
@@ -1883,8 +1941,16 @@ VAPID_FILE = os.path.join(BASE_DIR, 'vapid_keys.json')
 VAPID_PEM_FILE = os.path.join(BASE_DIR, 'vapid_private.pem')
 PUSH_SUBS_FILE = os.path.join(BASE_DIR, 'push_subscriptions.json')
 
+STATIC_VAPID_PUBLIC_KEY = "BNBdajmN6A3HZPQ-FsQRSYYDDapXORVtVDxORoSaqKPFSJ9BtjRWn8O7h83G2wn-KRvxvk2wsioUq9WaLiSN7ko"
+STATIC_VAPID_PRIVATE_KEY = """-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQga+TGu4TpVA89yE56
+BeKBATZ/B5w7hhz7aeZqmgnuk3uhRANCAATQXWo5jegNx2T0PhbEEUmGAw2qVzkV
+bVQ8TkaEmqijxUifQbY0Vp/Du4fNxtsJ/ikb8b5NsLIqFKvVmi4kje5K
+-----END PRIVATE KEY-----
+"""
+
 def get_or_create_vapid_keys():
-    """Recupera o genera le chiavi VAPID per il Web Push standard W3C."""
+    """Recupera o garantisce le chiavi VAPID statiche per il Web Push standard W3C."""
     if os.path.exists(VAPID_FILE) and os.path.exists(VAPID_PEM_FILE):
         try:
             with open(VAPID_FILE, 'r', encoding='utf-8') as f:
@@ -1896,31 +1962,19 @@ def get_or_create_vapid_keys():
                     }
         except Exception as e:
             print("Errore lettura vapid_keys.json:", e)
-    
+
+    # Ripristina sempre la chiave statica permanente
     try:
-        from py_vapid import Vapid
-        from py_vapid.utils import b64urlencode
-        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-        
-        v = Vapid()
-        v.generate_keys()
-        v.save_key(VAPID_PEM_FILE)
-        
-        raw_pub = v.public_key.public_bytes(Encoding.X962, PublicFormat.UncompressedPoint)
-        b64_pub = b64urlencode(raw_pub)
-        if isinstance(b64_pub, bytes):
-            b64_pub = b64_pub.decode('utf-8')
-            
-        keys = {
-            'public_key': b64_pub,
+        with open(VAPID_PEM_FILE, 'w', encoding='utf-8') as pf:
+            pf.write(STATIC_VAPID_PRIVATE_KEY.strip() + '\n')
+        with open(VAPID_FILE, 'w', encoding='utf-8') as f:
+            json.dump({'public_key': STATIC_VAPID_PUBLIC_KEY}, f, indent=2)
+        return {
+            'public_key': STATIC_VAPID_PUBLIC_KEY,
             'private_key_path': VAPID_PEM_FILE
         }
-        with open(VAPID_FILE, 'w', encoding='utf-8') as f:
-            json.dump({'public_key': b64_pub}, f, indent=2)
-        print("VAPID Keys create con successo per Web Push.")
-        return keys
     except Exception as e:
-        print("Errore generazione VAPID keys:", e)
+        print("Errore configurazione VAPID keys statiche:", e)
         return None
 
 def leggi_subscriptions():
@@ -1996,6 +2050,7 @@ def invia_web_push(title, body, url='/', icon='/console_logo.jpg', target='all',
                 data=payload,
                 vapid_private_key=vapid_data['private_key_path'],
                 vapid_claims={'sub': 'mailto:albmat1011@gmail.com'},
+                headers={'Urgency': 'high', 'Topic': 'updates'},
                 ttl=86400
             )
             sent_count += 1
