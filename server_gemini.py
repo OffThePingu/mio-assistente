@@ -23,6 +23,7 @@ from googleapiclient.discovery import build as build_google_service
 from googleapiclient.http import MediaIoBaseDownload, MediaFileUpload
 import email.header
 import html
+import re
 
 def decode_mime_header(val):
     if not val:
