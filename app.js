@@ -204,10 +204,11 @@ function controllaStatoPin() {
   const lockScreen = document.getElementById('pinLockScreen');
   const mainApp = document.getElementById('mainApp');
   
-  nascondiBlankLoading();
+  mostraBlankLoading();
   tornaAStep1();
   if (lockScreen) lockScreen.style.display = 'flex';
   if (mainApp) mainApp.style.display = 'none';
+  setTimeout(() => nascondiBlankLoading(), 850);
 }
 
 let currentGuestCode = "";

@@ -4,14 +4,12 @@
     <script>
       (function() {
         try {
+          document.documentElement.classList.add('snd-app-loading-widgets');
           var s = window.location.search || window.location.hash;
           var hasAuthParam = s && (s.indexOf('pin=') !== -1 || s.indexOf('code=') !== -1 || s.indexOf('passkey=') !== -1);
           var hasAdminSession = localStorage.getItem('snd_session_active') === 'admin';
           if (hasAuthParam || hasAdminSession) {
             document.documentElement.classList.add('snd-initial-loading');
-            if (hasAdminSession) {
-              document.documentElement.classList.add('snd-app-loading-widgets');
-            }
           }
         } catch(e) {}
       })();
@@ -35,7 +33,7 @@
     }
   </script>
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.css?v=9991">
+  <link rel="stylesheet" href="style.css?v=9992">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
@@ -170,7 +168,7 @@
         <!-- Step Loading: Collegamento Sicuro in Corso (Stile Google) -->
         <div id="authStepLoading" class="auth-step-container auth-loading-container" style="display:none;">
           <div class="google-spinner-wrap">
-            <img src="newloading.svg" alt="Caricamento..." class="auth-custom-loading-img" id="authLoadingImg" onerror="this.onerror=null; this.src='loading1.gif';">
+            <img src="loading1.gif?v=9992" alt="Caricamento..." class="auth-custom-loading-img" id="authLoadingImg">
           </div>
           
           <div class="auth-loading-text-box">
@@ -1977,8 +1975,8 @@
     </div>
   </div>
 
-  <script src="quiz_data.js?v=9991"></script>
-  <script src="app.js?v=9991"></script>
+  <script src="quiz_data.js?v=9992"></script>
+  <script src="app.js?v=9992"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
