@@ -395,10 +395,6 @@ def ottieni_dettaglio_completo_email(msg_id):
         date_hdr = headers.get('date', '')
         snippet = detail.get('snippet', '')
 
-        import base64
-        import html
-        import re
-
         def walk_parts(part):
             h_acc = ""
             p_acc = ""
