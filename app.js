@@ -419,7 +419,7 @@ async function caricaFileGuestCode(arg1, arg2) {
 
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (isManual || !container.children.length || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione documenti in corso...</span></div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione documenti in corso...</span></div>';
   }
 
   try {
@@ -463,7 +463,7 @@ async function caricaFileGuestCode(arg1, arg2) {
     `).join('');
   } catch (err) {
     if (!container.querySelector('.viaweb-item')) {
-      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento file: ${err.message}</span></div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>⚠️ Errore caricamento file: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -815,6 +815,9 @@ async function inviaStep2Totp() {
     }
     
     if (data.success) {
+      if (data.admin_token) {
+        try { localStorage.setItem('snd_admin_token', data.admin_token); } catch (e) {}
+      }
       try {
         localStorage.setItem('assistente_device_2fa_trusted', 'true');
       } catch (e) {}
@@ -1248,7 +1251,7 @@ async function caricaEmail(force = false) {
   
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (force || !container.children.length || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione messaggi di posta...</span></div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Sincronizzazione messaggi di posta...</span></div>';
   }
   
   try {
@@ -1257,7 +1260,7 @@ async function caricaEmail(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.master-email-item')) {
-        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
       }
       return;
     }
@@ -1285,7 +1288,7 @@ async function caricaEmail(force = false) {
     `).join('');
   } catch (err) {
     if (!container.querySelector('.master-email-item')) {
-      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura dei messaggi: ${err.message}</span></div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura dei messaggi: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -1314,7 +1317,7 @@ async function apriDettaglioEmail(msgId, el) {
   if (chartBox) chartBox.style.display = 'none';
 
   if (bodyEl) {
-    bodyEl.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Recupero email in corso...</span></div>';
+    bodyEl.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Recupero email in corso...</span></div>';
   }
 
   try {
@@ -1462,7 +1465,7 @@ async function caricaFileViaWeb(force = false) {
   
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (force || !container.children.length || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Lettura archivio documenti in corso...</span></div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Lettura archivio documenti in corso...</span></div>';
   }
   
   try {
@@ -1471,7 +1474,7 @@ async function caricaFileViaWeb(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.viaweb-item')) {
-        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
       }
       return;
     }
@@ -1521,7 +1524,7 @@ async function caricaFileViaWeb(force = false) {
     `).join('');
   } catch (err) {
     if (!container.querySelector('.viaweb-item')) {
-      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura dei file: ${err.message}</span></div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura dei file: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -1577,7 +1580,7 @@ async function apriAnteprimaFile(fileUrl, filename, mimeType, viewUrl) {
 
   body.innerHTML = `
     <div class="loading-spinner">
-      <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+      <img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif">
       <span>Caricamento anteprima di <strong>${filename}</strong> in corso...</span>
     </div>
   `;
@@ -1761,7 +1764,7 @@ async function caricaCalendario(force = false) {
 
   if (refreshBtn) refreshBtn.classList.add('rotating');
   if (force || !container.children.length || container.querySelector('.loading-spinner')) {
-    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Recupero impegni da Google Calendar...</span></div>';
+    container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Recupero impegni da Google Calendar...</span></div>';
   }
 
   try {
@@ -1770,7 +1773,7 @@ async function caricaCalendario(force = false) {
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
       if (!container.querySelector('.calendar-card')) {
-        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
+        container.innerHTML = '<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Server temporaneamente occupato. Riprova tra poco.</span></div>';
       }
       return;
     }
@@ -1815,7 +1818,7 @@ async function caricaCalendario(force = false) {
     }).join('');
   } catch (err) {
     if (!container.querySelector('.calendar-card')) {
-      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura del calendario: ${err.message}</span></div>`;
+      container.innerHTML = `<div class="loading-spinner"><img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif"><span>Impossibile completare la lettura del calendario: ${err.message}</span></div>`;
     }
   } finally {
     if (refreshBtn) refreshBtn.classList.remove('rotating');
@@ -3211,7 +3214,7 @@ async function caricaDatiDashboardFeed() {
   if (!dashboardFeedItems.length && container) {
     container.innerHTML = `
       <div class="loading-spinner">
-        <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+        <img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif">
         <span>Sincronizzazione feed personalizzato in corso...</span>
       </div>
     `;
@@ -3537,7 +3540,7 @@ async function caricaHomeChart(symbol, timeframe) {
 
   if (titleEl) titleEl.textContent = `${currentHomeStockSymbol} Live Chart`;
   if (svgContainer) {
-    svgContainer.innerHTML = '<div style="display:flex; justify-content:center; align-items:center; height:120px; color:#94a3b8;"><img src="loading1.gif" alt="Caricamento" style="width:24px; height:24px; margin-right:8px;"><span>Recupero quotazione live...</span></div>';
+    svgContainer.innerHTML = '<div style="display:flex; justify-content:center; align-items:center; height:120px; color:#94a3b8;"><img src="loading1.gif?v=9993" alt="Caricamento" style="width:24px; height:24px; margin-right:8px;"><span>Recupero quotazione live...</span></div>';
   }
 
   try {
@@ -3752,7 +3755,7 @@ async function caricaDatiGraficoAzione(symbol, timeframe) {
   if (container) {
     container.innerHTML = `
       <div style="display:flex; flex-direction:column; align-items:center; gap:10px; color:#94a3b8;">
-        <img src="loading1.gif" alt="Caricamento" style="width:36px; height:36px;">
+        <img src="loading1.gif?v=9993" alt="Caricamento" style="width:36px; height:36px;">
         <span>Recupero quotazioni live in corso per ${symbol.toUpperCase()}...</span>
       </div>
     `;
@@ -4469,9 +4472,13 @@ async function testNotificaPushDaInfo() {
   try {
     // 2. Chiamata al server backend per testare la trasmissione reale Web Push VAPID
     try {
+      const adminTok = localStorage.getItem('snd_admin_token') || '';
       await fetch('/api/push/test', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Admin-Token': adminTok
+        }
       });
     } catch (apiErr) {
       console.warn("Backend push test error:", apiErr);
@@ -4670,7 +4677,7 @@ async function caricaNotiziePlus(force = false) {
 
   const loadingHtml = `
     <div class="loading-spinner">
-      <img src="loading1.gif" alt="Caricamento" class="spinner-gif">
+      <img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif">
       <span>Scansione feed ANSA & Il Sole 24 Ore in corso...</span>
     </div>
   `;
@@ -4825,7 +4832,7 @@ async function toggleNotiziaCard(cardEl, idx) {
       if (fullBody.dataset.loaded !== 'true') {
         fullBody.innerHTML = `
           <div class="loading-spinner" style="padding:10px 0; justify-content:flex-start;">
-            <img src="loading1.gif" alt="Caricamento" class="spinner-gif" style="width:18px; height:18px;">
+            <img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif" style="width:18px; height:18px;">
             <span style="font-size:0.82rem; color:#93c5fd;">Caricamento articolo completo in corso...</span>
           </div>
         `;
@@ -4874,7 +4881,7 @@ async function toggleTopNotiziaCard(cardEl) {
       if (fullBody.dataset.loaded !== 'true') {
         fullBody.innerHTML = `
           <div class="loading-spinner" style="padding:10px 0; justify-content:flex-start;">
-            <img src="loading1.gif" alt="Caricamento" class="spinner-gif" style="width:18px; height:18px;">
+            <img src="loading1.gif?v=9993" alt="Caricamento" class="spinner-gif" style="width:18px; height:18px;">
             <span style="font-size:0.82rem; color:#f59e0b;">Caricamento approfondimento completo in corso...</span>
           </div>
         `;

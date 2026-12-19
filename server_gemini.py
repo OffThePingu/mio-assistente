@@ -98,6 +98,20 @@ def salva_registro_upload(data):
 AUTH_PIN = os.environ.get('AUTH_PIN', '7207').strip()
 TOTP_SECRET = os.environ.get('TOTP_SECRET', 'YREQL6LKVDTJ5QCBACSS6CEC7WGGNTEU').strip()
 CONSOLE_PIN = os.environ.get('CONSOLE_PIN', '34971').strip()
+CONSOLE_API_TOKEN = hashlib.sha256(f"console:{CONSOLE_PIN}:{TOTP_SECRET}".encode()).hexdigest()
+ADMIN_PUSH_TOKEN = hashlib.sha256(f"admin:{AUTH_PIN}:{TOTP_SECRET}".encode()).hexdigest()
+
+def verifica_console_o_admin_token(allow_admin=False):
+    tok = (request.headers.get('X-Console-Token') or request.headers.get('X-Admin-Token') or '').strip()
+    if not tok:
+        auth_hdr = (request.headers.get('Authorization') or '').strip()
+        if auth_hdr.lower().startswith('bearer '):
+            tok = auth_hdr[7:].strip()
+    if tok and hmac.compare_digest(tok, CONSOLE_API_TOKEN):
+        return True
+    if allow_admin and tok and hmac.compare_digest(tok, ADMIN_PUSH_TOKEN):
+        return True
+    return False
 
 PORT = int(os.environ.get('PORT', 5500))
 
@@ -107,7 +121,7 @@ app = Flask(__name__)
 def add_cors_and_security_headers(response):
     response.headers['Access-Control-Allow-Origin'] = '*'
     response.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS'
-    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, X-Requested-With, X-Console-Token, X-Admin-Token'
     return response
 
 # Modelli Gemini 3.x veloci e supportati
@@ -769,7 +783,7 @@ def api_verify_step2():
             return jsonify({'success': False, 'error': 'PIN non valido'}), 401
             
         if verify_totp_code(TOTP_SECRET, totp):
-            return jsonify({'success': True})
+            return jsonify({'success': True, 'admin_token': ADMIN_PUSH_TOKEN})
         return jsonify({'success': False, 'error': 'Codice Authenticator errato o scaduto'}), 401
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 400
@@ -899,7 +913,7 @@ def api_console_auth():
         data = request.get_json(force=True) or {}
         pin = str(data.get('pin', '')).strip()
         if pin == CONSOLE_PIN:
-            return jsonify({'success': True, 'message': 'Accesso autorizzato alla Console'})
+            return jsonify({'success': True, 'message': 'Accesso autorizzato alla Console', 'token': CONSOLE_API_TOKEN})
         return jsonify({'success': False, 'error': 'Codice di sicurezza non valido.'}), 401
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 400
@@ -2181,8 +2195,10 @@ def api_push_notizia_del_giorno():
         print("Errore api_push_notizia_del_giorno:", e)
         return jsonify({'success': False, 'error': str(e)}), 500
 
-@app.route('/api/push/test', methods=['POST', 'GET'])
+@app.route('/api/push/test', methods=['POST'])
 def api_push_test():
+    if not verifica_console_o_admin_token(allow_admin=True):
+        return jsonify({'success': False, 'error': 'Autenticazione richiesta'}), 401
     try:
         res = invia_web_push(
             title='🔔 Test Notifiche Push • webApp Alberto Snidero',
@@ -2213,6 +2229,8 @@ def get_notifications():
 
 @app.route('/api/notifications', methods=['POST'])
 def create_notification():
+    if not verifica_console_o_admin_token(allow_admin=False):
+        return jsonify({'success': False, 'error': 'Accesso Console non autorizzato'}), 401
     import time
     from datetime import datetime
     try:
@@ -2264,6 +2282,8 @@ def create_notification():
 
 @app.route('/api/notifications/<notif_id>', methods=['DELETE'])
 def delete_notification(notif_id):
+    if not verifica_console_o_admin_token(allow_admin=False):
+        return jsonify({'success': False, 'error': 'Accesso Console non autorizzato'}), 401
     try:
         notifiche = leggi_notifiche_file()
         aggiornate = [n for n in notifiche if n.get('id') != notif_id]
@@ -2275,6 +2295,8 @@ def delete_notification(notif_id):
 
 @app.route('/api/notifications/clear', methods=['POST', 'DELETE'])
 def clear_all_notifications():
+    if not verifica_console_o_admin_token(allow_admin=False):
+        return jsonify({'success': False, 'error': 'Accesso Console non autorizzato'}), 401
     try:
         salva_notifiche_file([])
         return jsonify({'success': True, 'message': 'Tutte le notifiche sono state eliminate'})

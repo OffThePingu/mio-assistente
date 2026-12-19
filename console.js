@@ -60,6 +60,7 @@ async function sbloccaConsole() {
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.success) {
       sessionStorage.setItem('snd_console_auth', 'true');
+      if (data.token) sessionStorage.setItem('snd_console_token', data.token);
       if (errorEl) errorEl.style.display = 'none';
       if (pinInput) pinInput.value = '';
       controllaSessioneConsole();
@@ -85,6 +86,7 @@ async function sbloccaConsole() {
 
 function bloccaConsole() {
   sessionStorage.removeItem('snd_console_auth');
+  sessionStorage.removeItem('snd_console_token');
   controllaSessioneConsole();
 }
 
@@ -214,9 +216,13 @@ async function inviaNuovaNotifica(e) {
   }
 
   try {
+    const consoleToken = sessionStorage.getItem('snd_console_token') || '';
     const res = await fetch('/api/notifications', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Console-Token': consoleToken
+      },
       body: JSON.stringify({ title, message, type, target })
     });
 
@@ -369,7 +375,11 @@ async function eliminaNotifica(id) {
 
   // 3. Notifica il server backend se attivo
   try {
-    await fetch('/api/notifications/' + id, { method: 'DELETE' });
+    const consoleToken = sessionStorage.getItem('snd_console_token') || '';
+    await fetch('/api/notifications/' + id, {
+      method: 'DELETE',
+      headers: { 'X-Console-Token': consoleToken }
+    });
   } catch (err) {
     console.warn("Nota: server backend non raggiungibile per DELETE, salvato in locale:", err);
   }
@@ -381,7 +391,11 @@ async function svuotaTuttoStoricoNotifiche() {
   if (!confirm("Sei sicuro di voler cancellare TUTTE le notifiche? Lo storico verrà completamente azzerato.")) return;
 
   try {
-    await fetch('/api/notifications/clear', { method: 'POST' });
+    const consoleToken = sessionStorage.getItem('snd_console_token') || '';
+    await fetch('/api/notifications/clear', {
+      method: 'POST',
+      headers: { 'X-Console-Token': consoleToken }
+    });
   } catch (e) {
     console.warn("Nota: backend non raggiungibile per clear, procedo con pulizia locale:", e);
   }
